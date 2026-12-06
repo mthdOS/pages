@@ -37,7 +37,7 @@ describe("loadInboxRoute", () => {
 
     const loaderPromise = loadInboxRoute({
       context: { queryClient: queryClient as never },
-      deps: { filter: "all" },
+      deps: { filter: "explore" },
     });
     const result = await Promise.race([
       loaderPromise.then(() => "resolved"),
@@ -47,7 +47,7 @@ describe("loadInboxRoute", () => {
     expect(result).toBe("resolved");
     expect(mocks.prefetchInboxHotQueries).toHaveBeenCalledWith(
       queryClient,
-      expect.objectContaining({ filter: "all", timezoneOffsetMinutes: 300 }),
+      expect.objectContaining({ filter: "explore", timezoneOffsetMinutes: 300 }),
     );
   });
 });

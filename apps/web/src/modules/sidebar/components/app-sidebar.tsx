@@ -168,7 +168,7 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
                       <Link
                         to="/inbox"
                         search={() => ({
-                          filter: "all" as const,
+                          filter: "explore" as const,
                           search: undefined,
                           feedId: feed.feedId,
                           folderId: undefined,

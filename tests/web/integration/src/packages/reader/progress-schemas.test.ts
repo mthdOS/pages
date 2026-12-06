@@ -127,7 +127,7 @@ describe("reading progress schemas", () => {
       openLinksInNewTab: true,
       showLinkPreviews: true,
       showImages: true,
-      inboxDefaultView: "all",
+      inboxDefaultView: "explore",
       inboxDensity: "comfortable",
       articleOpenBehavior: "split",
       inboxMarkReadBehavior: "on-open",

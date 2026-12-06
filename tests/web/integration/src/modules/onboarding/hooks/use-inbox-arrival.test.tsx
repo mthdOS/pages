@@ -55,7 +55,7 @@ test("keeps one loading toast in sync with feed, preload, and navigation complet
   requests.navigate.mockReturnValue(navigation.promise);
   const add = vi.spyOn(toastManager, "add");
   const close = vi.spyOn(toastManager, "close");
-  const { result } = renderHook(() => useInboxArrival("/inbox?filter=all"), {
+  const { result } = renderHook(() => useInboxArrival("/inbox?filter=explore"), {
     wrapper: ToastProvider,
   });
 
@@ -86,7 +86,7 @@ test("keeps one loading toast in sync with feed, preload, and navigation complet
   await act(async () => preferences.resolve({ language: "zh" }));
   expect(screen.getByText("Opening inbox")).toBeTruthy();
   expect(progress).toHaveProperty("value", 2);
-  expect(requests.navigate).toHaveBeenCalledWith({ href: "/inbox?filter=all", replace: true });
+  expect(requests.navigate).toHaveBeenCalledWith({ href: "/inbox?filter=explore", replace: true });
   expect(add).toHaveBeenCalledOnce();
   expect(close).not.toHaveBeenCalled();
 
@@ -108,7 +108,7 @@ test("closes on preload failure and ignores a later feed response", async () => 
   requests.fetchInfiniteQuery.mockRejectedValue(failure);
   const update = vi.spyOn(toastManager, "update");
   const close = vi.spyOn(toastManager, "close");
-  const { result } = renderHook(() => useInboxArrival("/inbox?filter=all"), {
+  const { result } = renderHook(() => useInboxArrival("/inbox?filter=explore"), {
     wrapper: ToastProvider,
   });
 

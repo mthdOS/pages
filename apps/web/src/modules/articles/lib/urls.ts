@@ -1,4 +1,4 @@
-export type InboxFilter = "my-feed" | "all" | "saved" | "recent";
+export type InboxFilter = "my-feed" | "explore" | "saved" | "recent";
 type LegacyInboxFilter = InboxFilter | "inbox" | "today" | "unread";
 export type InboxSort = "latest" | "oldest";
 
@@ -92,7 +92,7 @@ export function buildInboxListUrl({
     return `/api/v1/articles?${params.toString()}`;
   }
 
-  if (normalizedFilter === "all") {
+  if (normalizedFilter === "explore") {
     setTrimmedQueryParam(params, "search", search);
     return `/api/v1/articles/views/all?${params.toString()}`;
   }
@@ -135,7 +135,7 @@ export function buildCountsSearchParams({
   const params = new URLSearchParams();
   const normalizedFilter = normalizeInboxFilter(filter);
 
-  if (normalizedFilter === "all") {
+  if (normalizedFilter === "explore") {
     params.set("view", "all");
   }
 

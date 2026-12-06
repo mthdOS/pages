@@ -47,7 +47,7 @@ function renderItem({ onSelect = vi.fn(), onIntent = vi.fn(), rowItem = item } =
     ...render(
       <QueryClientProvider client={queryClient}>
         <Item
-          filter="all"
+          filter="explore"
           item={rowItem}
           isSelected={false}
           isFirst

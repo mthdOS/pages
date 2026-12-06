@@ -89,7 +89,7 @@ export function Source({
       onClick={(event) => event.stopPropagation()}
       search={(prev: Record<string, unknown>) => ({
         ...prev,
-        filter: "all" as const,
+        filter: "explore" as const,
         feedId,
         folderId: undefined,
         itemId: undefined,

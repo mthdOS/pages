@@ -11,7 +11,7 @@ export const userPreferencesResponse = t.Object({
   rememberPosition: t.Boolean(),
   inboxDefaultView: t.Union([
     t.Literal("my-feed"),
-    t.Literal("all"),
+    t.Literal("explore"),
     t.Literal("saved"),
     t.Literal("recent"),
   ]),
@@ -46,7 +46,7 @@ export const updateUserPreferencesBody = t.Object({
   showImages: t.Optional(t.Boolean()),
   rememberPosition: t.Optional(t.Boolean()),
   inboxDefaultView: t.Optional(
-    t.Union([t.Literal("my-feed"), t.Literal("all"), t.Literal("saved"), t.Literal("recent")]),
+    t.Union([t.Literal("my-feed"), t.Literal("explore"), t.Literal("saved"), t.Literal("recent")]),
   ),
   inboxDensity: t.Optional(t.Union([t.Literal("comfortable"), t.Literal("compact")])),
   articleOpenBehavior: t.Optional(t.Union([t.Literal("split"), t.Literal("reader")])),

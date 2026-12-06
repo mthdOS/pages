@@ -24,7 +24,7 @@ export function validateInboxSearch(search: Record<string, unknown>): InboxSearc
     }
     if (
       search.filter === "my-feed" ||
-      search.filter === "all" ||
+      search.filter === "explore" ||
       search.filter === "saved" ||
       search.filter === "recent"
     ) {

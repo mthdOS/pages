@@ -43,7 +43,7 @@ function getEmptyStateCopy(filter: InboxFilter) {
         title: "No recent reads",
         description: "Articles you open will show up here after you read them.",
       };
-    case "all":
+    case "explore":
     default:
       return {
         title: "No articles yet",

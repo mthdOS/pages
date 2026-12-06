@@ -82,7 +82,7 @@ const CHOICES: { readonly [K in ChoiceKey]: Choice<K> } = {
     code: "USER_PREFERENCES_INVALID_CONTENT_WIDTH",
   },
   inboxDefaultView: {
-    values: ["my-feed", "all", "saved", "recent"],
+    values: ["my-feed", "explore", "saved", "recent"],
     aliases: { inbox: "my-feed", today: "my-feed", unread: "my-feed" },
     message: "Unsupported inbox default view.",
     code: "USER_PREFERENCES_INVALID_INBOX_DEFAULT_VIEW",

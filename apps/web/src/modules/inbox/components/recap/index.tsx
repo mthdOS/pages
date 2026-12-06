@@ -170,7 +170,7 @@ function RecapCard({ navigate }: { navigate: ReturnType<typeof useInboxRouteStat
             search: (prev) => ({
               ...prev,
               feedId: feed.feedId,
-              filter: "all" as const,
+              filter: "explore" as const,
               folderId: undefined,
               itemId: undefined,
               search: undefined,
@@ -182,7 +182,7 @@ function RecapCard({ navigate }: { navigate: ReturnType<typeof useInboxRouteStat
             search: (prev) => ({
               ...prev,
               feedId: feed.feedId,
-              filter: "all" as const,
+              filter: "explore" as const,
               folderId: undefined,
               itemId: undefined,
               search: undefined,
