@@ -46,11 +46,11 @@ export const buttonVariants = cva(
       },
       variant: {
         default:
-          "border-primary bg-primary text-primary-foreground shadow-control hover:bg-primary/90 data-pressed:bg-primary/90 *:data-[slot=button-loading-indicator]:text-primary-foreground [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
+          "border-primary bg-primary text-primary-foreground shadow-control dark:not-disabled:not-data-loading:not-active:not-data-pressed:shadow-[var(--shadow-control),var(--shadow-underside)] hover:bg-primary/90 data-pressed:bg-primary/90 *:data-[slot=button-loading-indicator]:text-primary-foreground [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         destructive:
-          "border-destructive bg-destructive text-white shadow-control hover:bg-destructive/90 data-pressed:bg-destructive/90 *:data-[slot=button-loading-indicator]:text-white [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
+          "border-destructive bg-destructive text-white shadow-control dark:not-disabled:not-data-loading:not-active:not-data-pressed:shadow-[var(--shadow-control),var(--shadow-underside)] hover:bg-destructive/90 data-pressed:bg-destructive/90 *:data-[slot=button-loading-indicator]:text-white [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         "destructive-outline":
-          "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-control not-disabled:not-data-loading:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:border-destructive/32 hover:bg-destructive/4 data-pressed:border-destructive/32 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
+          "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-control not-disabled:not-data-loading:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:border-destructive/32 hover:bg-destructive/4 data-pressed:border-destructive/32 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:border-transparent dark:bg-input/32 dark:not-disabled:not-data-loading:not-active:not-data-pressed:shadow-(--shadow-control-outlined) [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         ghost:
           "border-transparent text-foreground hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground",
         /** Quiet icon actions in toolbars: muted until hovered, pressed, or active. */
@@ -58,9 +58,9 @@ export const buttonVariants = cva(
           "border-transparent text-muted-foreground transition-[box-shadow,scale,color,background-color] hover:bg-accent hover:text-foreground data-pressed:bg-accent data-pressed:text-foreground *:data-[slot=button-loading-indicator]:text-foreground",
         link: "border-transparent text-foreground underline-offset-4 hover:underline data-pressed:underline *:data-[slot=button-loading-indicator]:text-foreground",
         outline:
-          "border-input bg-background not-dark:bg-clip-padding text-foreground shadow-control transition-[box-shadow,scale,background-color] not-disabled:not-data-loading:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) pointer-fine:hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 dark:data-pressed:bg-input/64 dark:pointer-fine:hover:bg-input/64 [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
+          "border-input bg-background not-dark:bg-clip-padding text-foreground shadow-control transition-[box-shadow,scale,background-color] not-disabled:not-data-loading:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) pointer-fine:hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground dark:border-transparent dark:bg-input/32 dark:not-disabled:not-data-loading:not-active:not-data-pressed:shadow-(--shadow-control-outlined) dark:data-pressed:bg-input/64 dark:pointer-fine:hover:bg-input/64 [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/90 data-pressed:bg-secondary/90 *:data-[slot=button-loading-indicator]:text-secondary-foreground [:active,[data-pressed]]:bg-secondary/80",
+          "border-transparent bg-secondary dark:not-disabled:not-data-loading:not-active:not-data-pressed:shadow-(--shadow-control-outlined) text-secondary-foreground hover:bg-secondary/90 data-pressed:bg-secondary/90 *:data-[slot=button-loading-indicator]:text-secondary-foreground [:active,[data-pressed]]:bg-secondary/80",
         /** Tinted primary for secondary actions that still need the brand colour. */
         soft: "border-transparent bg-primary/14 text-primary transition-[box-shadow,scale,color,background-color] hover:bg-primary/20 data-pressed:bg-primary/20 *:data-[slot=button-loading-indicator]:text-primary",
       },
