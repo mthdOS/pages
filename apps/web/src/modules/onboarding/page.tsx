@@ -68,7 +68,7 @@ function OnboardingLayout({ children, onBack }: PropsWithChildren<{ onBack?: () 
   return (
     <main className="relative grid min-h-dvh items-start justify-items-center px-6 py-30 sm:items-center sm:py-32">
       <AccountHeader onBack={onBack} />
-      <section className="w-full min-w-0 max-w-lg">{children}</section>
+      <section className="w-full min-w-0 max-w-100">{children}</section>
     </main>
   );
 }
