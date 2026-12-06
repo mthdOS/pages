@@ -1,4 +1,5 @@
-import { recommendStarterBundles, starterBundles } from "@pages/ingest/ingestion/starter-bundles";
+import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
+import type { OnboardingBundle } from "../lib/schema";
 import { Item } from "@pages/ui/components/item";
 import { usePretext, usePretextLayout } from "@pages/ui/hooks/use-pretext";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
@@ -14,29 +15,27 @@ const triggerClassName =
   "bundle-trigger flex w-full items-center justify-between gap-3 ps-3 pe-2 text-start text-sm leading-4 font-medium text-foreground";
 
 /**
- * The bundles to show: the server's encoder-ranked ids when it sent them, otherwise the curated
- * interest mapping. Unknown ids are skipped, so a stale response cannot break the step.
+ * The bundles to show: the server's list (generated from the catalog and ranked by the encoder)
+ * when it sent one, otherwise the curated interest mapping.
  */
 export function resolveBundles(
   interests: readonly string[],
-  recommendedBundleIds?: readonly string[],
-) {
-  const byId = new Map<string, (typeof starterBundles)[number]>(
-    starterBundles.map((bundle) => [bundle.id, bundle]),
-  );
-  const ranked = (recommendedBundleIds ?? []).flatMap((id) => byId.get(id) ?? []);
-  return ranked.length > 0 ? ranked : recommendStarterBundles(interests);
+  recommendedBundles?: readonly OnboardingBundle[],
+): readonly OnboardingBundle[] {
+  return recommendedBundles && recommendedBundles.length > 0
+    ? recommendedBundles
+    : recommendStarterBundles(interests);
 }
 
 export function BundleChoices({
   interests,
-  recommendedBundleIds,
+  recommendedBundles,
   selected,
   onSelect,
   errorId,
 }: {
   interests: string[];
-  recommendedBundleIds?: string[];
+  recommendedBundles?: OnboardingBundle[];
   selected: string[];
   onSelect?: (bundleId: string) => void;
   errorId?: string;
@@ -46,8 +45,8 @@ export function BundleChoices({
   const previewId = hovered ?? focused;
   const selection = new Set(selected);
   const bundles = useMemo(
-    () => resolveBundles(interests, recommendedBundleIds),
-    [interests, recommendedBundleIds],
+    () => resolveBundles(interests, recommendedBundles),
+    [interests, recommendedBundles],
   );
 
   useEffect(() => {

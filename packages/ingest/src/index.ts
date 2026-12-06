@@ -103,4 +103,9 @@ export { buildArticleIdentity, normalizeArticleUrl } from "./lib/article-identit
 export { decodeHtmlEntities } from "./lib/html-entities";
 
 export { encodeTexts, EMBEDDING_DIMENSIONS, EMBEDDING_MODEL_ID } from "./services/embeddings";
-export { rankStarterBundleIds } from "./services/feed/bundle-ranking";
+export {
+  rankBundleFeeds,
+  rankStarterBundleIds,
+  type BundleFeed,
+  type BundleFeedCandidate,
+} from "./services/feed/bundle-ranking";

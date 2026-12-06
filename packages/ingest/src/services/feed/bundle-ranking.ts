@@ -115,3 +115,97 @@ export async function rankStarterBundleIds(
 
   return picked.map((index) => starterBundles[index]!.id);
 }
+
+export type BundleFeedCandidate = {
+  title: string;
+  url: string;
+  siteUrl: string | null;
+  description: string | null;
+  /** The classifier's probability for the interest, 0 to 1. */
+  confidence: number;
+  subscriberCount: number;
+};
+
+export type BundleFeed = { title: string; url: string; siteUrl: string };
+
+const FEED_TEXT_CHARS = 400;
+// Confidence says the feed is about the interest, similarity re-reads its own words against the
+// interest, popularity keeps obscure feeds out of a first-run list.
+const CONFIDENCE_WEIGHT = 0.45;
+const SIMILARITY_WEIGHT = 0.35;
+const POPULARITY_WEIGHT = 0.2;
+
+function publisherKey(candidate: BundleFeedCandidate): string {
+  try {
+    return new URL(candidate.siteUrl || candidate.url).hostname.replace(/^www\./, "");
+  } catch {
+    return candidate.url;
+  }
+}
+
+function minMax(values: readonly number[]): (value: number) => number {
+  const low = Math.min(...values);
+  const span = Math.max(...values) - low;
+  return (value) => (span === 0 ? 0.5 : (value - low) / span);
+}
+
+/**
+ * Picks the feeds that best represent one interest from classifier-selected candidates.
+ *
+ * Candidates are scored on classifier confidence, cosine similarity between the interest and the
+ * feed's title and description (local encoder), and subscriber count (log-scaled). One feed per
+ * publisher is kept so a single site cannot fill the bundle. Returns fewer than `limit` when the
+ * candidates run out. Ties break on URL so the same catalog always gives the same bundle.
+ */
+export async function rankBundleFeeds(
+  interest: string,
+  candidates: readonly BundleFeedCandidate[],
+  config: EmbeddingClassifierConfig = {},
+  limit = 5,
+): Promise<BundleFeed[]> {
+  if (candidates.length === 0) return [];
+
+  const [interestVector, ...feedVectors] = (
+    await embedTexts(
+      [
+        interestText(interest),
+        ...candidates.map((candidate) =>
+          `${candidate.title}. ${candidate.description ?? ""}`.slice(0, FEED_TEXT_CHARS),
+        ),
+      ],
+      config,
+    )
+  ).map(normalize);
+
+  const similarity = feedVectors.map((vector) => dot(vector, interestVector!));
+  const scaleConfidence = minMax(candidates.map((candidate) => candidate.confidence));
+  const scaleSimilarity = minMax(similarity);
+  const scalePopularity = minMax(
+    candidates.map((candidate) => Math.log1p(candidate.subscriberCount)),
+  );
+
+  const scored = candidates
+    .map((candidate, index) => ({
+      candidate,
+      score:
+        CONFIDENCE_WEIGHT * scaleConfidence(candidate.confidence) +
+        SIMILARITY_WEIGHT * scaleSimilarity(similarity[index]!) +
+        POPULARITY_WEIGHT * scalePopularity(Math.log1p(candidate.subscriberCount)),
+    }))
+    .sort((a, b) => b.score - a.score || a.candidate.url.localeCompare(b.candidate.url));
+
+  const publishers = new Set<string>();
+  const picked: BundleFeed[] = [];
+  for (const { candidate } of scored) {
+    if (picked.length >= limit) break;
+    const publisher = publisherKey(candidate);
+    if (publishers.has(publisher)) continue;
+    publishers.add(publisher);
+    picked.push({
+      title: candidate.title,
+      url: candidate.url,
+      siteUrl: candidate.siteUrl || candidate.url,
+    });
+  }
+  return picked;
+}

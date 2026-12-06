@@ -22,6 +22,7 @@ import {
   onboardingSteps,
   onboardingFields,
   resolveOnboardingStep,
+  type OnboardingBundle,
   type OnboardingDetails,
   type OnboardingDraft,
   type OnboardingLanguageOption,
@@ -183,7 +184,7 @@ export function OnboardingPage({
               categories={initialState.options.categories}
               languages={initialState.languages}
               interests={session.draft.categories ?? []}
-              recommendedBundleIds={session.recommendedBundleIds}
+              recommendedBundles={session.recommendedBundles}
               serverError={issue?.step === step ? issue.message : undefined}
               onEdit={() => setIssue(undefined)}
               onValidityChange={setValid}
@@ -263,7 +264,7 @@ function OnboardingStepForm({
   categories,
   languages,
   interests,
-  recommendedBundleIds,
+  recommendedBundles,
   serverError,
   onEdit,
   onValidityChange,
@@ -274,7 +275,7 @@ function OnboardingStepForm({
   categories: string[];
   languages: OnboardingLanguageOption[];
   interests: string[];
-  recommendedBundleIds?: string[];
+  recommendedBundles?: OnboardingBundle[];
   serverError?: string;
   onEdit: () => void;
   onValidityChange: (valid: boolean) => void;
@@ -285,7 +286,7 @@ function OnboardingStepForm({
     if (step === "bundleIds") {
       // Drop saved bundles that changed interests no longer recommend.
       const shown = new Set<string>(
-        resolveBundles(interests, recommendedBundleIds).map((bundle) => bundle.id),
+        resolveBundles(interests, recommendedBundles).map((bundle) => bundle.id),
       );
       return (draft.bundleIds ?? []).filter((id) => shown.has(id));
     }
@@ -328,7 +329,7 @@ function OnboardingStepForm({
           categories={categories}
           languages={languages}
           interests={interests}
-          recommendedBundleIds={recommendedBundleIds}
+          recommendedBundles={recommendedBundles}
           value={value}
           onChange={update}
           errorId={errorId}
