@@ -2,12 +2,14 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import type React from "react";
+import { CHECKBOX_TAG, defineCheckboxElement } from "../effect/elements";
+import { EffectToggle, useEffectPath } from "../lib/effect-toggle";
 import { cn } from "../lib/utils";
 
-export function Checkbox({
-  className,
-  ...props
-}: CheckboxPrimitive.Root.Props): React.ReactElement {
+type CheckboxProps = CheckboxPrimitive.Root.Props;
+
+/** The Base UI checkbox: the server render, and every call the Effect element cannot carry. */
+function CheckboxReact({ className, ...props }: CheckboxProps): React.ReactElement {
   return (
     <CheckboxPrimitive.Root
       className={cn(
@@ -62,4 +64,66 @@ export function Checkbox({
   );
 }
 
-export { CheckboxPrimitive };
+// The props the Effect element can carry. Any other prop (render, ref, inputRef, parent, form,
+// nativeButton, data-*, handlers, style, ...) keeps the Base UI implementation instead of being
+// dropped. `useEffectPath` adds the rules shared with Switch (Field scope, `required`, ...).
+const FORWARDED = new Set([
+  "id",
+  "className",
+  "checked",
+  "defaultChecked",
+  "onCheckedChange",
+  "indeterminate",
+  "disabled",
+  "readOnly",
+  "required",
+  "name",
+  "value",
+  "uncheckedValue",
+  "aria-label",
+  "aria-labelledby",
+  "aria-describedby",
+  "aria-invalid",
+]);
+
+function CheckboxEffect(props: CheckboxProps): React.ReactElement {
+  const invalid = props["aria-invalid"];
+  return (
+    <EffectToggle
+      tag={CHECKBOX_TAG}
+      checked={props.checked}
+      defaultChecked={props.defaultChecked}
+      // The one-argument contract was checked in `useEffectPath`.
+      onCheckedChange={props.onCheckedChange as ((checked: boolean) => void) | undefined}
+      submitOnEnter
+      properties={{
+        indeterminate: props.indeterminate,
+        disabled: props.disabled,
+        readOnly: props.readOnly,
+        name: props.name,
+        value: typeof props.value === "string" ? props.value : undefined,
+        uncheckedValue: props.uncheckedValue,
+        id: props.id,
+        className: props.className,
+        ariaLabel: props["aria-label"],
+        ariaLabelledby: props["aria-labelledby"],
+        ariaDescribedby: props["aria-describedby"],
+        ariaInvalid: invalid === undefined ? undefined : String(invalid),
+      }}
+    />
+  );
+}
+
+/**
+ * Checkbox. Renders the Effect UI component (`<pages-checkbox>`) once the page has hydrated and
+ * the call only uses props the Effect element can carry; otherwise renders the Base UI
+ * implementation (server render, first client render, inside a `Field` or `CheckboxGroup`, and any
+ * call with `render`, `ref`, `required`, `parent`, `data-*`, ...).
+ */
+export function Checkbox(props: CheckboxProps): React.ReactElement {
+  const forward = useEffectPath(props, FORWARDED);
+  if (forward) defineCheckboxElement();
+  return forward ? <CheckboxEffect {...props} /> : <CheckboxReact {...props} />;
+}
+
+export { CheckboxPrimitive, CheckboxReact };

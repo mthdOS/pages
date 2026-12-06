@@ -2,12 +2,13 @@
 
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import type React from "react";
-import { createElement, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { defineSwitchElement, SWITCH_TAG } from "../effect/elements";
+import { EffectToggle, useEffectPath } from "../lib/effect-toggle";
 import { cn } from "../lib/utils";
 
 type SwitchProps = SwitchPrimitive.Root.Props;
 
+/** The Base UI switch: the server render, and every call the Effect element cannot carry. */
 function SwitchReact({ className, ...props }: SwitchProps): React.ReactElement {
   return (
     <SwitchPrimitive.Root
@@ -29,8 +30,8 @@ function SwitchReact({ className, ...props }: SwitchProps): React.ReactElement {
 }
 
 // The props the Effect element can carry. Any other prop (render, ref, inputRef, data-*, handlers,
-// style, Field wiring through context, ...) cannot cross into an Effect view, so the call keeps the
-// Base UI implementation instead of dropping it.
+// style, ...) cannot cross into an Effect view, so the call keeps the Base UI implementation instead
+// of dropping it. `useEffectPath` adds the rules shared with Checkbox (Field scope, `required`, ...).
 const FORWARDED = new Set([
   "id",
   "className",
@@ -48,84 +49,41 @@ const FORWARDED = new Set([
   "aria-describedby",
 ]);
 
-function canForward(props: SwitchProps): boolean {
-  for (const [key, value] of Object.entries(props)) {
-    if (value === undefined) continue;
-    if (!FORWARDED.has(key)) return false;
-  }
-  // A string className only: a state function needs Base UI's state object.
-  if (typeof props.className === "function") return false;
-  // A second parameter means the caller reads Base UI's event details, which Effect UI doesn't send.
-  if (props.onCheckedChange !== undefined && props.onCheckedChange.length > 1) return false;
-  return true;
-}
-
-const noopSubscribe = () => () => {};
-
-type ToggledEvent = CustomEvent<{ readonly checked: boolean }>;
-
 function SwitchEffect(props: SwitchProps): React.ReactElement {
-  const [local, setLocal] = useState(props.defaultChecked ?? false);
-  const checked = props.checked ?? local;
-  const ref = useRef<HTMLElement>(null);
-  const latest = useRef({
-    controlled: props.checked !== undefined,
-    onCheckedChange: props.onCheckedChange,
-  });
-  latest.current = {
-    controlled: props.checked !== undefined,
-    onCheckedChange: props.onCheckedChange,
-  };
-
-  useEffect(() => {
-    const element = ref.current;
-    if (element === null) return;
-    const onToggled = (event: Event) => {
-      const next = (event as ToggledEvent).detail.checked;
-      if (!latest.current.controlled) setLocal(next);
-      // The one-argument contract was checked in `canForward`.
-      (latest.current.onCheckedChange as ((checked: boolean) => void) | undefined)?.(next);
-    };
-    element.addEventListener("toggled", onToggled);
-    return () => element.removeEventListener("toggled", onToggled);
-  }, []);
-
-  // Properties, not attributes: the element writes them into the component's props.
-  useEffect(() => {
-    const element = ref.current as unknown as Record<string, unknown> | null;
-    if (element === null) return;
-    element.checked = checked;
-    element.disabled = props.disabled;
-    element.readOnly = props.readOnly;
-    element.required = props.required;
-    element.name = props.name;
-    element.value = typeof props.value === "string" ? props.value : undefined;
-    element.uncheckedValue = props.uncheckedValue;
-    element.id = props.id;
-    element.className = props.className;
-    element.ariaLabel = props["aria-label"];
-    element.ariaLabelledby = props["aria-labelledby"];
-    element.ariaDescribedby = props["aria-describedby"];
-  });
-
-  // `display: contents` keeps the button the layout box, as when Base UI rendered it directly.
-  return createElement(SWITCH_TAG, { ref, style: { display: "contents" } });
+  return (
+    <EffectToggle
+      tag={SWITCH_TAG}
+      checked={props.checked}
+      defaultChecked={props.defaultChecked}
+      // The one-argument contract was checked in `useEffectPath`.
+      onCheckedChange={props.onCheckedChange as ((checked: boolean) => void) | undefined}
+      submitOnEnter={false}
+      properties={{
+        disabled: props.disabled,
+        readOnly: props.readOnly,
+        name: props.name,
+        value: typeof props.value === "string" ? props.value : undefined,
+        uncheckedValue: props.uncheckedValue,
+        id: props.id,
+        className: props.className,
+        ariaLabel: props["aria-label"],
+        ariaLabelledby: props["aria-labelledby"],
+        ariaDescribedby: props["aria-describedby"],
+      }}
+    />
+  );
 }
 
 /**
  * Switch. Renders the Effect UI component (`<pages-switch>`) once the page has hydrated and the
  * call only uses props the Effect element can carry; otherwise renders the Base UI implementation
- * (server render, first client render, and any call with `render`, `ref`, `data-*`, ...).
+ * (server render, first client render, inside a `Field`, and any call with `render`, `ref`,
+ * `required`, `data-*`, ...).
  */
 export function Switch(props: SwitchProps): React.ReactElement {
-  const hydrated = useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false,
-  );
-  const forward = hydrated && canForward(props);
+  const forward = useEffectPath(props, FORWARDED);
   if (forward) defineSwitchElement();
   return forward ? <SwitchEffect {...props} /> : <SwitchReact {...props} />;
 }
 
-export { SwitchPrimitive };
+export { SwitchPrimitive, SwitchReact };
