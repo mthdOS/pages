@@ -19,6 +19,8 @@ export const onboardingStatusSchema = z.object({ status: z.enum(["pending", "com
 export const onboardingStateSchema = onboardingStatusSchema.extend({
   draft: draftSchema,
   nextField: onboardingStepSchema.nullable(),
+  // Bundle ids for the chosen interests, best first. Absent from older API responses.
+  recommendedBundleIds: z.array(z.string()).default([]),
 });
 export const onboardingDetailsSchema = onboardingStateSchema.extend({
   options: z.object({ categories: z.array(z.string()) }),

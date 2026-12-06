@@ -1,4 +1,4 @@
-import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
+import { recommendStarterBundles, starterBundles } from "@pages/ingest/ingestion/starter-bundles";
 import { Item } from "@pages/ui/components/item";
 import { usePretext, usePretextLayout } from "@pages/ui/hooks/use-pretext";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
@@ -13,13 +13,30 @@ const lineHeight = 16;
 const triggerClassName =
   "bundle-trigger flex w-full items-center justify-between gap-3 ps-3 pe-2 text-start text-sm leading-4 font-medium text-foreground";
 
+/**
+ * The bundles to show: the server's encoder-ranked ids when it sent them, otherwise the curated
+ * interest mapping. Unknown ids are skipped, so a stale response cannot break the step.
+ */
+export function resolveBundles(
+  interests: readonly string[],
+  recommendedBundleIds?: readonly string[],
+) {
+  const byId = new Map<string, (typeof starterBundles)[number]>(
+    starterBundles.map((bundle) => [bundle.id, bundle]),
+  );
+  const ranked = (recommendedBundleIds ?? []).flatMap((id) => byId.get(id) ?? []);
+  return ranked.length > 0 ? ranked : recommendStarterBundles(interests);
+}
+
 export function BundleChoices({
   interests,
+  recommendedBundleIds,
   selected,
   onSelect,
   errorId,
 }: {
   interests: string[];
+  recommendedBundleIds?: string[];
   selected: string[];
   onSelect?: (bundleId: string) => void;
   errorId?: string;
@@ -28,7 +45,10 @@ export function BundleChoices({
   const [focused, setFocused] = useState<string | null>(null);
   const previewId = hovered ?? focused;
   const selection = new Set(selected);
-  const bundles = useMemo(() => recommendStarterBundles(interests), [interests]);
+  const bundles = useMemo(
+    () => resolveBundles(interests, recommendedBundleIds),
+    [interests, recommendedBundleIds],
+  );
 
   useEffect(() => {
     if (!previewId) return;

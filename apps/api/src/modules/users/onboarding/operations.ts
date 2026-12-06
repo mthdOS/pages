@@ -7,7 +7,11 @@ import { currentDate } from "@shared/effect/clock";
 import { inTransaction, subscribeUserToFeed } from "@modules/feeds/subscription/persistence";
 import { getOrCreateFolderByName } from "@modules/folders/operations";
 import { Conflict } from "@shared/effect/errors";
-import { starterBundles as bundles } from "@pages/ingest/ingestion/starter-bundles";
+import { rankStarterBundleIds } from "@pages/ingest";
+import {
+  recommendStarterBundles,
+  starterBundles as bundles,
+} from "@pages/ingest/ingestion/starter-bundles";
 import { form, handle, invalidForm, patch } from "./schemas";
 import type { TakenUsernames } from "./usernames";
 
@@ -34,7 +38,7 @@ async function readState(database: Pick<Database, "query">, userId: string) {
   return state({ username, categories, language, bundleIds }, row?.completedAt ?? null);
 }
 
-export const getState = Effect.gen(function* () {
+const readCurrentState = Effect.gen(function* () {
   const { userId } = yield* CurrentUser;
   const db = yield* Db;
   return yield* db.use("onboarding.read", (client) => readState(client, userId));
@@ -72,7 +76,7 @@ export const availability = Effect.fn("onboarding.availability")(function* (
   return { username, available: !claimed };
 });
 
-export const save = Effect.fn("onboarding.save")(function* (
+const saveDraft = Effect.fn("onboarding.save")(function* (
   action: { type: "patch"; body: unknown } | { type: "complete" },
 ) {
   const changes = action.type === "patch" ? patch.safeParse(action.body) : undefined;
@@ -162,3 +166,29 @@ export const save = Effect.fn("onboarding.save")(function* (
     }),
   );
 });
+
+/**
+ * Bundles for the chosen interests, best first: ranked by the local encoder, or by the curated
+ * interest mapping when the encoder is unavailable. Empty until all interests are chosen.
+ */
+async function recommendBundleIds(categories: readonly string[] | undefined): Promise<string[]> {
+  if (!categories || categories.length === 0) return [];
+  try {
+    return await rankStarterBundleIds(categories);
+  } catch {
+    return recommendStarterBundles(categories).map((bundle) => bundle.id);
+  }
+}
+
+// Computed after the transaction: encoding must not hold the onboarding row lock.
+function withRecommendations<T extends { draft: Draft }>(result: T) {
+  return Effect.promise(async () => ({
+    ...result,
+    recommendedBundleIds: await recommendBundleIds(result.draft.categories),
+  }));
+}
+
+export const getState = readCurrentState.pipe(Effect.flatMap(withRecommendations));
+
+export const save = (action: Parameters<typeof saveDraft>[0]) =>
+  saveDraft(action).pipe(Effect.flatMap(withRecommendations));

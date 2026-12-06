@@ -11,6 +11,7 @@ export function OnboardingField({
   categories,
   languages,
   interests,
+  recommendedBundleIds,
   value,
   onChange,
   errorId,
@@ -19,6 +20,7 @@ export function OnboardingField({
   categories: string[];
   languages: OnboardingLanguageOption[];
   interests: string[];
+  recommendedBundleIds?: string[];
   value: string | string[];
   onChange: (value: string | string[]) => void;
   errorId?: string;
@@ -59,6 +61,7 @@ export function OnboardingField({
       return (
         <BundleChoices
           interests={interests}
+          recommendedBundleIds={recommendedBundleIds}
           selected={selected}
           onSelect={toggle}
           errorId={errorId}

@@ -11,11 +11,10 @@ import { Progress, ProgressIndicator, ProgressTrack } from "@pages/ui/components
 import { TextMorph, WHOLE_WORD_MORPH } from "@pages/ui/components/text-morph";
 import { useMediaQuery } from "@pages/ui/hooks/use-media-query";
 import { cn } from "@pages/ui/lib/utils";
-import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
 import { modelLanguage } from "@pages/reader/schemas/translation";
 import { getErrorStatus } from "@lib/status";
 import { AccountHeader } from "@modules/auth/components/account-header";
-import { BundleChoices } from "./components/bundle-choices";
+import { BundleChoices, resolveBundles } from "./components/bundle-choices";
 import { OnboardingField } from "./components/fields";
 import { getOnboarding, saveOnboardingStep } from "./lib/api";
 import {
@@ -184,6 +183,7 @@ export function OnboardingPage({
               categories={initialState.options.categories}
               languages={initialState.languages}
               interests={session.draft.categories ?? []}
+              recommendedBundleIds={session.recommendedBundleIds}
               serverError={issue?.step === step ? issue.message : undefined}
               onEdit={() => setIssue(undefined)}
               onValidityChange={setValid}
@@ -263,6 +263,7 @@ function OnboardingStepForm({
   categories,
   languages,
   interests,
+  recommendedBundleIds,
   serverError,
   onEdit,
   onValidityChange,
@@ -273,6 +274,7 @@ function OnboardingStepForm({
   categories: string[];
   languages: OnboardingLanguageOption[];
   interests: string[];
+  recommendedBundleIds?: string[];
   serverError?: string;
   onEdit: () => void;
   onValidityChange: (valid: boolean) => void;
@@ -282,7 +284,9 @@ function OnboardingStepForm({
     if (step === "language") return modelLanguage(draft.language ?? "") ?? "";
     if (step === "bundleIds") {
       // Drop saved bundles that changed interests no longer recommend.
-      const shown = new Set<string>(recommendStarterBundles(interests).map((bundle) => bundle.id));
+      const shown = new Set<string>(
+        resolveBundles(interests, recommendedBundleIds).map((bundle) => bundle.id),
+      );
       return (draft.bundleIds ?? []).filter((id) => shown.has(id));
     }
     return draft[step] ?? emptyStepValues[step];
@@ -324,6 +328,7 @@ function OnboardingStepForm({
           categories={categories}
           languages={languages}
           interests={interests}
+          recommendedBundleIds={recommendedBundleIds}
           value={value}
           onChange={update}
           errorId={errorId}
