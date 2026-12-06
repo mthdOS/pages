@@ -15,6 +15,7 @@ import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
 import { detectCodeLanguage } from "../../core/code-language";
 import { mountCopyButton } from "./code-copy-button";
+import { createLanguageIconElement, resolveLanguageIcon } from "./language-icons";
 
 const WRAPPER = "data-reader-code-block";
 hljs.registerLanguage("bash", bash);
@@ -185,7 +186,11 @@ function ensurePreCode(pre: HTMLPreElement): HTMLElement {
 }
 
 /** Shows the source's filename when it named one (its extension already implies the language). */
-function createCodeBlockChrome(languageLabel: string, filename: string | undefined) {
+function createCodeBlockChrome(
+  languageLabel: string,
+  filename: string | undefined,
+  iconLanguage: string | undefined,
+) {
   const chrome = document.createElement("div");
   chrome.className = "reader-code-chrome";
   chrome.setAttribute("role", "group");
@@ -193,6 +198,11 @@ function createCodeBlockChrome(languageLabel: string, filename: string | undefin
     "aria-label",
     filename ? `Code sample (${filename}, ${languageLabel})` : `Code sample (${languageLabel})`,
   );
+
+  const iconBox = document.createElement("span");
+  iconBox.className = "reader-code-lang-icon-box";
+  iconBox.setAttribute("data-language-icon", iconLanguage ?? "generic");
+  iconBox.appendChild(createLanguageIconElement(resolveLanguageIcon(iconLanguage)));
 
   const labelEl = document.createElement("span");
   labelEl.className = filename
@@ -206,7 +216,12 @@ function createCodeBlockChrome(languageLabel: string, filename: string | undefin
   const host = document.createElement("div");
   host.className = "reader-code-copy-host";
 
-  chrome.appendChild(labelEl);
+  const start = document.createElement("div");
+  start.className = "reader-code-chrome-start";
+  start.appendChild(iconBox);
+  start.appendChild(labelEl);
+
+  chrome.appendChild(start);
   chrome.appendChild(host);
   return { chrome, host };
 }
@@ -235,7 +250,11 @@ function enhancePreCodeBlock(pre: HTMLPreElement): void {
   parent.insertBefore(wrapper, pre);
 
   const filename = pre.getAttribute("data-pages-filename")?.trim() || undefined;
-  const { chrome, host } = createCodeBlockChrome(detection.label, filename);
+  const { chrome, host } = createCodeBlockChrome(
+    detection.label,
+    filename,
+    detection.confidence === "plain" ? "plaintext" : hlLanguage,
+  );
   wrapper.appendChild(chrome);
   wrapper.appendChild(pre);
 

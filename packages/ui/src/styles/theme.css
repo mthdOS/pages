@@ -156,9 +156,11 @@
   --color-muted-subtle: var(--muted-subtle);
   --tracking-title: var(--tracking-title);
   --ease-out-quint: var(--ease-out-quint);
-  --ease-in-out-quart: var(--ease-in-out-quart);
   --ease-standard: var(--ease-standard);
   --ease-drawer: var(--ease-drawer);
+  --shadow-control: var(--shadow-control);
+  --shadow-card: var(--shadow-card);
+  --shadow-menu: var(--shadow-menu);
   --animate-skeleton: skeleton 2s -1s infinite linear;
   --animate-caret-blink: 1s ease-out infinite caret-blink;
 

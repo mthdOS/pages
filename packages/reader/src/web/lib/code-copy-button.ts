@@ -1,6 +1,5 @@
 const COPY_MOUNTED = "data-reader-copy-mounted";
-const BUTTON_ICON_SIZE = 12;
-const BUTTON_ICON_PADDING = 16;
+const BUTTON_ICON_SIZE = 16;
 
 type IconShape = {
   readonly tag: "path";
@@ -61,8 +60,6 @@ export function mountCopyButton(host: HTMLElement, text: string): void {
   button.type = "button";
   button.className = "reader-code-copy-button";
   button.setAttribute("aria-label", "Copy code");
-  button.style.setProperty("--rcb-icon-size", `${BUTTON_ICON_SIZE}px`);
-  button.style.setProperty("--rcb-button-size", `${BUTTON_ICON_SIZE + BUTTON_ICON_PADDING}px`);
 
   const copyIcon = makeSvgIcon(COPY_ICON_SHAPES);
   copyIcon.setAttribute("class", "rcb-icon rcb-icon-copy");

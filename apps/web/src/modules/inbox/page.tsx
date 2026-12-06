@@ -164,7 +164,7 @@ function InboxPageContent({
     !feedId &&
     !folderId &&
     effectiveFilter !== "my-feed" &&
-    effectiveFilter !== "all" &&
+    effectiveFilter !== "explore" &&
     effectiveFilter !== "saved" &&
     effectiveFilter !== "recent";
   const hasKnownEmptyFeedBackedView = hasNoFollowedFeeds && isFeedBackedListView;

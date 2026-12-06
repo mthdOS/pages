@@ -1,10 +1,20 @@
 "use client";
 
 import { cn } from "@pages/ui/lib/utils";
-import { Fragment, useEffect, useMemo, useRef, type CSSProperties } from "react";
+import {
+  createElement,
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import type { ReaderBlock } from "../../core/document";
 import { keyedByContent } from "../../core/keys";
 import { mountCopyButton, unmountCopyButton } from "../lib/code-copy-button";
+import { resolveLanguageIcon, type IconNode, type LanguageIcon } from "../lib/language-icons";
 
 type CodeBlockModel = Extract<ReaderBlock, { type: "code" }>;
 type Token = readonly [string, number];
@@ -54,9 +64,70 @@ function TokenSpan({ text, style }: { text: string; style: TokenStyle }) {
 }
 
 /**
+ * Stored blocks name languages by shiki id; the logo table is keyed by highlight.js id, which is
+ * what the HTML reader resolves. Only ids whose logo is the same language are mapped.
+ */
+const ICON_LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
+  html: "xml",
+  jsx: "javascript",
+  shellscript: "bash",
+  tsx: "typescript",
+};
+
+function iconLanguage(language: string | null): string | undefined {
+  if (language === null) {
+    return "plaintext";
+  }
+  // The `xml` logo is HTML5's (highlight.js colours HTML with its xml grammar), so real XML
+  // takes the generic glyph instead of another language's logo.
+  if (language === "xml") {
+    return undefined;
+  }
+  return Object.hasOwn(ICON_LANGUAGE_ALIASES, language)
+    ? ICON_LANGUAGE_ALIASES[language]
+    : language;
+}
+
+/** `stop-color` → `stopColor`: React spells SVG presentation attributes in camel case. */
+function reactAttributeName(name: string): string {
+  return name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
+
+function iconChild(node: IconNode, prefix: string, key: number): ReactNode {
+  const props: Record<string, string | number> = { key };
+  for (const [name, value] of Object.entries(node.attrs)) {
+    props[reactAttributeName(name)] =
+      name === "id" ? prefix + value : value.replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
+  }
+  return createElement(
+    node.tag,
+    props,
+    ...(node.children ?? []).map((child, index) => iconChild(child, prefix, index)),
+  );
+}
+
+/**
+ * The same logo `createLanguageIconElement` draws for the HTML reader, rendered by React so it
+ * survives hydration. Gradient ids are document-global, so each logo scopes them with `useId`.
+ */
+function LanguageLogo({ icon }: { icon: LanguageIcon }) {
+  const prefix = `reader-lang-${useId().replace(/[^\w-]/g, "")}-`;
+  return (
+    <svg
+      aria-hidden="true"
+      className="reader-code-lang-icon"
+      focusable="false"
+      viewBox={icon.viewBox}
+    >
+      {icon.nodes.map((node, index) => iconChild(node, prefix, index))}
+    </svg>
+  );
+}
+
+/**
  * Fenced code rendered from stored dual-theme tokens: no highlighter ships to the client. The
- * wrapper reuses the HTML reader's `data-reader-code-block` markup and the vanilla DOM copy
- * button, so both paths share one design.
+ * wrapper reuses the HTML reader's `data-reader-code-block` markup (header with the language
+ * logo, label and the vanilla DOM copy button), so both paths share one design.
  */
 export function CodeBlock({ block, id }: { block: CodeBlockModel; id: string | undefined }) {
   const copyHostRef = useRef<HTMLDivElement | null>(null);
@@ -74,6 +145,7 @@ export function CodeBlock({ block, id }: { block: CodeBlockModel; id: string | u
   }, [block.value]);
 
   const title = block.filename ?? block.label;
+  const logoLanguage = iconLanguage(block.language);
   return (
     <div data-reader-code-block="" data-reader-language={block.language ?? undefined} id={id}>
       <div
@@ -85,12 +157,20 @@ export function CodeBlock({ block, id }: { block: CodeBlockModel; id: string | u
         className="reader-code-chrome"
         role="group"
       >
-        <span
-          className={cn("reader-code-lang-label", block.filename && "reader-code-filename")}
-          title={block.filename}
-        >
-          {title}
-        </span>
+        <div className="reader-code-chrome-start">
+          <span
+            className="reader-code-lang-icon-box"
+            data-language-icon={logoLanguage ?? "generic"}
+          >
+            <LanguageLogo icon={resolveLanguageIcon(logoLanguage)} />
+          </span>
+          <span
+            className={cn("reader-code-lang-label", block.filename && "reader-code-filename")}
+            title={block.filename}
+          >
+            {title}
+          </span>
+        </div>
         <div className="reader-code-copy-host" ref={copyHostRef} />
       </div>
       <pre className="reader-code-pre">

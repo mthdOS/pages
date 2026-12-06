@@ -2,7 +2,7 @@
 "use client";
 
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
-import { CircleMinusIcon, PlusIcon } from "blode-icons-react";
+import { MinusIcon, PlusIcon } from "blode-icons-react";
 import { use } from "react";
 import * as React from "react";
 import { cn } from "../lib/utils";
@@ -46,7 +46,7 @@ export function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-(--shadow-edge-raised) focus-within:border-ring focus-within:ring-(length:--field-ring-width) has-aria-invalid:border-destructive/36 has-autofill:bg-foreground/4 focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/48 data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm dark:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-aria-invalid:ring-destructive/24 dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-(--shadow-edge-highlight) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [[data-disabled],:focus-within,[aria-invalid]]:shadow-none",
+        "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-control ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-(--shadow-edge-raised) focus-within:border-ring focus-within:ring-(length:--field-ring-width) has-aria-invalid:border-destructive/36 has-autofill:bg-foreground/4 focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm dark:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-aria-invalid:ring-destructive/24 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [[data-disabled],:focus-within,[aria-invalid]]:shadow-none",
         className,
       )}
       data-slot="number-field-group"
@@ -62,13 +62,13 @@ export function NumberFieldDecrement({
   return (
     <NumberFieldPrimitive.Decrement
       className={cn(
-        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-s-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:bg-accent",
+        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-s-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors duration-(--duration-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) pointer-fine:hover:bg-accent [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]",
         className,
       )}
       data-slot="number-field-decrement"
       {...props}
     >
-      <CircleMinusIcon />
+      <MinusIcon />
     </NumberFieldPrimitive.Decrement>
   );
 }
@@ -80,7 +80,7 @@ export function NumberFieldIncrement({
   return (
     <NumberFieldPrimitive.Increment
       className={cn(
-        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-e-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:bg-accent",
+        "relative flex shrink-0 cursor-pointer items-center justify-center rounded-e-[calc(var(--radius-lg)-var(--stroke-width))] in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] transition-colors duration-(--duration-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) pointer-fine:hover:bg-accent [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]",
         className,
       )}
       data-slot="number-field-increment"
@@ -98,7 +98,7 @@ export function NumberFieldInput({
   return (
     <NumberFieldPrimitive.Input
       className={cn(
-        "h-8.5 in-data-[size=lg]:h-9.5 in-data-[size=sm]:h-7.5 w-full min-w-0 grow bg-transparent in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] text-center tabular-nums in-data-[size=lg]:leading-9.5 in-data-[size=sm]:leading-7.5 leading-8.5 outline-none [transition:background-color_5000000s_ease-in-out_0s] sm:h-7.5 sm:in-data-[size=lg]:h-8.5 sm:in-data-[size=sm]:h-6.5 sm:in-data-[size=lg]:leading-8.5 sm:in-data-[size=sm]:leading-8.5 sm:leading-7.5",
+        "h-[calc(var(--control-md)-2*var(--stroke-width))] in-data-[size=lg]:h-[calc(var(--control-lg)-2*var(--stroke-width))] in-data-[size=sm]:h-[calc(var(--control-sm)-2*var(--stroke-width))] w-full min-w-0 grow bg-transparent in-data-[size=sm]:px-[calc(--spacing(2.5)-var(--stroke-width))] px-[calc(--spacing(3)-var(--stroke-width))] text-center tabular-nums in-data-[size=lg]:leading-[calc(var(--control-lg)-2*var(--stroke-width))] in-data-[size=sm]:leading-[calc(var(--control-sm)-2*var(--stroke-width))] leading-[calc(var(--control-md)-2*var(--stroke-width))] outline-none [transition:background-color_5000000s_ease-in-out_0s] sm:h-[calc(var(--control-sm)-2*var(--stroke-width))] sm:in-data-[size=lg]:h-[calc(var(--control-md)-2*var(--stroke-width))] sm:in-data-[size=sm]:h-[calc(var(--control-xs)-2*var(--stroke-width))] sm:in-data-[size=lg]:leading-[calc(var(--control-md)-2*var(--stroke-width))] sm:in-data-[size=sm]:leading-[calc(var(--control-xs)-2*var(--stroke-width))] sm:leading-[calc(var(--control-sm)-2*var(--stroke-width))]",
         className,
       )}
       data-slot="number-field-input"

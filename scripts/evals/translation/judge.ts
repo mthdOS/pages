@@ -1,7 +1,8 @@
 import type { Usage } from "./translation";
 
-// Not the model under test, so the judge is not grading its own translations.
-export const JUDGE_MODEL = "@cf/deepseek-ai/deepseek-v4-pro-0813";
+// Not the model under test (M2M100), so the judge is not grading its own translations.
+// deepseek-v4-pro-0813 was deprecated by Workers AI on 2026-11-20.
+export const JUDGE_MODEL = "@cf/openai/gpt-oss-120b";
 
 export type ChatCall = (body: {
   model: string;

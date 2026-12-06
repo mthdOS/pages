@@ -12,7 +12,8 @@ export const toolbarVariants = cva("relative flex", {
   },
   variants: {
     variant: {
-      default: "gap-2 rounded-xl border bg-card not-dark:bg-clip-padding p-1 text-card-foreground",
+      default:
+        "[--radius-lg:calc(var(--radius-xl)-var(--spacing)-var(--stroke-width))] gap-2 rounded-xl border bg-card not-dark:bg-clip-padding p-1 text-card-foreground",
       /** No surface: muted icon actions that sit inside another surface. */
       ghost: "gap-1 text-muted-foreground",
       /** 44px capsule on the opaque muted surface, for chrome over content. */
@@ -65,7 +66,10 @@ export function ToolbarGroup({
 }: ToolbarPrimitive.Group.Props): React.ReactElement {
   return (
     <ToolbarPrimitive.Group
-      className={cn("flex items-center gap-1", className)}
+      className={cn(
+        "flex items-center gap-1 pointer-coarse:gap-2 *:pointer-coarse:after:min-w-auto data-[orientation=vertical]:*:pointer-coarse:after:min-h-auto data-[orientation=vertical]:*:pointer-coarse:after:min-w-(--touch-target-min)",
+        className,
+      )}
       data-slot="toolbar-group"
       {...props}
     />

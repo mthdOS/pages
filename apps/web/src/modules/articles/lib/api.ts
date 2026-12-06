@@ -189,7 +189,7 @@ export const getInboxItems = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<InboxResponse> => {
     const { fetchValidatedJson, cursorListResponseSchema } = await getInboxSchemaModule();
     const headers = getRequestHeaders();
-    const filter = data.filter ?? "all";
+    const filter = data.filter ?? "explore";
     const timezoneOffsetMinutes = Number.isFinite(data.timezoneOffsetMinutes)
       ? Number(data.timezoneOffsetMinutes)
       : 0;
