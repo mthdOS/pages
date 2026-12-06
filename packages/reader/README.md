@@ -54,6 +54,12 @@ src/
   the document validates, and otherwise falls back to the HTML body. it ships no highlighter: code
   tokens and KaTeX html come from the document, and KaTeX css loads only when `features.math`.
   `web` depends on `@pages/ui`.
+- the code block header shows a 16px language logo (`web/lib/language-icons.ts`). the logos come
+  from [SVGL](https://svgl.app) (svgo-optimised SVG from `api.svgl.app`) and are bundled as static
+  data, built with `createElementNS`; nothing is fetched at runtime. they are trademarks of their
+  owners and only name the language. single-colour logos use `currentColor` to read on both themes.
+  SVGL has no SQL or YAML logo, so those and unknown languages use a Blode glyph, not another
+  product's logo. the web document renderer (`web/document/code.tsx`) does not draw logos yet.
 
 ## native KDM renderer
 
