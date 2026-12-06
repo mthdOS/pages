@@ -133,8 +133,8 @@ title, and an end slot. There is no description, and the managers are typed to r
 
 - `variant="attached"` (default) joins segments into one bordered control.
 - `variant="split"` keeps each segment a separate pill: capsule outer ends, `rounded-sm` inner
-  corners, and a gap and inner radius that scale with `--split-h` (`--split-gap` is 1/24 of it,
-  `--split-inner` 1/8), like a theme and language switcher.
+  corners, and a gap and inner radius that scale with `--split-h` (`--split-gap` is 1/24 of it rounded to a whole pixel: 1px at 24, 28 and 32px segments, 2px at 36, 40 and 44px;
+  `--split-inner` is 1/8), like a theme and language switcher.
 
 ```tsx
 <ButtonGroup aria-label="Theme and language" variant="split">

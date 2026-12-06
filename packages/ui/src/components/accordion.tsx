@@ -31,7 +31,7 @@ export function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left font-medium text-sm outline-none transition-[box-shadow,opacity] focus-visible:ring-(length:--field-ring-width) focus-visible:ring-ring/24 disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-panel-open:*:data-[slot=accordion-indicator]:rotate-180",
+          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left font-medium text-sm outline-none transition-[box-shadow,opacity] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-panel-open:*:data-[slot=accordion-indicator]:rotate-180",
           className,
         )}
         data-slot="accordion-trigger"
@@ -39,7 +39,7 @@ export function AccordionTrigger({
       >
         {children}
         <ChevronDownIcon
-          className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-80 transition-transform duration-(--duration-overlay) ease-out-quint motion-reduce:transition-none"
+          className="pointer-events-none size-4 shrink-0 translate-y-0.5 opacity-(--opacity-icon) transition-transform duration-(--duration-overlay) ease-out-quint motion-reduce:transition-none"
           data-slot="accordion-indicator"
         />
       </AccordionPrimitive.Trigger>

@@ -142,7 +142,7 @@ export function FilterControl({
         onValueChange={(v) => onFilterChange(v as InboxFilter)}
       >
         <TabsList
-          className="has-[[data-variant=split][data-split-active]]:**:data-[slot=tab-indicator]:opacity-0 **:data-[slot=tab-indicator]:transition-[width,translate,opacity]"
+          className="has-[[data-variant=split][data-split-active]]:**:data-[slot=tab-indicator]:opacity-0 **:data-[slot=tab-indicator]:transition-[width,translate,opacity] motion-reduce:**:data-[slot=tab-indicator]:transition-[opacity]"
           variant="pill"
         >
           <TabsTab value="my-feed">My Feed</TabsTab>

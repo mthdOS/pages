@@ -89,6 +89,12 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
                 "data-ending-style:shadow-none",
                 // Reduced motion: no slide in; the surface fades instead (see ToastSurface)
                 "motion-reduce:data-starting-style:transform-none!",
+                // ...and no slide or stack travel out: leaving keeps the resting (or swiped) transform
+                // while the surface fades, and stack changes snap instead of gliding.
+                "motion-reduce:[transition:box-shadow_var(--duration-overlay),height_var(--duration-control)]",
+                "motion-reduce:data-ending-style:data-[position*=top]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--toast-peek))+(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]!",
+                "motion-reduce:data-ending-style:data-[position*=bottom]:transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--toast-peek))-(var(--toast-shrink)*var(--toast-calc-height))))_scale(var(--toast-scale))]!",
+                "motion-reduce:data-expanded:data-ending-style:data-position:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--toast-calc-offset-y))]!",
                 // Ending animations (direction-aware)
                 "data-ending-style:not-data-limited:not-data-swipe-direction:transform-[translateY(calc(100%+var(--toast-inset)))]",
                 "data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-100%-var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",

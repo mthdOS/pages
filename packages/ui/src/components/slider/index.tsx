@@ -88,7 +88,7 @@ function Slider({
           valuePosition === "left" || valuePosition === "right"
             ? "mb-2 flex-row items-center gap-2"
             : "flex-col",
-          disabled && "pointer-events-none opacity-50",
+          disabled && "pointer-events-none opacity-(--opacity-disabled)",
           className,
         )}
         {...props}
@@ -515,7 +515,7 @@ function SliderComfortable({
               ? "flex items-center gap-3 px-4 cursor-ew-resize"
               : "cursor-ew-resize",
             "rounded-lg bg-background not-dark:bg-clip-padding shadow-control before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) dark:bg-input/32",
-            disabled && "opacity-50 pointer-events-none",
+            disabled && "opacity-(--opacity-disabled) pointer-events-none",
             className,
           )}
           initial={false}

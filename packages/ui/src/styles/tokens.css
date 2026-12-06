@@ -1,5 +1,15 @@
 @import "./palette.css";
 
+/*
+ * Design values: deliberate deviations from the tactile-design rules, kept on purpose.
+ * - --corner-xs, --corner-3xl and --corner-4xl stay as the ends of the radius ramp (rounded-xs,
+ *   rounded-3xl, rounded-4xl) even where few components use them today.
+ * - Dark borders are 1px, not the 0.5px the tactile skill suggests: --stroke-width drives the
+ *   concentric radius maths (outer radius = inner radius + stroke), so changing it moves every corner.
+ * - Segments of a joined group each paint their own shadow, so the shadow bleeds a little at the
+ *   seams; accepted instead of clipping the group.
+ */
+
 :root {
   --space-unit: 0.25rem;
   --stroke-width: 1px;
@@ -121,6 +131,8 @@
   --shadow-inner-1: color-mix(in srgb, var(--sumi-black) 4%, transparent);
   --input: color-mix(in oklab, var(--sumi-black) 10%, transparent);
   --border: color-mix(in oklab, var(--sumi-black) 8%, transparent);
+  /* Switch thumb fill: the page colour in light; dark overrides it. */
+  --thumb: var(--background);
   --ring: var(--sumi-neutral-400);
   --sidebar: color-mix(in oklab, var(--background) 84%, var(--sumi-white));
   --sidebar-foreground: color-mix(in oklab, var(--foreground) 68%, var(--sidebar));
@@ -188,7 +200,8 @@
   --glass: color-mix(in srgb, var(--popover) 56%, transparent);
   --glass-sheen: color-mix(in srgb, var(--sumi-white) 8%, transparent);
   --glass-edge: var(--border);
-  --glass-highlight: color-mix(in srgb, var(--sumi-white) 20%, transparent);
+  /* No lit top edge in dark: the gradient's top stop is the plain edge colour. */
+  --glass-highlight: var(--glass-edge);
   --glass-shadow:
     0 1px 2px color-mix(in srgb, var(--sumi-black) 24%, transparent),
     0 8px 24px -8px color-mix(in srgb, var(--sumi-black) 56%, transparent);
@@ -196,8 +209,10 @@
   --shadow-drop-2: color-mix(in srgb, var(--sumi-black) 40%, transparent);
   --shadow-drop-3: color-mix(in srgb, var(--sumi-black) 30%, transparent);
   --shadow-inner-1: color-mix(in srgb, var(--sumi-white) 5%, transparent);
-  --input: color-mix(in oklab, var(--sumi-white) 8%, transparent);
-  --border: var(--input);
+  --input: color-mix(in oklab, var(--sumi-white) 10%, transparent);
+  --border: color-mix(in oklab, var(--sumi-white) 8%, transparent);
+  /* Mid grey: at least 3:1 against both the 10% white unchecked track and the near-white checked track. */
+  --thumb: var(--muted-foreground);
   --ring: var(--sumi-neutral-500);
   --sidebar: color-mix(in srgb, var(--sumi-neutral-950) 97%, var(--sumi-white));
   --sidebar-foreground: color-mix(in srgb, var(--sumi-neutral-100) 64%, var(--sidebar));

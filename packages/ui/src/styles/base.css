@@ -4,6 +4,16 @@ body,
   min-height: 100%;
 }
 
+/* Tailwind v4 preflight leaves borders at currentColor. Default every border to the hairline token;
+   utilities (border-input, border-ring, border-destructive/32 ...) sit in a later layer and win. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}
+
 html {
   background-color: var(--background);
 }

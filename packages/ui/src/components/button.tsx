@@ -11,7 +11,7 @@ import { Spinner } from "./spinner";
 import { TextMorph } from "./text-morph";
 
 export const buttonVariants = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-[box-shadow,scale] duration-(--duration-control) ease-out-quint before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-loading:select-none data-loading:text-transparent sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-[box-shadow,scale] duration-(--duration-control) ease-out-quint before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-loading:pointer-events-none data-loading:select-none data-loading:text-transparent data-loading:opacity-(--opacity-disabled) sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
   {
     defaultVariants: {
       press: true,
@@ -46,11 +46,11 @@ export const buttonVariants = cva(
       },
       variant: {
         default:
-          "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)] border-primary bg-primary text-primary-foreground shadow-primary/24 shadow-xs hover:bg-primary/90 data-pressed:bg-primary/90 *:data-[slot=button-loading-indicator]:text-primary-foreground [:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)] [:disabled,:active,[data-pressed]]:shadow-none",
+          "not-disabled:not-data-loading:inset-shadow-[0_1px_--theme(--color-white/16%)] border-primary bg-primary text-primary-foreground shadow-control hover:bg-primary/90 data-pressed:bg-primary/90 *:data-[slot=button-loading-indicator]:text-primary-foreground [:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)] [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         destructive:
-          "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)] border-destructive bg-destructive text-white shadow-destructive/24 shadow-xs hover:bg-destructive/90 data-pressed:bg-destructive/90 *:data-[slot=button-loading-indicator]:text-white [:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)] [:disabled,:active,[data-pressed]]:shadow-none",
+          "not-disabled:not-data-loading:inset-shadow-[0_1px_--theme(--color-white/16%)] border-destructive bg-destructive text-white shadow-control hover:bg-destructive/90 data-pressed:bg-destructive/90 *:data-[slot=button-loading-indicator]:text-white [:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)] [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         "destructive-outline":
-          "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-control not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:border-destructive/32 hover:bg-destructive/4 data-pressed:border-destructive/32 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 [:disabled,:active,[data-pressed]]:shadow-none",
+          "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-control not-disabled:not-data-loading:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:border-destructive/32 hover:bg-destructive/4 data-pressed:border-destructive/32 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         ghost:
           "border-transparent text-foreground hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground",
         /** Quiet icon actions in toolbars: muted until hovered, pressed, or active. */
@@ -58,7 +58,7 @@ export const buttonVariants = cva(
           "border-transparent text-muted-foreground transition-[box-shadow,scale,color,background-color] hover:bg-accent hover:text-foreground data-pressed:bg-accent data-pressed:text-foreground *:data-[slot=button-loading-indicator]:text-foreground",
         link: "border-transparent text-foreground underline-offset-4 hover:underline data-pressed:underline *:data-[slot=button-loading-indicator]:text-foreground",
         outline:
-          "border-input bg-background not-dark:bg-clip-padding text-foreground shadow-control transition-[box-shadow,scale,background-color] not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) pointer-fine:hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 dark:data-pressed:bg-input/64 dark:pointer-fine:hover:bg-input/64 [:disabled,:active,[data-pressed]]:shadow-none",
+          "border-input bg-background not-dark:bg-clip-padding text-foreground shadow-control transition-[box-shadow,scale,background-color] not-disabled:not-data-loading:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) pointer-fine:hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 dark:data-pressed:bg-input/64 dark:pointer-fine:hover:bg-input/64 [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/90 data-pressed:bg-secondary/90 *:data-[slot=button-loading-indicator]:text-secondary-foreground [:active,[data-pressed]]:bg-secondary/80",
         /** Tinted primary for secondary actions that still need the brand colour. */
@@ -77,6 +77,11 @@ export interface ButtonProps extends useRender.ComponentProps<"button"> {
   loading?: boolean;
 }
 
+function blockClickWhileLoading(event: React.MouseEvent<HTMLElement>): void {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 export function Button({
   className,
   variant,
@@ -89,7 +94,6 @@ export function Button({
   disabled: disabledProp,
   ...props
 }: ButtonProps): React.ReactElement {
-  const isDisabled: boolean = Boolean(loading || disabledProp);
   const typeValue: React.ButtonHTMLAttributes<HTMLButtonElement>["type"] = render
     ? undefined
     : "button";
@@ -109,13 +113,20 @@ export function Button({
     "aria-disabled": loading || undefined,
     "data-loading": loading ? "" : undefined,
     "data-slot": "button",
-    disabled: isDisabled,
+    disabled: Boolean(disabledProp),
     type: typeValue,
   };
 
+  const mergedProps = mergeProps<"button">(defaultProps, props);
+  if (loading) {
+    // Not natively disabled while loading, so focus stays on the button; the click (and so a form
+    // submit) is swallowed here instead.
+    mergedProps.onClick = blockClickWhileLoading;
+  }
+
   return useRender({
     defaultTagName: "button",
-    props: mergeProps<"button">(defaultProps, props),
+    props: mergedProps,
     render,
   });
 }
@@ -136,9 +147,12 @@ export const buttonGroupVariants = cva("", {
       attached: "",
       /** Separate pill segments: capsule outer ends, small inner corners, a hairline gap. */
       split:
-        "inline-flex w-fit gap-(--split-gap) [--split-gap:calc(var(--split-h)/24)] [--split-inner:calc(var(--split-h)/8)] *:pointer-coarse:after:min-h-auto *:pointer-coarse:after:min-w-auto *:data-[slot=button]:rounded-(--split-inner) *:data-[slot=button]:before:rounded-[calc(var(--split-inner)-var(--stroke-width))]",
+        "inline-flex w-fit gap-(--split-gap) [--split-gap:round(calc(var(--split-h)/24),1px)] [--split-inner:calc(var(--split-h)/8)] *:data-[slot=button]:rounded-(--split-inner) *:data-[slot=button]:before:rounded-[calc(var(--split-inner)-var(--stroke-width))]",
     },
-    /** Split only: the segment height the gap and inner corners scale from. Match the Button size. */
+    /**
+     * Split only: the segment height the gap and inner corners scale from. Match the Button size.
+     * The gap is height/24 rounded to whole pixels (1px up to 32px, 2px from 36px) so seams stay crisp.
+     */
     size: {
       default: "",
       lg: "",
@@ -162,13 +176,13 @@ export const buttonGroupVariants = cva("", {
       variant: "split",
       orientation: "horizontal",
       className:
-        "flex-row *:data-[slot=button]:first:rounded-s-full *:data-[slot=button]:first:before:rounded-s-full *:data-[slot=button]:last:rounded-e-full *:data-[slot=button]:last:before:rounded-e-full",
+        "flex-row *:pointer-coarse:after:min-w-auto *:data-[slot=button]:first:rounded-s-[calc(var(--split-h)/2)] *:data-[slot=button]:first:before:rounded-s-[calc(var(--split-h)/2-var(--stroke-width))] *:data-[slot=button]:last:rounded-e-[calc(var(--split-h)/2)] *:data-[slot=button]:last:before:rounded-e-[calc(var(--split-h)/2-var(--stroke-width))]",
     },
     {
       variant: "split",
       orientation: "vertical",
       className:
-        "flex-col *:data-[slot=button]:first:rounded-t-full *:data-[slot=button]:first:before:rounded-t-full *:data-[slot=button]:last:rounded-b-full *:data-[slot=button]:last:before:rounded-b-full",
+        "flex-col *:pointer-coarse:after:min-h-auto *:data-[slot=button]:first:rounded-t-[calc(var(--split-h)/2)] *:data-[slot=button]:first:before:rounded-t-[calc(var(--split-h)/2-var(--stroke-width))] *:data-[slot=button]:last:rounded-b-[calc(var(--split-h)/2)] *:data-[slot=button]:last:before:rounded-b-[calc(var(--split-h)/2-var(--stroke-width))]",
     },
     {
       variant: "split",

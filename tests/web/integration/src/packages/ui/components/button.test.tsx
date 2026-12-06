@@ -23,6 +23,24 @@ function stubReducedMotion(reduce: boolean) {
 }
 
 describe("Button", () => {
+  test("loading keeps focus on the button and swallows clicks instead of using native disabled", () => {
+    const onClick = vi.fn();
+    render(
+      <Button loading onClick={onClick}>
+        Save
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: /Save/ });
+
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.hasAttribute("data-loading")).toBe(true);
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    button.click();
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   test("gives every pressable button motion-safe press feedback", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
@@ -87,16 +105,30 @@ describe("ButtonGroup", () => {
     const classes = buttonGroupVariants({ variant: "split" });
 
     expect(classes).toContain("gap-(--split-gap)");
-    expect(classes).toContain("[--split-gap:calc(var(--split-h)/24)]");
+    expect(classes).toContain("[--split-gap:round(calc(var(--split-h)/24),1px)]");
     expect(classes).toContain("[--split-inner:calc(var(--split-h)/8)]");
     expect(classes).toContain("*:data-[slot=button]:rounded-(--split-inner)");
     expect(classes).toContain(
       "*:data-[slot=button]:before:rounded-[calc(var(--split-inner)-var(--stroke-width))]",
     );
-    expect(classes).toContain("*:data-[slot=button]:first:rounded-s-full");
-    expect(classes).toContain("*:data-[slot=button]:first:before:rounded-s-full");
-    expect(classes).toContain("*:data-[slot=button]:last:rounded-e-full");
-    expect(classes).toContain("*:data-[slot=button]:last:before:rounded-e-full");
+    expect(classes).toContain("*:data-[slot=button]:first:rounded-s-[calc(var(--split-h)/2)]");
+    expect(classes).toContain(
+      "*:data-[slot=button]:first:before:rounded-s-[calc(var(--split-h)/2-var(--stroke-width))]",
+    );
+    expect(classes).toContain("*:data-[slot=button]:last:rounded-e-[calc(var(--split-h)/2)]");
+    expect(classes).toContain(
+      "*:data-[slot=button]:last:before:rounded-e-[calc(var(--split-h)/2-var(--stroke-width))]",
+    );
+  });
+
+  test("resets the touch target only along the split gap axis", () => {
+    const horizontal = buttonGroupVariants({ variant: "split", orientation: "horizontal" });
+    const vertical = buttonGroupVariants({ variant: "split", orientation: "vertical" });
+
+    expect(horizontal).toContain("*:pointer-coarse:after:min-w-auto");
+    expect(horizontal).not.toContain("*:pointer-coarse:after:min-h-auto");
+    expect(vertical).toContain("*:pointer-coarse:after:min-h-auto");
+    expect(vertical).not.toContain("*:pointer-coarse:after:min-w-auto");
   });
 
   test("sets the split segment height from the group size", () => {

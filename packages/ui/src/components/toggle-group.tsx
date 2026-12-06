@@ -28,7 +28,7 @@ export function ToggleGroup({
   return (
     <ToggleGroupPrimitive
       className={cn(
-        "flex w-fit *:focus-visible:z-10 dark:*:[[data-slot=separator]:has(+[data-slot=toggle]:hover)]:before:bg-input/64 dark:*:[[data-slot=separator]:has(+[data-slot=toggle][data-pressed])]:before:bg-input dark:*:[[data-slot=toggle]:hover+[data-slot=separator]]:before:bg-input/64 dark:*:[[data-slot=toggle][data-pressed]+[data-slot=separator]]:before:bg-input",
+        "flex w-fit *:focus-visible:z-10 dark:pointer-fine:*:[[data-slot=separator]:has(+[data-slot=toggle]:hover)]:before:bg-input/64 dark:*:[[data-slot=separator]:has(+[data-slot=toggle][data-pressed])]:before:bg-input dark:pointer-fine:*:[[data-slot=toggle]:hover+[data-slot=separator]]:before:bg-input/64 dark:*:[[data-slot=toggle][data-pressed]+[data-slot=separator]]:before:bg-input",
         orientation === "horizontal"
           ? "*:pointer-coarse:after:min-w-auto"
           : "*:pointer-coarse:after:min-h-auto",
@@ -36,7 +36,7 @@ export function ToggleGroup({
           ? "gap-0.5"
           : orientation === "horizontal"
             ? "*:not-first:rounded-s-none *:not-last:rounded-e-none *:[[data-slot=separator]+*]:border-s-0 *:not-last:border-e-0 *:[:not([data-slot=separator])+[data-slot=toggle]]:before:-start-[var(--stroke-width)] *:not-first:before:rounded-s-none *:not-last:before:rounded-e-none"
-            : "flex-col *:not-first:rounded-t-none *:not-last:rounded-b-none *:[[data-slot=separator]+*]:border-t-0 *:not-last:border-b-0 *:[:not([data-slot=separator])+[data-slot=toggle]]:before:-top-[var(--stroke-width)] *:not-first:before:rounded-t-none *:not-last:before:rounded-b-none *:data-[slot=toggle]:not-last:before:hidden dark:*:last:before:hidden dark:*:first:before:block",
+            : "flex-col *:not-first:rounded-t-none *:not-last:rounded-b-none *:[[data-slot=separator]+*]:border-t-0 *:not-last:border-b-0 *:[:not([data-slot=separator])+[data-slot=toggle]]:before:-top-[var(--stroke-width)] *:not-first:before:rounded-t-none *:not-last:before:rounded-b-none *:data-[slot=toggle]:not-last:before:hidden",
         className,
       )}
       data-size={size}

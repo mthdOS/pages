@@ -66,7 +66,10 @@ export function ToolbarGroup({
 }: ToolbarPrimitive.Group.Props): React.ReactElement {
   return (
     <ToolbarPrimitive.Group
-      className={cn("flex items-center gap-1", className)}
+      className={cn(
+        "flex items-center gap-1 pointer-coarse:gap-2 *:pointer-coarse:after:min-w-auto data-[orientation=vertical]:*:pointer-coarse:after:min-h-auto data-[orientation=vertical]:*:pointer-coarse:after:min-w-(--touch-target-min)",
+        className,
+      )}
       data-slot="toolbar-group"
       {...props}
     />
