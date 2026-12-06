@@ -3,6 +3,12 @@ import { join } from "node:path";
 import { config } from "@dotenvx/dotenvx";
 import { processArticleHtml } from "../../../apps/api/src/modules/articles/reader/content/sanitize";
 import { SQL } from "bun";
+import { modelLanguage } from "../../../packages/reader/src/schemas/translation";
+import {
+  MAX_CLOUDFLARE_TRANSLATION_CHARS,
+  translateTextWithCloudflare,
+} from "../../../apps/api/src/adapters/translation/cloudflare";
+import { CLOUDFLARE_TRANSLATION_MODEL } from "../../../apps/api/src/config/translations";
 import { judge, type ChatCall } from "./judge";
 import { structureGrade } from "./structure";
 
@@ -38,6 +44,8 @@ export type EvalCase = {
   html: string;
   text: string;
   language: string;
+  /** Language of the article body; the production request defaults to English when unknown. */
+  sourceLanguage: string;
 };
 
 export type EvalRun = {
@@ -49,6 +57,13 @@ export type EvalRun = {
   stop_reason: string | null;
   status: "ok" | "truncated";
   fenced: boolean;
+  /**
+   * Plain-text providers (the production translation path) return no markup. `source` is the text
+   * that was actually translated, which is shorter than the article when the provider's input
+   * limit cut it, so the judge scores like for like.
+   */
+  plainText?: boolean;
+  source?: string;
 };
 
 function databaseUrl(): string {
@@ -75,7 +90,9 @@ function wordCount(text: string): number {
  * `TRANSLATION_EVAL_LIMIT` narrows the matrix for pilots and self-tests.
  */
 export async function loadCases(): Promise<EvalCase[]> {
-  const spec = JSON.parse(readFileSync(join(import.meta.dir, "cases.json"), "utf8")) as CaseFile;
+  // cases.json pins ids from the author's database; build-cases.ts writes cases.local.json for yours.
+  const specFile = process.env.TRANSLATION_EVAL_SPEC ?? "cases.json";
+  const spec = JSON.parse(readFileSync(join(import.meta.dir, specFile), "utf8")) as CaseFile;
   const sql = new SQL(databaseUrl());
   const ids = spec.articles.map((article) => article.id);
   const rows: {
@@ -120,6 +137,7 @@ export async function loadCases(): Promise<EvalCase[]> {
         html: processed.html,
         text: processed.text,
         language,
+        sourceLanguage: article.sourceLang ?? "en",
       });
     }
   }
@@ -230,19 +248,126 @@ function translateWithFixture(evalCase: EvalCase, model: "null" | "identity"): E
   };
 }
 
+/** `--model` value that runs the production path: plain text through the Worker's /translate. */
+export const PRODUCTION_PROVIDER = "m2m100";
+/** Same Worker and model, but the text is sent sentence by sentence instead of in one request. */
+export const CHUNKED_PROVIDER = "m2m100-chunked";
+const CHUNK_CHARS = 400;
+const CHUNK_CONCURRENCY = 4;
+
+/**
+ * Splits text into paragraphs of sentence-packed chunks of at most `CHUNK_CHARS` characters
+ * (a single sentence longer than that is kept whole). M2M100 degrades quickly on long inputs.
+ */
+export function chunkParagraphs(text: string, maxChars = CHUNK_CHARS): string[][] {
+  const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+  return text
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map((paragraph) => {
+      const chunks: string[] = [];
+      let current = "";
+      for (const { segment } of segmenter.segment(paragraph)) {
+        if (current && current.length + segment.length > maxChars) {
+          chunks.push(current.trim());
+          current = "";
+        }
+        current += segment;
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    });
+}
+
+/** The longest paragraph-aligned prefix of `text` that fits the production request limit. */
+function fitToLimit(text: string): { text: string; truncated: boolean } {
+  const trimmed = text.trim();
+  if (trimmed.length <= MAX_CLOUDFLARE_TRANSLATION_CHARS)
+    return { text: trimmed, truncated: false };
+  const head = trimmed.slice(0, MAX_CLOUDFLARE_TRANSLATION_CHARS);
+  const cut = head.lastIndexOf("\n\n");
+  return { text: (cut > 0 ? head.slice(0, cut) : head).trim(), truncated: true };
+}
+
+/**
+ * The production translator, unchanged: the same adapter the worker calls, the same plain-text
+ * input, the same language mapping. This is the baseline any replacement has to match.
+ */
+async function translateWithProduction(evalCase: EvalCase, model: string): Promise<EvalRun> {
+  const apiUrl = process.env.CLOUDFLARE_TRANSLATIONS_URL;
+  const apiKey = process.env.CLOUDFLARE_TRANSLATIONS_TOKEN;
+  if (!apiUrl || !apiKey) {
+    throw new Error("CLOUDFLARE_TRANSLATIONS_URL and CLOUDFLARE_TRANSLATIONS_TOKEN must be set");
+  }
+  const sourceLanguage = modelLanguage(evalCase.sourceLanguage);
+  const targetLanguage = modelLanguage(evalCase.language);
+  if (!sourceLanguage || !targetLanguage) {
+    throw new Error(`unsupported language pair ${evalCase.sourceLanguage} -> ${evalCase.language}`);
+  }
+  const { text, truncated } = fitToLimit(evalCase.text);
+  const options = { apiKey, apiUrl, model: CLOUDFLARE_TRANSLATION_MODEL, timeoutMs: 60_000 };
+  const translate = (chunk: string) =>
+    translateTextWithCloudflare({ text: chunk, sourceLanguage, targetLanguage }, options);
+  let output: string;
+  if (model === CHUNKED_PROVIDER) {
+    const paragraphs = chunkParagraphs(text);
+    const flat = paragraphs.flat();
+    const translated: string[] = new Array(flat.length);
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: Math.min(CHUNK_CONCURRENCY, flat.length) }, async () => {
+        while (next < flat.length) {
+          const index = next++;
+          translated[index] = await translate(flat[index]!);
+        }
+      }),
+    );
+    let cursor = 0;
+    output = paragraphs
+      .map((chunks) => translated.slice(cursor, (cursor += chunks.length)).join(" "))
+      .join("\n\n");
+  } else {
+    output = await translate(text);
+  }
+  return {
+    output,
+    outputText: output,
+    transcript: [
+      { role: "user", content: text },
+      { role: "assistant", content: output },
+    ],
+    model,
+    usage: { input_tokens: 0, output_tokens: 0 },
+    stop_reason: "stop",
+    status: truncated ? "truncated" : "ok",
+    fenced: false,
+    plainText: true,
+    source: text,
+  };
+}
+
 export async function runCase(evalCase: EvalCase, ctx: { model?: string }): Promise<EvalRun> {
   const model = ctx.model;
-  if (!model) throw new Error("--model is required (a Workers AI model id, null, or identity)");
+  if (!model) {
+    throw new Error(
+      `--model is required (${PRODUCTION_PROVIDER}, a Workers AI model id, null, or identity)`,
+    );
+  }
   if (model === "null" || model === "identity") return translateWithFixture(evalCase, model);
+  if (model === PRODUCTION_PROVIDER || model === CHUNKED_PROVIDER) {
+    return translateWithProduction(evalCase, model);
+  }
   return translateWithWorkersAi(evalCase, model);
 }
 
 export async function gradeCase(evalCase: EvalCase, run: EvalRun) {
-  const structure = structureGrade(evalCase.html, run.output);
+  // Plain-text output has no markup to compare, so the structure grade does not apply to it.
+  const structure = run.plainText ? null : structureGrade(evalCase.html, run.output);
   const { verdict, model, usage } = await judge(
     workerChat,
     `${LANGUAGE_NAMES[evalCase.language]} (${evalCase.language})`,
-    evalCase.text,
+    run.source ?? evalCase.text,
     run.outputText,
   );
   const major = verdict.errors.filter((error) => error.severity !== "minor").length;
@@ -252,14 +377,13 @@ export async function gradeCase(evalCase: EvalCase, run: EvalRun) {
     grade: {
       quality: score,
       major_per_1k: (major * 1000) / Math.max(evalCase.meta.source_words, 1),
-      markup_ok: structure.markup_ok,
-      url_keep: structure.url_keep,
+      ...(structure ? { markup_ok: structure.markup_ok, url_keep: structure.url_keep } : {}),
     },
     explanation: {
       quality: `${verdict.rationale}\n\n${major} major/critical, ${minor} minor\n${verdict.errors
         .map((error) => `- [${error.severity}/${error.category}] ${error.explanation}`)
         .join("\n")}`,
-      markup_ok: JSON.stringify(structure.details),
+      ...(structure ? { markup_ok: JSON.stringify(structure.details) } : {}),
     },
     judge_model: model,
     judge_usage: usage,
