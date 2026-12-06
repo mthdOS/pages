@@ -19,6 +19,7 @@ import { lazyNamed } from "@lib/lazy-named";
 import { useScope } from "@modules/sidebar/hooks/use-scope";
 import { INBOX_PREVIOUS_FEED_ID_STATE_KEY } from "@modules/inbox/lib/layout/history";
 import { APP_SIDEBAR_WIDTH } from "../lib/constants";
+import { useHydrated } from "@hooks/use-hydrated";
 import { useAppSidebar } from "../hooks/use-app-sidebar";
 import { usePinnedSection } from "../hooks/use-pinned-section";
 import { useInboxPrefetch } from "../hooks/use-inbox-prefetch";
@@ -105,7 +106,10 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
     dispatchDialogState({ type: "set-settings-open", open });
   };
 
-  const feeds = followedFeedsData ?? [];
+  // The loader prefetches followed feeds without awaiting them, so the server always renders an
+  // empty list while the client cache can already hold data. Match the server until hydrated.
+  const hydrated = useHydrated();
+  const feeds = hydrated ? (followedFeedsData ?? []) : [];
 
   return (
     <Sidebar
