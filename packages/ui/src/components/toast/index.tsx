@@ -59,7 +59,7 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
           return (
             <Toast.Root
               className={cn(
-                "group/toast absolute z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full select-none rounded-(--toast-radius) text-popover-foreground shadow-(--glass-shadow) [--toast-inset:6px] [--toast-radius:14px] [--toast-shade:calc(1%*max(0,var(--toast-index,0)))] [transition:transform_.2s_var(--ease-out-quint),box-shadow_.2s,height_.15s] data-expanded:[--toast-shade:0%] dark:[--toast-shade:calc(6%*max(0,var(--toast-index,0)))] dark:data-expanded:[--toast-shade:0%]",
+                "group/toast absolute z-[calc(9999-var(--toast-index))] h-(--toast-calc-height) w-full select-none rounded-(--toast-radius) text-popover-foreground shadow-(--glass-shadow) [--toast-inset:6px] [--toast-radius:14px] [--toast-shade:calc(1%*max(0,var(--toast-index,0)))] [transition:transform_var(--duration-overlay)_var(--ease-out-quint),box-shadow_var(--duration-overlay),height_var(--duration-control)] data-expanded:[--toast-shade:0%] dark:[--toast-shade:calc(6%*max(0,var(--toast-index,0)))] dark:data-expanded:[--toast-shade:0%]",
                 // Base positioning using data-position
                 "data-[position*=right]:right-0 data-[position*=right]:left-auto",
                 "data-[position*=left]:right-auto data-[position*=left]:left-0",
@@ -87,6 +87,8 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
                 "data-[position*=top]:data-starting-style:transform-[translateY(calc(-100%-var(--toast-inset)))]",
                 "data-[position*=bottom]:data-starting-style:transform-[translateY(calc(100%+var(--toast-inset)))]",
                 "data-ending-style:shadow-none",
+                // Reduced motion: no slide in; the surface fades instead (see ToastSurface)
+                "motion-reduce:data-starting-style:transform-none!",
                 // Ending animations (direction-aware)
                 "data-ending-style:not-data-limited:not-data-swipe-direction:transform-[translateY(calc(100%+var(--toast-inset)))]",
                 "data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-100%-var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
@@ -105,7 +107,7 @@ function Toasts({ position }: { position: ToastPosition }): React.ReactElement {
               toast={toast}
             >
               <ToastSurface
-                className="size-full transition-opacity duration-(--duration-overlay) group-data-ending-style/toast:opacity-0 group-data-limited/toast:opacity-0"
+                className="size-full transition-opacity duration-(--duration-overlay) motion-reduce:group-data-starting-style/toast:opacity-0 group-data-ending-style/toast:opacity-0 group-data-limited/toast:opacity-0"
                 radius={TOAST_RADIUS_PX}
               >
                 <Toast.Content className={TOAST_CONTENT_CLASS_NAME}>

@@ -113,7 +113,7 @@ export function AutocompletePopup({
       >
         <span
           className={cn(
-            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-border bg-popover not-dark:bg-clip-padding shadow-lg/5 transition-[scale,opacity] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) dark:before:shadow-(--shadow-edge-highlight)",
+            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-border bg-popover not-dark:bg-clip-padding shadow-menu transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint has-[>[data-ending-style]]:duration-(--duration-control) has-[>[data-ending-style]]:scale-96 has-[>[data-starting-style]]:scale-96 has-[>[data-ending-style]]:opacity-0 has-[>[data-starting-style]]:opacity-0 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised)",
             className,
           )}
         >
@@ -138,7 +138,7 @@ export function AutocompleteItem({
   return (
     <AutocompletePrimitive.Item
       className={cn(
-        "flex min-h-8 cursor-default select-none items-center rounded-sm px-2 py-1 text-base outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) sm:min-h-7 sm:text-sm",
+        "flex min-h-8 cursor-default select-none items-center rounded-(--popup-item-radius) px-2 py-1 text-base outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) sm:min-h-7 sm:text-sm",
         className,
       )}
       data-slot="autocomplete-item"

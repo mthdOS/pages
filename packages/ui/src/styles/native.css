@@ -45,6 +45,7 @@
     "Courier New", monospace;
 
   --radius: 0.625rem;
+  --petrol-green: oklch(0.486 0.081 176.621);
 }
 
 @variant light {

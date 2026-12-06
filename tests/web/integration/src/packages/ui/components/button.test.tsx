@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   Button,
@@ -83,14 +83,29 @@ describe("ButtonGroup", () => {
     expect(screen.getAllByRole("button")).toHaveLength(2);
   });
 
-  test("splits segments with capsule ends and small inner corners", () => {
+  test("splits segments with capsule ends and inner corners scaled from the segment height", () => {
     const classes = buttonGroupVariants({ variant: "split" });
 
     expect(classes).toContain("gap-(--split-gap)");
-    expect(classes).toContain("[--split-gap:calc(var(--split-h,var(--control-md))/24)]");
-    expect(classes).toContain("*:data-[slot=button]:rounded-sm");
+    expect(classes).toContain("[--split-gap:calc(var(--split-h)/24)]");
+    expect(classes).toContain("[--split-inner:calc(var(--split-h)/8)]");
+    expect(classes).toContain("*:data-[slot=button]:rounded-(--split-inner)");
+    expect(classes).toContain(
+      "*:data-[slot=button]:before:rounded-[calc(var(--split-inner)-var(--stroke-width))]",
+    );
     expect(classes).toContain("*:data-[slot=button]:first:rounded-s-full");
+    expect(classes).toContain("*:data-[slot=button]:first:before:rounded-s-full");
     expect(classes).toContain("*:data-[slot=button]:last:rounded-e-full");
+    expect(classes).toContain("*:data-[slot=button]:last:before:rounded-e-full");
+  });
+
+  test("sets the split segment height from the group size", () => {
+    expect(buttonGroupVariants({ variant: "split", size: "default" })).toContain(
+      "[--split-h:var(--control-md)]",
+    );
+    expect(buttonGroupVariants({ variant: "split", size: "sm" })).toContain(
+      "sm:[--split-h:var(--control-xs)]",
+    );
   });
 
   test("joins segments by default, matching the attached group", () => {
@@ -124,7 +139,7 @@ describe("ButtonLabel", () => {
     animate.mockClear();
   });
 
-  test("morphs between labels while the button keeps a single accessible name", () => {
+  test("morphs between labels while the button keeps a single accessible name", async () => {
     stubReducedMotion(false);
     const { rerender } = render(
       <Button>
@@ -140,18 +155,20 @@ describe("ButtonLabel", () => {
       </Button>,
     );
 
-    expect(screen.getByRole("button", { name: "Light" })).toBeTruthy();
+    // Torph 0.2 renders a change on a later frame and keeps the old label until then.
+    expect(await screen.findByRole("button", { name: "Light" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Dark" })).toBeNull();
   });
 
-  test("swaps instantly when the user prefers reduced motion", () => {
+  test("swaps instantly when the user prefers reduced motion", async () => {
     stubReducedMotion(true);
     const { rerender } = render(<ButtonLabel>Dark</ButtonLabel>);
 
     rerender(<ButtonLabel>Light</ButtonLabel>);
 
+    // Torph 0.2 renders on a later frame and exposes the label twice (screen reader copy and visual).
+    await waitFor(() => expect(screen.queryAllByText("Light").length).toBeGreaterThan(0));
     expect(screen.queryByText("Dark")).toBeNull();
-    expect(screen.getByText("Light")).toBeTruthy();
     expect(animate).not.toHaveBeenCalled();
   });
 });

@@ -54,7 +54,7 @@ function ToastProgressIcon({
           strokeWidth="2"
         />
         <circle
-          className="transition-[stroke-dashoffset] duration-240 ease-out-quint motion-reduce:transition-none"
+          className="transition-[stroke-dashoffset] duration-(--duration-overlay) ease-out-quint motion-reduce:transition-none"
           cx="9"
           cy="9"
           fill="none"

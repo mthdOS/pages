@@ -3,16 +3,17 @@ import { cva } from "class-variance-authority";
 export type SegmentedControlSize = "default" | "lg" | "sm";
 
 export const segmentedControlItemSizeClassNames: Record<SegmentedControlSize, string> = {
-  default: "h-8.5 px-[calc(--spacing(2.5)-1px)] sm:h-7.5",
-  lg: "h-9.5 px-[calc(--spacing(3)-1px)] sm:h-8.5",
-  sm: "h-7.5 px-[calc(--spacing(2)-1px)] sm:h-6.5",
+  default:
+    "h-[calc(var(--control-md)-2*--spacing(0.5))] px-[calc(--spacing(2.5)-var(--stroke-width))] sm:h-[calc(var(--control-sm)-2*--spacing(0.5))]",
+  lg: "h-[calc(var(--control-lg)-2*--spacing(0.5))] px-[calc(--spacing(3)-var(--stroke-width))] sm:h-[calc(var(--control-md)-2*--spacing(0.5))]",
+  sm: "h-[calc(var(--control-sm)-2*--spacing(0.5))] px-[calc(--spacing(2)-var(--stroke-width))] sm:h-[calc(var(--control-xs)-2*--spacing(0.5))]",
 };
 
 export const segmentedControlRootClassName =
   "relative z-0 flex w-fit items-center justify-center gap-0.5 rounded-lg bg-muted p-0.5";
 
 export const segmentedControlItemLayoutClassName =
-  "gap-1.5 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0";
+  "gap-1.5 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]";
 
 export const segmentedControlItemVariants = cva(
   [
@@ -27,11 +28,11 @@ export const segmentedControlItemVariants = cva(
       size: segmentedControlItemSizeClassNames,
       state: {
         checked:
-          "data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm/5 dark:data-checked:bg-input",
+          "data-checked:bg-background data-checked:text-foreground data-checked:shadow-control dark:data-checked:bg-input",
         current:
-          "aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm/5 dark:aria-[current=page]:bg-input",
+          "aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-control dark:aria-[current=page]:bg-input",
         pressed:
-          "data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-sm/5 dark:data-pressed:bg-input",
+          "data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-control dark:data-pressed:bg-input",
       },
     },
   },

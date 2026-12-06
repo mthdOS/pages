@@ -13,7 +13,6 @@ import {
 } from "motion/react";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { cn } from "../../lib/utils";
-import { TextMorph } from "../text-morph";
 import { Tooltip, TooltipPopup } from "../tooltip";
 import {
   springs,
@@ -515,7 +514,7 @@ function SliderComfortable({
             variant === "scrubber"
               ? "flex items-center gap-3 px-4 cursor-ew-resize"
               : "cursor-ew-resize",
-            "rounded-lg bg-background not-dark:bg-clip-padding shadow-xs/5 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) dark:bg-input/32 dark:before:shadow-(--shadow-edge-highlight)",
+            "rounded-lg bg-background not-dark:bg-clip-padding shadow-control before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) dark:bg-input/32",
             disabled && "opacity-50 pointer-events-none",
             className,
           )}
@@ -606,7 +605,7 @@ function SliderComfortable({
                 transition={springs.fast}
                 style={{ minWidth: `${String(formatValue(max)).length}ch`, textAlign: "right" }}
               >
-                <TextMorph>{formatValue(value)}</TextMorph>
+                {formatValue(value)}
               </m.span>
             </div>
           )}

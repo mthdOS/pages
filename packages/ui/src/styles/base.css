@@ -16,3 +16,19 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+:root {
+  /* Item radius inside a rounded-lg popup: popup radius - p-1 padding - 1px border (3px). */
+  --popup-item-radius: calc(var(--corner-lg) - 0.25rem - var(--stroke-width));
+}
+
+/* Reduced motion: Base UI popups slide and scale through `scale` and `translate` on their
+   starting and ending styles. Neutralise that movement so the same state change is an opacity
+   fade (every popup also sets opacity-0 in those styles). */
+@media (prefers-reduced-motion: reduce) {
+  [data-starting-style],
+  [data-ending-style] {
+    scale: none !important;
+    translate: none !important;
+  }
+}

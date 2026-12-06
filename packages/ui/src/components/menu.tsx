@@ -43,7 +43,7 @@ export const menuPopupVariants = cva("", {
   },
   variants: {
     shape: {
-      default: "[--menu-item-radius:var(--radius-sm)] [--menu-radius:var(--radius-lg)]",
+      default: "[--menu-item-radius:var(--popup-item-radius)] [--menu-radius:var(--radius-lg)]",
       /** Fully rounded items, with the popup radius derived from the item height. */
       pill: "[--menu-item-radius:calc(var(--menu-item-height)/2)] [--menu-radius:calc(var(--menu-item-height)/2+--spacing(1)+1px)]",
     },
@@ -95,7 +95,7 @@ export function MenuPopup({
       >
         <MenuPrimitive.Popup
           className={cn(
-            "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-(--menu-radius) border border-border bg-popover not-dark:bg-clip-padding shadow-lg/5 outline-none transition-[scale,opacity] duration-(--duration-control) ease-out-quint data-ending-style:scale-95 data-starting-style:scale-95 data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:duration-100 motion-reduce:transition-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--menu-radius)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) focus:outline-none dark:before:shadow-(--shadow-edge-highlight)",
+            "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-(--menu-radius) border border-border bg-popover not-dark:bg-clip-padding shadow-menu outline-none transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) data-ending-style:scale-96 data-starting-style:scale-96 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--menu-radius)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) focus:outline-none",
             menuPopupVariants({ shape, size }),
             // A scrolling popup is concentric to its scrollbar: thumb radius (4px) plus the gap from
             // the popup's outer edge to the thumb (1px border + 3px track padding). Items (and so
@@ -159,7 +159,7 @@ export function MenuItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        "flex min-h-[var(--menu-item-height,--spacing(8))] cursor-default select-none items-center gap-2 rounded-(--menu-item-radius) px-2 py-1 text-base text-foreground in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-inset:ps-8 data-[variant=destructive]:text-destructive-foreground data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm [&>svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&>svg:not([class*='size-'])]:size-4.5 sm:[&>svg:not([class*='size-'])]:size-4 [&>svg]:pointer-events-none [&>svg]:-mx-0.5 [&>svg]:shrink-0",
+        "flex min-h-[var(--menu-item-height,--spacing(8))] cursor-default select-none items-center gap-2 rounded-(--menu-item-radius) px-2 py-1 text-base text-foreground in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-inset:ps-8 data-[variant=destructive]:text-destructive-foreground data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm [&>svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&>svg:not([class*='size-'])]:size-4.5 sm:[&>svg:not([class*='size-'])]:size-4 [&>svg]:pointer-events-none [&>svg]:-mx-0.5 [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--icon-stroke)]",
         className,
       )}
       data-inset={inset}
@@ -194,10 +194,10 @@ export function MenuCheckboxItem({
         <>
           <span className="col-start-1">{children}</span>
           <MenuPrimitive.CheckboxItemIndicator
-            className="inset-shadow-(--shadow-edge-raised) inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-[background-color,box-shadow] duration-(--duration-overlay) [--thumb-size:--spacing(4)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(3)]"
+            className="inset-shadow-(--shadow-edge-raised) inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-[background-color,box-shadow] duration-(--duration-control) [--thumb-size:--spacing(4)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(3)]"
             keepMounted
           >
-            <span className="pointer-events-none block aspect-square h-full in-[[data-slot=menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)] rounded-(--thumb-size) bg-background shadow-sm/5 [transition:translate_.15s,border-radius_.15s,scale_.1s_.1s,transform-origin_.15s]" />
+            <span className="pointer-events-none block aspect-square h-full in-[[data-slot=menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)] rounded-(--thumb-size) bg-background shadow-sm/5 [transition:translate_var(--duration-control),border-radius_var(--duration-control),scale_.1s_.1s,transform-origin_var(--duration-control)]" />
           </MenuPrimitive.CheckboxItemIndicator>
         </>
       ) : (
@@ -353,7 +353,7 @@ export function MenuSubTrigger({
   return (
     <MenuPrimitive.SubmenuTrigger
       className={cn(
-        "flex min-h-[var(--menu-item-height,--spacing(8))] items-center gap-2 rounded-(--menu-item-radius) px-2 py-1 text-base text-foreground outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-popup-open:bg-accent data-inset:ps-8 data-highlighted:text-accent-foreground data-popup-open:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm [&>svg:not(:last-child)]:-mx-0.5 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none",
+        "flex min-h-[var(--menu-item-height,--spacing(8))] items-center gap-2 rounded-(--menu-item-radius) px-2 py-1 text-base text-foreground outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-popup-open:bg-accent data-inset:ps-8 data-highlighted:text-accent-foreground data-popup-open:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm [&>svg:not(:last-child)]:-mx-0.5 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:[stroke-width:var(--icon-stroke)]",
         className,
       )}
       data-inset={inset}

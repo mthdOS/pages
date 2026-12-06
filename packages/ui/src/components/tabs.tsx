@@ -68,8 +68,8 @@ export function TabsList({
             variant === "underline"
               ? "z-10 bg-primary data-[orientation=horizontal]:h-0.5 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:-translate-x-px data-[orientation=horizontal]:translate-y-px"
               : variant === "pill"
-                ? "-z-1 rounded-full bg-background shadow-sm/8"
-                : "-z-1 rounded-md bg-background shadow-sm/5 dark:bg-input",
+                ? "-z-1 rounded-full bg-background shadow-control"
+                : "-z-1 rounded-md bg-background shadow-control dark:bg-input",
           )}
           data-slot="tab-indicator"
           renderBeforeHydration
@@ -95,7 +95,7 @@ export function TabsTab({
       className={cn(
         "relative flex cursor-pointer items-center justify-center whitespace-nowrap font-medium outline-none transition-[color,background-color,box-shadow] data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
         variant === "pill"
-          ? "z-[1] h-9 select-none rounded-full px-4 text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
+          ? "z-[1] h-(--control-md) select-none sm:h-(--control-sm) rounded-full px-4 text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
           : cn(
               "shrink-0 grow rounded-md border border-transparent text-base hover:text-muted-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-active:text-foreground sm:text-sm",
               segmentedControlItemLayoutClassName,

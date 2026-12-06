@@ -41,7 +41,7 @@ export const buttonVariants = cva(
       },
       press: {
         /** Tactile press feedback, skipped when the user prefers reduced motion. */
-        true: "motion-safe:active:scale-(--press-scale)",
+        true: "motion-safe:active:scale-(--press-scale) [[data-slot=group]>&,[data-slot=button-group][data-variant=attached]>&]:motion-safe:active:scale-100",
         false: "",
       },
       variant: {
@@ -50,7 +50,7 @@ export const buttonVariants = cva(
         destructive:
           "not-disabled:inset-shadow-[0_1px_--theme(--color-white/16%)] border-destructive bg-destructive text-white shadow-destructive/24 shadow-xs hover:bg-destructive/90 data-pressed:bg-destructive/90 *:data-[slot=button-loading-indicator]:text-white [:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)] [:disabled,:active,[data-pressed]]:shadow-none",
         "destructive-outline":
-          "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-xs/5 not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:border-destructive/32 hover:bg-destructive/4 data-pressed:border-destructive/32 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)] dark:not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-highlight) [:disabled,:active,[data-pressed]]:shadow-none",
+          "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-control not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:border-destructive/32 hover:bg-destructive/4 data-pressed:border-destructive/32 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 [:disabled,:active,[data-pressed]]:shadow-none",
         ghost:
           "border-transparent text-foreground hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground",
         /** Quiet icon actions in toolbars: muted until hovered, pressed, or active. */
@@ -58,7 +58,7 @@ export const buttonVariants = cva(
           "border-transparent text-muted-foreground transition-[box-shadow,scale,color,background-color] hover:bg-accent hover:text-foreground data-pressed:bg-accent data-pressed:text-foreground *:data-[slot=button-loading-indicator]:text-foreground",
         link: "border-transparent text-foreground underline-offset-4 hover:underline data-pressed:underline *:data-[slot=button-loading-indicator]:text-foreground",
         outline:
-          "border-input bg-popover not-dark:bg-clip-padding text-foreground shadow-xs/5 not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:bg-accent/50 data-pressed:bg-accent/50 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 dark:data-pressed:bg-input/64 dark:hover:bg-input/64 dark:not-disabled:before:shadow-[0_-1px_--theme(--color-white/2%)] dark:not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-highlight) [:disabled,:active,[data-pressed]]:shadow-none",
+          "border-input bg-background not-dark:bg-clip-padding text-foreground shadow-control transition-[box-shadow,scale,background-color] not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) pointer-fine:hover:bg-accent data-pressed:bg-accent *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 dark:data-pressed:bg-input/64 dark:pointer-fine:hover:bg-input/64 [:disabled,:active,[data-pressed]]:shadow-none",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/90 data-pressed:bg-secondary/90 *:data-[slot=button-loading-indicator]:text-secondary-foreground [:active,[data-pressed]]:bg-secondary/80",
         /** Tinted primary for secondary actions that still need the brand colour. */
@@ -123,6 +123,7 @@ export function Button({
 export const buttonGroupVariants = cva("", {
   defaultVariants: {
     orientation: "horizontal",
+    size: "default",
     variant: "attached",
   },
   variants: {
@@ -135,7 +136,15 @@ export const buttonGroupVariants = cva("", {
       attached: "",
       /** Separate pill segments: capsule outer ends, small inner corners, a hairline gap. */
       split:
-        "inline-flex w-fit gap-(--split-gap) [--split-gap:calc(var(--split-h,var(--control-md))/24)] [--split-inner:calc(var(--split-h,var(--control-md))/8)] *:pointer-coarse:after:min-h-auto *:pointer-coarse:after:min-w-auto *:data-[slot=button]:before:rounded-[inherit]",
+        "inline-flex w-fit gap-(--split-gap) [--split-gap:calc(var(--split-h)/24)] [--split-inner:calc(var(--split-h)/8)] *:pointer-coarse:after:min-h-auto *:pointer-coarse:after:min-w-auto *:data-[slot=button]:rounded-(--split-inner) *:data-[slot=button]:before:rounded-[calc(var(--split-inner)-var(--stroke-width))]",
+    },
+    /** Split only: the segment height the gap and inner corners scale from. Match the Button size. */
+    size: {
+      default: "",
+      lg: "",
+      sm: "",
+      xl: "",
+      xs: "",
     },
   },
   compoundVariants: [
@@ -153,13 +162,38 @@ export const buttonGroupVariants = cva("", {
       variant: "split",
       orientation: "horizontal",
       className:
-        "flex-row *:data-[slot=button]:rounded-sm *:data-[slot=button]:first:rounded-s-full *:data-[slot=button]:last:rounded-e-full",
+        "flex-row *:data-[slot=button]:first:rounded-s-full *:data-[slot=button]:first:before:rounded-s-full *:data-[slot=button]:last:rounded-e-full *:data-[slot=button]:last:before:rounded-e-full",
     },
     {
       variant: "split",
       orientation: "vertical",
       className:
-        "flex-col *:data-[slot=button]:rounded-sm *:data-[slot=button]:first:rounded-t-xl *:data-[slot=button]:last:rounded-b-xl",
+        "flex-col *:data-[slot=button]:first:rounded-t-full *:data-[slot=button]:first:before:rounded-t-full *:data-[slot=button]:last:rounded-b-full *:data-[slot=button]:last:before:rounded-b-full",
+    },
+    {
+      variant: "split",
+      size: "default",
+      className: "[--split-h:var(--control-md)] sm:[--split-h:var(--control-sm)]",
+    },
+    {
+      variant: "split",
+      size: "lg",
+      className: "[--split-h:var(--control-lg)] sm:[--split-h:var(--control-md)]",
+    },
+    {
+      variant: "split",
+      size: "sm",
+      className: "[--split-h:var(--control-sm)] sm:[--split-h:var(--control-xs)]",
+    },
+    {
+      variant: "split",
+      size: "xl",
+      className: "[--split-h:var(--control-xl)] sm:[--split-h:var(--control-lg)]",
+    },
+    {
+      variant: "split",
+      size: "xs",
+      className: "[--split-h:var(--control-xs)] sm:[--split-h:var(--control-2xs)]",
     },
   ],
 });
@@ -167,6 +201,8 @@ export const buttonGroupVariants = cva("", {
 export interface ButtonGroupProps extends useRender.ComponentProps<"div"> {
   variant?: VariantProps<typeof buttonGroupVariants>["variant"];
   orientation?: VariantProps<typeof buttonGroupVariants>["orientation"];
+  /** Split only: the Button size of the segments, so gap and inner corners scale with them. */
+  size?: VariantProps<typeof buttonGroupVariants>["size"];
 }
 
 /**
@@ -179,11 +215,12 @@ export function ButtonGroup({
   className,
   variant = "attached",
   orientation = "horizontal",
+  size = "default",
   render,
   ...props
 }: ButtonGroupProps): React.ReactElement {
   const defaultProps = {
-    className: cn(buttonGroupVariants({ orientation, variant }), className),
+    className: cn(buttonGroupVariants({ orientation, size, variant }), className),
     "data-orientation": orientation,
     "data-slot": "button-group",
     "data-variant": variant,
@@ -204,7 +241,9 @@ export interface ButtonLabelProps extends Omit<React.ComponentProps<"span">, "ch
 
 /**
  * Button text that morphs in place when it changes, e.g. "Dark" ↔ "Light": shared letters glide and
- * the rest fade. The first render never animates and reduced motion swaps instantly.
+ * the rest fade. The first render never animates and reduced motion swaps instantly. The vertical
+ * padding gives plugin motion room beyond the line box; the matching negative margin keeps the
+ * label's layout size unchanged.
  */
 export function ButtonLabel({
   children,
@@ -214,7 +253,7 @@ export function ButtonLabel({
   return (
     <span
       className={cn(
-        "relative inline-flex items-center justify-center overflow-hidden whitespace-nowrap",
+        "relative -my-1 inline-flex items-center justify-center whitespace-nowrap py-1",
         className,
       )}
       data-slot="button-label"
