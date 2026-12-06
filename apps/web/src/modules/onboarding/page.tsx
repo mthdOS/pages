@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Button } from "@pages/ui/components/button";
 import { Progress, ProgressIndicator, ProgressTrack } from "@pages/ui/components/progress";
-import { TextMorph } from "@pages/ui/components/text-morph";
+import { TextMorph, WHOLE_WORD_MORPH } from "@pages/ui/components/text-morph";
 import { useMediaQuery } from "@pages/ui/hooks/use-media-query";
 import { cn } from "@pages/ui/lib/utils";
 import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
@@ -199,7 +199,7 @@ export function OnboardingPage({
               disabled={saving || !valid}
               className="min-h-11 w-full transition-[box-shadow,scale,opacity] motion-reduce:transition-none"
             >
-              <TextMorph scale={false}>{submitLabel}</TextMorph>
+              <TextMorph>{submitLabel}</TextMorph>
             </Button>
           </div>
         </div>
@@ -236,7 +236,7 @@ function StepHeader({ step, index }: { step: OnboardingStep; index: number }) {
           aria-hidden="true"
           className="ms-auto shrink-0 text-end whitespace-nowrap text-sm text-muted-foreground tabular-nums"
         >
-          Step <TextMorph scale={false}>{String(count)}</TextMorph> of {total}
+          Step <TextMorph>{String(count)}</TextMorph> of {total}
         </span>
       </div>
       <h1
@@ -244,12 +244,12 @@ function StepHeader({ step, index }: { step: OnboardingStep; index: number }) {
         tabIndex={-1}
         className="text-balance text-2xl font-semibold tracking-tight outline-none"
       >
-        <TextMorph scale={false} disabled={narrow}>
+        <TextMorph plugins={WHOLE_WORD_MORPH} disabled={narrow}>
           {steps[step].title}
         </TextMorph>
       </h1>
       <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-        <TextMorph scale={false} disabled={narrow}>
+        <TextMorph plugins={WHOLE_WORD_MORPH} disabled={narrow}>
           {steps[step].description}
         </TextMorph>
       </p>

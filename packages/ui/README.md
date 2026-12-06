@@ -74,13 +74,19 @@ that become instant under reduced motion. `EASE_OUT_QUINT` mirrors the CSS curve
 
 ## TextMorph
 
-`TextMorph` (`@pages/ui/components/text-morph`) wraps [Torph](https://torph.lochie.me): when its text
-changes, shared letters glide to their new place, the rest fade, and numbers roll by place value. It
-runs 240ms on the `--ease-out-quint` curve, skips the first render, and swaps instantly under reduced
-motion. `ButtonLabel`, toast titles, the reader's font-size readout, and the feed selection count
-use it. Torph lays labels out on one line. Use concise toast titles that fit beside the status
-icon and end slot, including at narrow widths. Do not use it in long lists or for values that
-change while dragging.
+`TextMorph` (`@pages/ui/components/text-morph`) wraps [Torph](https://torph.lochie.me) 0.2: when its
+text changes, shared letters glide to their new place, the rest fade, and numbers roll by place
+value. It runs 240ms on the `--ease-out-quint` curve, skips the first render, and swaps instantly
+under reduced motion. `ButtonLabel`, toast titles, the reader's font-size readout, and the feed
+selection count use it. Torph lays labels out on one line. Use concise toast titles that fit beside
+the status icon and end slot, including at narrow widths. Do not use it in long lists or for values
+that change while dragging (the slider's value readout is a plain span).
+
+Looks are plugins. The wrapper defaults `plugins` to `[classic()]` (numbers, grouped replacements,
+fade; no scale), and a caller's `plugins` replaces that set. Pass a module-level constant, since
+Torph reads `plugins` once per instance. `WHOLE_WORD_MORPH` (`[words()]`) swaps a changed word whole;
+the onboarding heading and description use it because they wrap. Torph 0.2 removed the `scale` and
+`numbers` props.
 
 ## Toast
 

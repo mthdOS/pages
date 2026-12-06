@@ -63,13 +63,13 @@ test("keeps one loading toast in sync with feed, preload, and navigation complet
   act(() => {
     arrival = result.current(() => setup.promise, null);
   });
-  expect(screen.getByText("Fetching feeds")).toBeTruthy();
+  expect(await screen.findByText("Fetching feeds", { selector: "[torph-sr]" })).toBeTruthy();
   const progress = screen.getByRole("progressbar", { name: "Opening inbox progress" });
   expect(progress).toHaveProperty("value", 0);
   expect(progress).toHaveProperty("max", 3);
 
   await act(async () => setup.resolve());
-  expect(screen.getByText("Fetching feeds")).toBeTruthy();
+  expect(await screen.findByText("Fetching feeds", { selector: "[torph-sr]" })).toBeTruthy();
   expect(requests.fetchInfiniteQuery).toHaveBeenCalledOnce();
 
   await act(async () => feeds.resolve());
