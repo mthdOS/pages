@@ -44,7 +44,7 @@ function ReaderLinkPreviewCard({
       </PreviewCardPrimitive.Trigger>
       <PreviewCardPrimitive.Portal>
         <PreviewCardPrimitive.Positioner align="start" className="z-50" sideOffset={8}>
-          <PreviewCardPrimitive.Popup className="relative flex w-72 origin-(--transform-origin) flex-col gap-0 rounded-lg border border-border bg-popover p-3 text-balance text-popover-foreground text-sm shadow-menu transition-[scale,opacity] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0">
+          <PreviewCardPrimitive.Popup className="relative flex w-72 origin-(--transform-origin) flex-col gap-0 rounded-lg border border-border bg-popover p-3 text-balance text-popover-foreground text-sm shadow-lg/5 transition-[scale,opacity] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0">
             <div className="flex flex-col gap-1.5">
               <h4 className="truncate font-medium text-sm">{label}</h4>
               <p className="break-all text-muted-foreground text-xs">{previewHref}</p>

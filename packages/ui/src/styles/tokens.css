@@ -150,7 +150,6 @@
 
   /* Elevation drops: always darker than the surface, crisp, never a glow. The 1px ring is the
      border; these add only the drop. */
-  --field-fill: color-mix(in oklab, var(--sumi-black) 5%, var(--background));
   --shadow-control: 0 1px 2px 0 color-mix(in oklab, var(--sumi-black) 12%, transparent);
   --shadow-card:
     0 1px 2px 0 color-mix(in oklab, var(--sumi-black) 12%, transparent),
@@ -162,12 +161,7 @@
 
 .dark {
   color-scheme: dark;
-  --field-fill: color-mix(in oklab, var(--sumi-white) 6%, var(--background));
   --shadow-control: 0 1px 2px 0 color-mix(in oklab, var(--sumi-black) 50%, transparent);
-  --shadow-control-outlined:
-    0 0 0 0.5px color-mix(in oklab, var(--sumi-white) 20%, transparent),
-    0 1px 2px 0 color-mix(in oklab, var(--sumi-black) 50%, transparent);
-  --shadow-underside: inset 0 -1px 0 color-mix(in oklab, var(--sumi-black) 22%, transparent);
   --shadow-card:
     0 1px 2px 0 color-mix(in oklab, var(--sumi-black) 50%, transparent),
     0 3px 4px -2px color-mix(in oklab, var(--sumi-black) 40%, transparent);

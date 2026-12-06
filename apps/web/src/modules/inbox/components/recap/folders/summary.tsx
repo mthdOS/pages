@@ -29,7 +29,7 @@ const FOLDER_ICON_BUTTON_CLASS = "size-10 px-0 sm:size-10";
 /** Flat like its siblings, and tactile (the outline look) only while it is pressed. */
 const FOLDER_ICON_ACTION_BUTTON_CLASS = cn(
   FOLDER_ICON_BUTTON_CLASS,
-  "[:active,[data-pressed]]:border-input [:active,[data-pressed]]:bg-popover [:active,[data-pressed]]:shadow-control dark:[:active,[data-pressed]]:bg-input/32",
+  "[:active,[data-pressed]]:border-input [:active,[data-pressed]]:bg-popover [:active,[data-pressed]]:shadow-xs/5 dark:[:active,[data-pressed]]:bg-input/32",
 );
 
 export function FolderActions({

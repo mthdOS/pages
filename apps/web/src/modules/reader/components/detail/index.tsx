@@ -78,7 +78,7 @@ export function Detail({
         "reader-paper relative flex h-full max-h-full min-h-80 min-w-0 flex-col overflow-hidden md:min-h-0",
         isBrowserSurface
           ? "rounded-none border-0 bg-transparent text-foreground"
-          : "rounded-2xl border border-border bg-card text-card-foreground shadow-card supports-[-webkit-touch-callout:none]:rounded-[1.75rem]",
+          : "rounded-2xl border border-border bg-card text-card-foreground shadow-sm/5 supports-[-webkit-touch-callout:none]:rounded-[1.75rem]",
       )}
     >
       <ScrollAreaPrimitive.Root className="relative min-h-0 flex-1 overflow-hidden">

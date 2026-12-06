@@ -228,7 +228,7 @@ function SortMenuItem({
 }) {
   return (
     <MenuRadioItem
-      className="cursor-pointer justify-start text-muted-foreground data-checked:bg-background data-checked:text-foreground data-checked:shadow-control data-checked:data-highlighted:bg-accent data-checked:data-highlighted:text-accent-foreground"
+      className="cursor-pointer justify-start text-muted-foreground data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm/8 data-checked:data-highlighted:bg-accent data-checked:data-highlighted:text-accent-foreground"
       indicator="none"
       value={value}
     >

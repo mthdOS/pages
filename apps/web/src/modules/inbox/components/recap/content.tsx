@@ -12,7 +12,7 @@ import type { InboxItem } from "@modules/articles/lib/api";
 
 /** An expanded screen is one card inset like the summary's section cards, with the same 24px corner. */
 const RECAP_EMPTY_CARD_CLASS =
-  "mx-2 mt-4.5 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-sidebar p-2 shadow-card";
+  "mx-2 mt-4.5 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-sidebar p-2 shadow-sm/5";
 import {
   RECAP_SUMMARY_LAYOUT_CLASS,
   RECAP_SUMMARY_SECTION_CLASS,
