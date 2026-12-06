@@ -73,7 +73,7 @@ export function FilterControl({
   onFolderFilterChange?: (folderId: string) => void;
   pinnedFolders?: PinnedFolderFilter[];
 }) {
-  const segmentedRef = useRef<HTMLDivElement | null>(null);
+  const exploreGroupRef = useRef<HTMLDivElement | null>(null);
   const activeFolder = activeFolderId
     ? pinnedFolders.find((folder) => folder.id === activeFolderId)
     : undefined;
@@ -136,7 +136,7 @@ export function FilterControl({
   );
 
   return (
-    <div ref={segmentedRef} className="inline-flex w-fit rounded-full bg-background">
+    <div className="inline-flex w-fit rounded-full bg-background">
       <Tabs
         className="w-fit"
         value={segmentValue}
@@ -152,6 +152,7 @@ export function FilterControl({
           {/* The tab and the menu trigger are siblings: a control nested in a tab is not reachable
               or announced reliably. The group draws them as one split pill. */}
           <ButtonGroup
+            ref={exploreGroupRef}
             className="[--split-fill:transparent] [--split-h:2.25rem] data-split-active:[--split-fill:var(--background)] text-muted-foreground hover:text-foreground/70 data-split-active:text-foreground"
             data-split-active={segmentValue === "my-feed" ? undefined : ""}
             variant="split"
@@ -182,7 +183,7 @@ export function FilterControl({
                 align="center"
                 side="bottom"
                 sideOffset={6}
-                anchor={segmentedRef}
+                anchor={exploreGroupRef}
                 className="w-(--anchor-width) min-w-(--anchor-width) max-w-64"
                 maxVisibleItems={shouldScrollMenu ? MAX_VISIBLE_FILTER_MENU_ITEMS : undefined}
                 shape="pill"
