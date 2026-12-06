@@ -108,15 +108,15 @@ export function ListBody({
           </EmptyHeader>
         </Empty>
       ) : !isVirtualizerHostMounted ? (
-        inboxItems.length === 0 && !isLoading ? null : (
-          <SkeletonRows
-            density={density}
-            fontSizePx={fontSizePx}
-            showFavicons={showFavicons}
-            readerFocusMode={readerFocusMode}
-            viewportHeight={viewportHeight}
-          />
-        )
+        // Hydration must match the server, which renders the skeleton while the list is loading.
+        // The client may already know the list is empty, so branching on that here would mismatch.
+        <SkeletonRows
+          density={density}
+          fontSizePx={fontSizePx}
+          showFavicons={showFavicons}
+          readerFocusMode={readerFocusMode}
+          viewportHeight={viewportHeight}
+        />
       ) : (
         <VirtualizedRows
           listScrollRef={listScrollRef}
