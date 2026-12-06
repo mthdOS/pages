@@ -46,9 +46,9 @@ export const buttonVariants = cva(
       },
       variant: {
         default:
-          "not-disabled:not-data-loading:inset-shadow-[0_1px_--theme(--color-white/16%)] border-primary bg-primary text-primary-foreground shadow-control hover:bg-primary/90 data-pressed:bg-primary/90 *:data-[slot=button-loading-indicator]:text-primary-foreground [:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)] [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
+          "border-primary bg-primary text-primary-foreground shadow-control hover:bg-primary/90 data-pressed:bg-primary/90 *:data-[slot=button-loading-indicator]:text-primary-foreground [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         destructive:
-          "not-disabled:not-data-loading:inset-shadow-[0_1px_--theme(--color-white/16%)] border-destructive bg-destructive text-white shadow-control hover:bg-destructive/90 data-pressed:bg-destructive/90 *:data-[slot=button-loading-indicator]:text-white [:active,[data-pressed]]:inset-shadow-[0_1px_--theme(--color-black/8%)] [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
+          "border-destructive bg-destructive text-white shadow-control hover:bg-destructive/90 data-pressed:bg-destructive/90 *:data-[slot=button-loading-indicator]:text-white [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         "destructive-outline":
           "border-input bg-popover not-dark:bg-clip-padding text-destructive-foreground shadow-control not-disabled:not-data-loading:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) hover:border-destructive/32 hover:bg-destructive/4 data-pressed:border-destructive/32 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 [:disabled,[data-loading],:active,[data-pressed]]:shadow-none",
         ghost:
