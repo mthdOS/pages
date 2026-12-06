@@ -13,7 +13,7 @@ export function NativeSelect({ className, size = "default", ...props }: NativeSe
         {...props}
         data-slot="native-select"
         className={cn(
-          "w-full min-w-0 appearance-none truncate rounded-lg border border-input bg-background ps-3 pe-8 text-base text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-(length:--field-ring-width) focus-visible:ring-ring/24 aria-invalid:border-destructive/64 aria-invalid:focus-visible:ring-destructive/16 disabled:opacity-(--opacity-disabled) motion-reduce:transition-none sm:text-sm dark:bg-input/32 forced-colors:appearance-auto forced-colors:pe-3 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid",
+          "w-full min-w-0 appearance-none truncate rounded-lg border border-transparent bg-(--field-fill) ps-3 pe-8 text-base text-foreground outline-none transition-shadow focus-visible:border-ring focus-visible:ring-(length:--field-ring-width) focus-visible:ring-ring/24 aria-invalid:border-destructive/64 aria-invalid:focus-visible:ring-destructive/16 disabled:opacity-(--opacity-disabled) motion-reduce:transition-none sm:text-sm forced-colors:appearance-auto forced-colors:pe-3 forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid",
           size === "xl" ? "h-(--control-xl)" : "h-(--control-md) sm:h-(--control-sm)",
         )}
       />
