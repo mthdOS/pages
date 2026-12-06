@@ -233,54 +233,90 @@ technology hears one change instead of every item passed.
 
 Migration of the web primitives from Base UI to [Effect UI](https://github.com/Effect-TS/ui) is in
 slices; the Base UI path stays until each slice lands. Slice 1 is Switch and ToggleGroup/Toggle.
+Slice 2 is the form-control family: Checkbox, RadioGroup and Field, together with Switch.
 
 <!-- Effect UI is a public preview and is not on npm. Pinned snapshot: Effect-TS/ui commit
      9a74c8278e18ceea2ef0aa153d1b78fb69a8694a (short SHA 9a74c82), installed from pkg.pr.new
      (`@effect/ui`, `@effect/ui-kit` in package.json). `effect` is the repo's pinned 4.1.4 so the
      workspace has one copy. To move the pin, change both URLs together and rerun `bun install`. -->
 
-- `src/effect/switch.ts`, `src/effect/toggle-group.ts`: Effect UI components (`PagesSwitch`,
-  `PagesToggleGroup`) over `@effect/ui-kit`, with the same Tailwind class strings as the React
-  versions (class strings are copied, so edit both; the Play tests assert they match).
-- `src/effect/elements.ts`: registers `<pages-switch>` with `BrowserHost.defineElement`.
+- `src/effect/switch.ts`, `src/effect/checkbox.ts`, `src/effect/toggle-group.ts`: Effect UI
+  components (`PagesSwitch`, `PagesCheckbox`, `PagesToggleGroup`) over `@effect/ui-kit`, with the
+  same Tailwind class strings as the React versions (class strings are copied, so edit both; the
+  contract tests assert the Base UI and Effect elements carry identical classes).
+- `src/effect/elements.ts`: registers `<pages-switch>` and `<pages-checkbox>` with
+  `BrowserHost.defineElement`.
+- `src/lib/effect-toggle.ts`: the React side shared by the Switch and Checkbox adapters
+  (`useEffectPath` routing, `EffectToggle` element bridge, `BaseUiControlScope`).
 - `tsconfig.effect.json`: `src/effect` needs `exactOptionalPropertyTypes` (Effect UI requires it).
   The whole package cannot take it yet (existing code and `nitro-*` types fail), so
   `bunx tsgo -p tsconfig.effect.json --noEmit` checks `src/effect` on its own.
-- Tests: `tests/web/integration/src/packages/ui/effect/*.test.ts` (HtmlPlay with `@effect/vitest`) and
-  `tests/web/integration/src/packages/ui/components/switch.test.tsx` (the React adapter). `@effect/vitest`
-  needs vitest 5, so `tests/package.json` moved from vitest 3 to `^5.1.2`.
+- Tests: `tests/web/integration/src/packages/ui/effect/*.test.ts` (HtmlPlay, HtmlScene and Story
+  with `@effect/vitest`) and `tests/web/integration/src/packages/ui/components/{switch,checkbox}.test.tsx`
+  (the adapters). Those run one contract suite against both the Base UI component (`SwitchReact`,
+  `CheckboxReact`) and the adapter's Effect path. `@effect/vitest` needs vitest 5, so
+  `tests/package.json` moved from vitest 3 to `^5.1.2`.
 
-### Switch adapter
+### Switch and Checkbox adapters
 
-`@pages/ui/components/switch` keeps its export (`Switch`, `SwitchPrimitive`, Base UI's prop type) and
-chooses its implementation per render:
+`@pages/ui/components/switch` and `checkbox` keep their exports (`Switch`/`Checkbox`, the
+`*Primitive` namespaces, Base UI's prop types) and add `SwitchReact`/`CheckboxReact`, the Base UI
+implementations. Each call chooses its implementation per render:
 
-- Server render and the first client render (hydration): the Base UI switch, unchanged markup.
-- After hydration, when every prop is one the element can carry: `<pages-switch>` (a custom element
-  with `display: contents`, light DOM so `<label htmlFor>` and global Tailwind still apply). Carried
-  props: `id`, string `className`, `checked`, `defaultChecked`, `onCheckedChange`, `disabled`,
-  `readOnly`, `required`, `name`, `value`, `uncheckedValue`, `aria-label`, `aria-labelledby`,
-  `aria-describedby`. React props become element properties, `Toggled` comes back as a DOM event.
-- Otherwise the Base UI switch: any other prop (`render`, `ref`, `inputRef`, `nativeButton`, `data-*`,
-  `style`, DOM handlers), a function `className`, or an `onCheckedChange` that declares a second
-  parameter (Base UI's event details).
+- Server render and the first client render (hydration): Base UI, unchanged markup.
+- After hydration, when every prop is one the element can carry: the custom element
+  (`display: contents`, light DOM so `<label>` and global Tailwind still apply). Carried props: `id`,
+  string `className`, `checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `readOnly`,
+  `name`, `value`, `uncheckedValue`, `aria-label`, `aria-labelledby`, `aria-describedby`; Checkbox
+  also `indeterminate` and `aria-invalid`. React props become element properties, `Toggled` comes
+  back as a DOM event.
+- Otherwise Base UI: any other prop (`render`, `ref`, `inputRef`, `nativeButton`, `parent`, `form`,
+  `data-*`, `style`, DOM handlers), a function `className`, an `onCheckedChange` that declares a
+  second parameter (Base UI's event details), `required`, or a control inside `Field` or
+  `CheckboxGroup`.
 
 What does not cross into the Effect path, and why:
 
 - `ref`, `inputRef`, `render`: the button lives in a view the custom element builds and replaces;
-  React cannot hold a ref to it or substitute the element. Routed to Base UI.
+  React cannot hold a ref to it or substitute the element.
 - Event details (`reason`, `event`, `cancel()`): Effect UI's `Toggled` event carries only `checked`.
-- Base UI `Field`: the switch reads Field context (ids, validity, disabled). A custom element is
-  outside React context, and there is no public API to detect it, so a Switch inside `Field` gets
-  no wiring on the Effect path. No call site does this today; use `render`/`ref` to opt out, or do
-  not put it inside `Field` until a Field slice lands.
-- Form participation: Base UI renders a hidden checkbox; Effect UI renders `<input type="hidden">`
-  inside the button. Submitted value is the same (`value`/`"on"` when on), and `required` does not block
-  submission (it only sets `aria-required`).
-- SSR: `<pages-switch>` cannot render on the server (`defineElement` needs `customElements`;
-  `HtmlServer.renderToHtml` is async and React's render is not). The server therefore renders the Base UI
-  switch and the client swaps to the Effect element after hydration, which remounts the control
-  (focus or an in-progress press during the hydration gap is lost).
+- `Field` and `CheckboxGroup`: Base UI wires label association, description, validity, disabled
+  and group `checked` through React context, which a custom element cannot read. The `Field` and
+  `CheckboxGroup` wrappers set `BaseUiControlScope`, and a control below one keeps Base UI. A bare
+  `FieldPrimitive.Root` or `CheckboxGroupPrimitive` does not set it.
+- `required`: Base UI's hidden checkbox input blocks submission while unchecked; Effect UI only
+  sets `aria-required`.
+- SSR: the custom elements cannot render on the server (`defineElement` needs `customElements`;
+  `HtmlServer.renderToHtml` is async and React's render is not). The server renders Base UI and the
+  client swaps to the Effect element after hydration, which remounts the control (focus or an
+  in-progress press during the hydration gap is lost).
+
+Form behaviour on the Effect path, kept equal to Base UI's by `EffectToggle`:
+
+- Submitted value: Effect UI renders `<input type="hidden">` inside the button where Base UI renders
+  a hidden checkbox beside it. `value`/`"on"` when on, `uncheckedValue` when off, nothing when
+  disabled.
+- Native form reset: Base UI's hidden checkbox goes back to its initial state. An uncontrolled
+  Effect control returns to `defaultChecked`. Base UI leaves its visible state (`aria-checked`)
+  unchanged while the submitted value resets; the Effect control resets both. A controlled control
+  is the owner's to reset on either path.
+- Enter on a Checkbox submits the form through its default button, as Base UI does. Enter on a
+  Switch does not.
+
+### RadioGroup and Field: Base UI
+
+`@pages/ui/components/radio-group` and `field` stay on Base UI.
+
+- RadioGroup: the Effect `RadioGroup` is one headless component that draws every radio in its own
+  view from an `items` list, and owns roving focus across them. The React API is composition:
+  `Radio` elements anywhere among React children (`PreviewRadioGroup` puts each inside a
+  `FieldLabel` next to a React preview and styles it with `peer-*` sibling selectors). A custom
+  element cannot render those children, and radios in separate elements cannot share one group.
+- Field: the Effect `Field` hands out parts (`label`, `control`, `description`, `error`) that must be
+  drawn in the same Effect view as the control. The React `Field` wraps arbitrary React children
+  (`Input`, `OTPField`, lists of checkboxes, `FieldError match`, `FieldValidity` render props) and
+  reaches them through context. It moves when its controls can live in one Effect view; until then
+  it marks its subtree so the Switch and Checkbox inside keep Base UI (above).
 
 ### ToggleGroup / Toggle: no adapter
 
