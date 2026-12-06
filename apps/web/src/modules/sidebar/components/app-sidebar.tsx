@@ -122,17 +122,17 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
           <SidebarMenuItem className="flex justify-center">
             <SidebarMenuButton
               tooltip="Pages"
-              className="size-11 justify-center rounded-full! p-0 hover:bg-transparent focus-visible:ring-0 focus-visible:ring-transparent active:bg-transparent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-0!"
+              className="size-11 justify-center overflow-visible! rounded-none! p-0 hover:bg-transparent focus-visible:ring-0 focus-visible:ring-transparent active:bg-transparent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-0!"
               render={<Link to="/inbox" search={{ filter: "my-feed" as const }} />}
             >
-              <PagesLogo size={44} className="size-8" />
+              <PagesLogo size={44} className="size-11" />
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem className="flex justify-center">
             <SidebarMenuButton
               tooltip="Add feed"
               variant="secondary"
-              className={CIRCULAR_SIDEBAR_ACTION_BUTTON_CLASS}
+              className={cn(CIRCULAR_SIDEBAR_ACTION_BUTTON_CLASS, "size-11")}
               onClick={() => {
                 preloadSourcesDialog();
                 dispatchDialogState({ type: "set-follow-sources-open", open: true });
@@ -140,7 +140,7 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
               onFocus={preloadSourcesDialog}
               onPointerEnter={preloadSourcesDialog}
             >
-              <PlusIcon size={20} />
+              <PlusIcon size={22} />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

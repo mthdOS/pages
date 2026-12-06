@@ -26,7 +26,7 @@ function getEmptyStateCopy(filter: InboxFilter) {
           <>
             Add a new feed or check out{" "}
             <Badge variant="secondary" size="lg">
-              All
+              Explore
             </Badge>{" "}
             to get started
           </>
