@@ -229,6 +229,69 @@ const scrub = useScrubberScroll(stripRef);
 While a programmatic glide runs, `useScrubberScroll` holds `value` at the destination so assistive
 technology hears one change instead of every item passed.
 
+## Effect UI
+
+Migration of the web primitives from Base UI to [Effect UI](https://github.com/Effect-TS/ui) is in
+slices; the Base UI path stays until each slice lands. Slice 1 is Switch and ToggleGroup/Toggle.
+
+<!-- Effect UI is a public preview and is not on npm. Pinned snapshot: Effect-TS/ui commit
+     9a74c8278e18ceea2ef0aa153d1b78fb69a8694a (short SHA 9a74c82), installed from pkg.pr.new
+     (`@effect/ui`, `@effect/ui-kit` in package.json). `effect` is the repo's pinned 4.1.4 so the
+     workspace has one copy. To move the pin, change both URLs together and rerun `bun install`. -->
+
+- `src/effect/switch.ts`, `src/effect/toggle-group.ts`: Effect UI components (`PagesSwitch`,
+  `PagesToggleGroup`) over `@effect/ui-kit`, with the same Tailwind class strings as the React
+  versions (class strings are copied, so edit both; the Play tests assert they match).
+- `src/effect/elements.ts`: registers `<pages-switch>` with `BrowserHost.defineElement`.
+- `tsconfig.effect.json`: `src/effect` needs `exactOptionalPropertyTypes` (Effect UI requires it).
+  The whole package cannot take it yet (existing code and `nitro-*` types fail), so
+  `bunx tsgo -p tsconfig.effect.json --noEmit` checks `src/effect` on its own.
+- Tests: `tests/web/integration/src/packages/ui/effect/*.test.ts` (HtmlPlay with `@effect/vitest`) and
+  `tests/web/integration/src/packages/ui/components/switch.test.tsx` (the React adapter). `@effect/vitest`
+  needs vitest 5, so `tests/package.json` moved from vitest 3 to `^5.1.2`.
+
+### Switch adapter
+
+`@pages/ui/components/switch` keeps its export (`Switch`, `SwitchPrimitive`, Base UI's prop type) and
+chooses its implementation per render:
+
+- Server render and the first client render (hydration): the Base UI switch, unchanged markup.
+- After hydration, when every prop is one the element can carry: `<pages-switch>` (a custom element
+  with `display: contents`, light DOM so `<label htmlFor>` and global Tailwind still apply). Carried
+  props: `id`, string `className`, `checked`, `defaultChecked`, `onCheckedChange`, `disabled`,
+  `readOnly`, `required`, `name`, `value`, `uncheckedValue`, `aria-label`, `aria-labelledby`,
+  `aria-describedby`. React props become element properties, `Toggled` comes back as a DOM event.
+- Otherwise the Base UI switch: any other prop (`render`, `ref`, `inputRef`, `nativeButton`, `data-*`,
+  `style`, DOM handlers), a function `className`, or an `onCheckedChange` that declares a second
+  parameter (Base UI's event details).
+
+What does not cross into the Effect path, and why:
+
+- `ref`, `inputRef`, `render`: the button lives in a view the custom element builds and replaces;
+  React cannot hold a ref to it or substitute the element. Routed to Base UI.
+- Event details (`reason`, `event`, `cancel()`): Effect UI's `Toggled` event carries only `checked`.
+- Base UI `Field`: the switch reads Field context (ids, validity, disabled). A custom element is
+  outside React context, and there is no public API to detect it, so a Switch inside `Field` gets
+  no wiring on the Effect path. No call site does this today; use `render`/`ref` to opt out, or do
+  not put it inside `Field` until a Field slice lands.
+- Form participation: Base UI renders a hidden checkbox; Effect UI renders `<input type="hidden">`
+  inside the button. Submitted value is the same (`value`/`"on"` when on), and `required` does not block
+  submission (it only sets `aria-required`).
+- SSR: `<pages-switch>` cannot render on the server (`defineElement` needs `customElements`;
+  `HtmlServer.renderToHtml` is async and React's render is not). The server therefore renders the Base UI
+  switch and the client swaps to the Effect element after hydration, which remounts the control
+  (focus or an in-progress press during the hydration gap is lost).
+
+### ToggleGroup / Toggle: no adapter
+
+`@pages/ui/components/toggle-group` and `toggle` stay on Base UI. The Effect `ToggleGroup` is
+data-driven (`items` listed in props, text labels) and draws its own buttons, while the React API is
+composition: arbitrary React children (icons, text) in `ToggleGroupItem`, `ToggleGroupSeparator`
+and a `ToggleGroupContext` between them. A custom element cannot render React children, and the
+items cannot be derived from React children reliably. There are no consumers of either outside this
+package today. `PagesToggleGroup` is ready for text-only, data-driven use; icons need a slot or portal
+design first.
+
 ## Adding a primitive
 
 1. Add `src/components/<name>.tsx` using a Base UI part when one matches the behavior.
