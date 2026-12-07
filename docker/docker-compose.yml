@@ -209,6 +209,9 @@ services:
       SHUTDOWN_BUDGET_MS: ${SHUTDOWN_BUDGET_MS:-30000}
       FEED_FETCH_HOST_LEASE_MS: ${FEED_FETCH_HOST_LEASE_MS:-30000}
       FEED_FETCH_HOST_RETRY_DELAY_MS: ${FEED_FETCH_HOST_RETRY_DELAY_MS:-250}
+      FEATURE_READER_DOCUMENT: ${FEATURE_READER_DOCUMENT:-false}
+      AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
     volumes:
       - ..:/app
     depends_on:
@@ -266,6 +269,9 @@ services:
       JOB_STREAMS: ${JOB_STREAMS:-jobs:feed-refresh,jobs:opml,jobs:article-extraction,jobs:document-enrichment,jobs:article-translation}
       FEED_FETCH_HOST_LEASE_MS: ${FEED_FETCH_HOST_LEASE_MS:-30000}
       FEED_FETCH_HOST_RETRY_DELAY_MS: ${FEED_FETCH_HOST_RETRY_DELAY_MS:-250}
+      FEATURE_READER_DOCUMENT: ${FEATURE_READER_DOCUMENT:-false}
+      AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
     volumes:
       - ..:/app
     depends_on:
