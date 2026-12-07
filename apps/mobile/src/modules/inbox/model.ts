@@ -1,1 +1,1 @@
-export type InboxFilter = "all" | "unread" | "saved";
+export type InboxFilter = "explore" | "unread" | "saved";

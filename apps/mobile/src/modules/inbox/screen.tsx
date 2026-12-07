@@ -25,7 +25,7 @@ import { List } from "./components/list";
 import type { ArticleScope } from "./hooks/use-articles";
 import { useSubscribedFeeds } from "./hooks/use-feeds";
 const FILTER_MENU: readonly (Pick<IconMenuItem, "icon" | "title"> & { id: InboxFilter })[] = [
-  { icon: toTabBarIcon(LayoutAlignBottomNativeIcon), id: "all", title: "All" },
+  { icon: toTabBarIcon(LayoutAlignBottomNativeIcon), id: "explore", title: "Explore" },
   { icon: toTabBarIcon(CircleDashedNativeIcon), id: "unread", title: "Unread" },
   { icon: toTabBarIcon(BookmarkNativeIcon), id: "saved", title: "Saved" },
 ];
@@ -43,7 +43,7 @@ function IosHeaderActions({ filter, onFilterChange, foreground }: HeaderActionsP
         items={FILTER_MENU.map((item) => ({ ...item, checked: filter === item.id }))}
         onSelect={({ nativeEvent }: { nativeEvent: { id: string } }) => {
           const id = nativeEvent.id;
-          if (id === "all" || id === "unread" || id === "saved") onFilterChange(id);
+          if (id === "explore" || id === "unread" || id === "saved") onFilterChange(id);
         }}
         layout={{ width: 38, height: 38 }}
         tintColor={foreground}
@@ -75,7 +75,7 @@ function AndroidHeaderActions({ filter, onFilterChange, foreground }: HeaderActi
       trigger.current,
       FILTER_MENU.map((item) => ({ id: item.id, title: item.title, checked: filter === item.id })),
       (id) => {
-        if (id === "all" || id === "unread" || id === "saved") onFilterChange(id);
+        if (id === "explore" || id === "unread" || id === "saved") onFilterChange(id);
       },
     );
   };
@@ -157,7 +157,7 @@ export function InboxScreen({
     !subscribedFeeds.isLoading &&
     !subscribedFeeds.isError &&
     subscribedFeeds.count === 0;
-  const [filter, setFilter] = useState<InboxFilter>("all");
+  const [filter, setFilter] = useState<InboxFilter>("explore");
   const headerActions =
     Platform.OS === "ios" ? (
       <IosHeaderActions filter={filter} foreground={theme.foreground} onFilterChange={setFilter} />
