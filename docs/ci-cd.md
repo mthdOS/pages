@@ -16,12 +16,13 @@ The setup job maps changed paths to areas. Docs, Markdown, `.agents/`, `.pi/` an
 
 | Area      | Paths                                                                                            | Jobs                                                            |
 | --------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `app`     | Anything outside `packages/catalog/` (and the excluded paths above)                              | `static-quality`, `web-tests`, `api-tests`, `build-web`, `build-mobile` |
+| `app`     | Anything outside `packages/catalog/` (and the excluded paths above)                              | `static-quality`, `web-tests`, `api-tests`, `build-web`, `build-mobile`, `build-ios` |
 | `mobile`  | `apps/mobile/`, any shared package outside `packages/catalog/`, lockfile, manifest, `turbo.json`, `.bun-version` | `build-mobile` on PRs (always runs on `main`)                   |
+| `ios`     | `apps/mobile/native/ios/`, native module sources and Nitro specs, `apps/mobile/{app,package}.json`, `apps/mobile/scripts/`, `packages/reader/native/`, `patches/`, lockfile, `.bun-version`, `.circleci/continue.yml` | `build-ios` compiles on a Mac |
 | `docker`  | Dockerfiles, `.dockerignore`, `.bun-version`, `bun.lock`, `package.json` manifests, `turbo.json` | `docker-build` (on `main`, any `app` change also builds images) |
 | `catalog` | `packages/catalog/**`, `.circleci/**`                                                            | `catalog-typecheck`                                             |
 
-Only `docker-build` waits for `static-quality`; every other job starts immediately, so a run takes as long as its slowest job. `build-mobile` exports iOS on PRs and all platforms on `main`. `static-quality` restores Turbo's local cache, so packages whose inputs did not change replay their lint/format/typecheck result.
+`docker-build` waits for `static-quality`, and `build-ios` waits for `static-quality` and `build-mobile`; every other job starts immediately. `build-mobile` bundles iOS and Android and runs the mobile tests. `static-quality` restores Turbo's local cache, so packages whose inputs did not change replay their lint/format/typecheck result.
 
 ## Required Branch Check
 
@@ -32,6 +33,7 @@ Use `ci-summary` as the single required branch-protection check. It is always re
 - `api-tests`
 - `build-web`
 - `build-mobile`
+- `build-ios`
 - `docker-build`
 - `catalog-typecheck`
 
@@ -54,6 +56,18 @@ A commit message containing `[ci skip]` or `[skip ci]` starts no pipeline.
 - Every test and build step has `no_output_timeout: 10m` and a `timeout` wrapper, so a hung step fails instead of holding a container.
 - `web-tests` and `api-tests` skip the oxfmt/oxlint prefetch.
 
+## iOS builds
+
+`build-ios` runs `apps/mobile/scripts/ci-ios.sh` with Xcode 27.2 on `m4pro.medium`: a Debug build for the arm64 Simulator without signing, so it needs no Apple credentials. It does not produce an installable device build or upload to TestFlight.
+
+- **Not covered: Release.** With Xcode 27.2 the Swift optimizer crashes compiling `HybridInputTraits.bind` (`apps/mobile/modules/platform/ios/`). Add a Release build on `main` once that compiles.
+- **Deployment target:** the script sets `IPHONEOS_DEPLOYMENT_TARGET=26.0` for the Swift packages too. Their manifests say iOS 16 or 17, so a plain `bun run ios` fails on this mismatch.
+- **Speed:** on a developer Mac a cold build took about 10 minutes, and a rebuild from a warm compilation cache about 1 minute.
+- **Cost:** `m4pro.medium` is 200 credits a minute, 20 times `medium`. The job starts a Mac only for the `ios` area and only after the Linux checks pass; otherwise it runs as a few-second `small` Docker job. Move to `m4pro.large` (400 a minute) only if it finishes in under half the time.
+- **Caching:** Xcode's compilation cache goes through CircleCI's `with_tool_cache` (beta), and Swift package checkouts through `save_cache`, keyed on the package manifests. DerivedData is not cached. If the beta step breaks, remove the `with_tool_cache` wrapper: the build still works, only slower.
+- **No sharding:** it is one compile of one scheme with no XCTest targets. Add `parallelism` and `circleci tests split` when there are native tests to split.
+- **Xcode upgrades:** change `xcode:` in the `ios-true` executor; the project requires Xcode 27.
+
 ## Job Ownership
 
 | Job                 | Owns                                                                                               | Local equivalent                                                                   |
@@ -62,7 +76,8 @@ A commit message containing `[ci skip]` or `[skip ci]` starts no pipeline.
 | `web-tests`         | Web integration tests under `tests/web`.                                                           | `bun run ci:test:web`                                                              |
 | `api-tests`         | API integration tests with Postgres, Redis, and Meilisearch.                                       | `bun run ci:test:api`                                                              |
 | `build-web`         | Web and www builds, breakpoint CSS check, bundle budget.                                           | `bun run ci:build:web`                                                             |
-| `build-mobile`      | Expo export (iOS on PRs, all platforms on `main`).                                                 | `bun run ci:build:mobile` (`MOBILE_PLATFORM=all` for every platform)               |
+| `build-mobile`      | iOS and Android JavaScript bundles and the mobile integration tests.                               | `bun run ci:build:mobile && bun run --cwd tests test:mobile`                       |
+| `build-ios`         | Native iOS compile for the Simulator.                                                              | `bash apps/mobile/scripts/ci-ios.sh`                                               |
 | `docker-build`      | Local API and Web image build smoke.                                                               | `bun run ci:docker:build`                                                          |
 | `catalog-typecheck` | Catalog dependency sync and `ty` typecheck.                                                        | `bun run --cwd packages/catalog setup && bun run --cwd packages/catalog typecheck` |
 

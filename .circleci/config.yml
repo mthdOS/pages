@@ -28,3 +28,4 @@ workflows:
             (apps/(api|web)/Dockerfile|packages/ingest/encoders/.*|\.dockerignore|\.bun-version|bun\.lock|package\.json|(apps|packages)/[^/]+/package\.json|turbo\.json) docker true
             (packages/catalog/.*|\.circleci/.*) catalog true
             (apps/mobile/.*|packages/(?!catalog/).*|bun\.lock|package\.json|turbo\.json|\.bun-version) mobile true
+            (apps/mobile/(native/ios|scripts)/.*|apps/mobile/modules/[^/]+/(?!android/|src/).*|.*\.nitro\.ts|apps/mobile/(app|package)\.json|packages/reader/(native/.*|(Package\.swift|nitro\.json|package\.json))|patches/.*|bun\.lock|\.bun-version|\.circleci/continue\.yml) ios true

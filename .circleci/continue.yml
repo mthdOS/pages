@@ -20,6 +20,9 @@ parameters:
   mobile:
     type: boolean
     default: false
+  ios:
+    type: boolean
+    default: false
 
 executors:
   bun:
@@ -45,6 +48,16 @@ executors:
           MEILI_NO_ANALYTICS: "true"
     resource_class: medium+
   base:
+    docker:
+      - image: cimg/base:current
+    resource_class: small
+  # `build-ios` picks one of these two by the `ios` parameter, so a change that cannot affect the
+  # native build never starts a Mac (200 credits a minute) and the job still reports to `ci-summary`.
+  ios-true:
+    macos:
+      xcode: 27.2.0
+    resource_class: m4pro.medium
+  ios-false:
     docker:
       - image: cimg/base:current
     resource_class: small
@@ -254,9 +267,8 @@ jobs:
       - save-turbo:
           scope: build
 
-  # The Expo export is the slowest build. A PR runs it only when mobile code or a shared package
-  # changed, and exports iOS alone (Metro bundles Android from the same sources); main exports
-  # every platform.
+  # The Linux half of mobile CI: the JavaScript bundles and asset catalogs for both platforms, then
+  # the mobile tests. Runs when mobile code or a shared package changed, and always on main.
   build-mobile:
     executor: bun
     steps:
@@ -270,12 +282,13 @@ jobs:
             - setup-bun:
                 prefetch: false
             - run:
-                name: Export mobile bundles
+                name: Bundle iOS and Android
                 no_output_timeout: 10m
-                command: |
-                  platform=ios
-                  [ "<< pipeline.git.branch >>" = main ] && platform=all
-                  timeout 15m env MOBILE_PLATFORM="$platform" bun run ci:build:mobile
+                command: timeout 15m bun run ci:build:mobile
+            - run:
+                name: Mobile integration tests
+                no_output_timeout: 10m
+                command: timeout 10m bun run --cwd tests test:mobile
       - unless:
           condition:
             or:
@@ -285,6 +298,51 @@ jobs:
             - run:
                 name: Nothing relevant changed
                 command: echo "No mobile-relevant changes; skipping."
+
+  # Compiles the native iOS app for the Simulator in Debug. One xcodebuild of one scheme with no
+  # XCTest targets, so there is nothing to split across containers.
+  build-ios:
+    executor: ios-<< pipeline.parameters.ios >>
+    steps:
+      - when:
+          condition: << pipeline.parameters.ios >>
+          steps:
+            - checkout
+            - setup-bun:
+                prefetch: false
+            - run:
+                name: Key the Swift package cache by the manifests
+                command: cat apps/mobile/package.json apps/mobile/modules/*/Package.swift packages/reader/Package.swift > /tmp/swift-packages.key
+            - restore_cache:
+                keys:
+                  - swift-packages-v1-{{ checksum "/tmp/swift-packages.key" }}
+                  - swift-packages-v1-
+            # CircleCI's remote cache for Xcode's compilation cache (beta): compiler outputs are
+            # fetched one by one by content, so there is no DerivedData archive to move.
+            - with_tool_cache:
+                tool: xcode
+                steps:
+                  - run:
+                      name: Compile the iOS app
+                      no_output_timeout: 15m
+                      command: |
+                        set -o pipefail
+                        format() { if command -v xcbeautify >/dev/null; then xcbeautify; else cat; fi; }
+                        # macOS has no `timeout`; this ends the whole process group after 40 minutes.
+                        perl -e 'setpgrp; $SIG{ALRM} = sub { kill "KILL", 0 }; alarm shift; system @ARGV; exit($? & 127 ? 1 : $? >> 8)' \
+                          2400 bash apps/mobile/scripts/ci-ios.sh 2>&1 | tee xcodebuild.log | format
+            - save_cache:
+                key: swift-packages-v1-{{ checksum "/tmp/swift-packages.key" }}
+                paths:
+                  - apps/mobile/.nitro/source-packages
+            - store_artifacts:
+                path: xcodebuild.log
+      - unless:
+          condition: << pipeline.parameters.ios >>
+          steps:
+            - run:
+                name: Nothing relevant changed
+                command: echo "No native iOS changes; skipping."
 
   # Image smoke builds are the slowest job and mostly fail on Dockerfile,
   # .dockerignore or manifest changes, so a PR builds them only for those;
@@ -356,14 +414,18 @@ workflows:
   ci:
     when: << pipeline.parameters.app >>
     jobs:
-      # Nothing waits for `static-quality` except the image build: every job starts at once so the
-      # pipeline takes as long as its slowest job, not the sum of two stages. A failed static check
+      # Only the image build and the Mac build wait: everything else starts at once so the pipeline
+      # takes as long as its slowest chain. A failed static check
       # still fails the pipeline; it just no longer saves the parallel jobs' credits.
       - static-quality
       - web-tests
       - api-tests
       - build-web
       - build-mobile
+      # The one job that waits for others on cost grounds: Mac minutes are spent only on a change
+      # that already passed the Linux checks.
+      - build-ios:
+          requires: [static-quality, build-mobile]
       - docker-build:
           requires: [static-quality]
       - catalog-typecheck
@@ -374,6 +436,7 @@ workflows:
             - api-tests
             - build-web
             - build-mobile
+            - build-ios
             - docker-build
             - catalog-typecheck
 
