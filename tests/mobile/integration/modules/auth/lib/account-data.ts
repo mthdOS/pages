@@ -70,7 +70,7 @@ export async function seedAccount(
   _localStorage: { setItem(key: string, value: string): void },
   id: string,
 ) {
-  stores.queryClient.setQueryData(["articles", "views", "all"], {
+  stores.queryClient.setQueryData(["articles", "views", "explore"], {
     pages: [{ items: [article(id)] }],
   });
   memoryStore("query-cache").set(

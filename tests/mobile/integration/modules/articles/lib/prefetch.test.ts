@@ -3,8 +3,8 @@ import { mobileApiPrefetchKey } from "../../../../../../apps/mobile/src/modules/
 
 describe("mobile API prefetch keys", () => {
   test("uses the complete API path so distinct query variants cannot share a response", () => {
-    const initial = "/api/v1/articles/views/all?limit=100&sort=latest";
-    const nextPage = "/api/v1/articles/views/all?limit=100&sort=latest&cursor=next";
+    const initial = "/api/v1/articles/views/explore?limit=100&sort=latest";
+    const nextPage = "/api/v1/articles/views/explore?limit=100&sort=latest&cursor=next";
 
     expect(mobileApiPrefetchKey(initial)).toBe(`mobile-api:${initial}`);
     expect(mobileApiPrefetchKey(nextPage)).not.toBe(mobileApiPrefetchKey(initial));

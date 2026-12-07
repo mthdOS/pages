@@ -284,5 +284,5 @@ export const listArticles = (userId: string, opts: ListArticlesOptions) =>
   listPage(userId, opts, "subscribed");
 
 /** A page of every feed item, regardless of subscription. */
-export const listAllArticles = (userId: string, opts: GlobalListArticlesOptions) =>
+export const listExploreArticles = (userId: string, opts: GlobalListArticlesOptions) =>
   listPage(userId, opts, "global");
