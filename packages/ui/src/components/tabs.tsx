@@ -68,8 +68,8 @@ export function TabsList({
             variant === "underline"
               ? "z-10 bg-primary data-[orientation=horizontal]:h-0.5 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:-translate-x-px data-[orientation=horizontal]:translate-y-px"
               : variant === "pill"
-                ? "-z-1 rounded-full bg-background shadow-control dark:bg-input"
-                : "-z-1 rounded-md bg-background shadow-control dark:bg-input",
+                ? "-z-1 rounded-full bg-background shadow-sm/8 dark:bg-input"
+                : "-z-1 rounded-md bg-background shadow-sm/5 dark:bg-input",
           )}
           data-slot="tab-indicator"
           renderBeforeHydration

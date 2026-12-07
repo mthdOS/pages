@@ -113,7 +113,7 @@ export function AutocompletePopup({
       >
         <span
           className={cn(
-            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-border bg-popover not-dark:bg-clip-padding shadow-menu transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint has-[>[data-ending-style]]:duration-(--duration-control) has-[>[data-ending-style]]:scale-96 has-[>[data-starting-style]]:scale-96 has-[>[data-ending-style]]:opacity-0 has-[>[data-starting-style]]:opacity-0 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised)",
+            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-border bg-popover not-dark:bg-clip-padding shadow-lg/5 dark:before:shadow-(--shadow-edge-highlight) transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint has-[>[data-ending-style]]:duration-(--duration-control) has-[>[data-ending-style]]:scale-96 has-[>[data-starting-style]]:scale-96 has-[>[data-ending-style]]:opacity-0 has-[>[data-starting-style]]:opacity-0 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised)",
             className,
           )}
         >

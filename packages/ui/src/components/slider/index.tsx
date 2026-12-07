@@ -514,7 +514,7 @@ function SliderComfortable({
             variant === "scrubber"
               ? "flex items-center gap-3 px-4 cursor-ew-resize"
               : "cursor-ew-resize",
-            "rounded-lg bg-background not-dark:bg-clip-padding shadow-control before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) dark:bg-input/32",
+            "rounded-lg bg-background not-dark:bg-clip-padding shadow-xs/5 dark:before:shadow-(--shadow-edge-highlight) before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) dark:bg-input/32",
             disabled && "opacity-(--opacity-disabled) pointer-events-none",
             className,
           )}

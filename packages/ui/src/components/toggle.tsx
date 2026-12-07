@@ -23,7 +23,7 @@ export const toggleVariants = cva(
       variant: {
         default: "border-transparent",
         outline:
-          "border-input bg-background not-dark:bg-clip-padding shadow-control not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) dark:bg-input/32 dark:data-pressed:bg-input dark:pointer-fine:hover:bg-input/64 [:disabled,:active,[data-pressed]]:shadow-none",
+          "border-input bg-background not-dark:bg-clip-padding shadow-xs/5 dark:not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-highlight) dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)] not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) dark:bg-input/32 dark:data-pressed:bg-input dark:pointer-fine:hover:bg-input/64 [:disabled,:active,[data-pressed]]:shadow-none",
       },
     },
   },

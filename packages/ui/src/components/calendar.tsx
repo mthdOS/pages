@@ -19,7 +19,7 @@ const DEFAULT_CLASS_NAMES = {
   ),
   dropdown: "absolute bg-popover inset-0 opacity-0",
   dropdown_root:
-    "relative has-focus:border-ring has-focus:ring-ring/50 has-focus:ring-(length:--field-ring-width) border border-input shadow-control rounded-lg px-[calc(--spacing(3)-var(--stroke-width))] h-(--control-md) sm:h-(--control-sm) [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-me-1",
+    "relative has-focus:border-ring has-focus:ring-ring/50 has-focus:ring-(length:--field-ring-width) border border-input shadow-xs/5 rounded-lg px-[calc(--spacing(3)-var(--stroke-width))] h-(--control-md) sm:h-(--control-sm) [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-me-1",
   dropdowns:
     "w-full flex items-center text-base sm:text-sm justify-center h-(--cell-size) gap-1.5 *:[span]:font-medium",
   hidden: "invisible",

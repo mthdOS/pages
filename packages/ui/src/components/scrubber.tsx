@@ -346,7 +346,7 @@ export function Scrubber({
         {getLabel ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute bottom-full left-0 mb-1 origin-bottom scale-96 whitespace-nowrap rounded-md bg-popover px-2 py-1 font-medium text-popover-foreground text-xs tabular-nums opacity-0 shadow-menu transition-[opacity,scale] duration-(--duration-control) ease-out-quint data-visible:scale-100 data-visible:opacity-100 motion-reduce:transition-none"
+            className="pointer-events-none absolute bottom-full left-0 mb-1 origin-bottom scale-96 whitespace-nowrap rounded-md bg-popover px-2 py-1 font-medium text-popover-foreground text-xs tabular-nums opacity-0 shadow-sm/5 transition-[opacity,scale] duration-(--duration-control) ease-out-quint data-visible:scale-100 data-visible:opacity-100 motion-reduce:transition-none"
             data-slot="scrubber-label"
             data-visible={label === undefined ? undefined : ""}
             ref={labelRef}

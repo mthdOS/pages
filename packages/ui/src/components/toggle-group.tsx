@@ -36,7 +36,7 @@ export function ToggleGroup({
           ? "gap-0.5"
           : orientation === "horizontal"
             ? "*:not-first:rounded-s-none *:not-last:rounded-e-none *:[[data-slot=separator]+*]:border-s-0 *:not-last:border-e-0 *:[:not([data-slot=separator])+[data-slot=toggle]]:before:-start-[var(--stroke-width)] *:not-first:before:rounded-s-none *:not-last:before:rounded-e-none"
-            : "flex-col *:not-first:rounded-t-none *:not-last:rounded-b-none *:[[data-slot=separator]+*]:border-t-0 *:not-last:border-b-0 *:[:not([data-slot=separator])+[data-slot=toggle]]:before:-top-[var(--stroke-width)] *:not-first:before:rounded-t-none *:not-last:before:rounded-b-none *:data-[slot=toggle]:not-last:before:hidden",
+            : "flex-col *:not-first:rounded-t-none *:not-last:rounded-b-none *:[[data-slot=separator]+*]:border-t-0 *:not-last:border-b-0 *:[:not([data-slot=separator])+[data-slot=toggle]]:before:-top-[var(--stroke-width)] *:not-first:before:rounded-t-none *:not-last:before:rounded-b-none *:data-[slot=toggle]:not-last:before:hidden dark:*:last:before:hidden dark:*:first:before:block",
         className,
       )}
       data-size={size}
