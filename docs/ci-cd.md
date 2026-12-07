@@ -83,8 +83,8 @@ A commit message containing `[ci skip]` or `[skip ci]` starts no pipeline.
 
 ## Runtime Versions
 
-- Bun is pinned by `.bun-version` and `packageManager` to `1.3.14`; CircleCI installs exactly that version.
-- Docker builds accept `BUN_VERSION` and default to `1.3.14`.
+- Bun is pinned by `.bun-version` and `packageManager` to `1.4.4`; CircleCI installs exactly that version.
+- Docker builds accept `BUN_VERSION` and default to `1.4.4`.
 - Catalog CI uses Python `3.13` with `uv`.
 
 ## Services

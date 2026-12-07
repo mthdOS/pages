@@ -78,7 +78,7 @@ services:
       - pages-network
 
   api:
-    image: oven/bun:1.3.14
+    image: oven/bun:1.4.4
     container_name: pages-api
     restart: unless-stopped
     stop_grace_period: 30s
@@ -165,7 +165,7 @@ services:
       - pages-network
 
   worker:
-    image: oven/bun:1.3.14
+    image: oven/bun:1.4.4
     container_name: pages-worker
     restart: unless-stopped
     stop_grace_period: 30s
@@ -227,7 +227,7 @@ services:
       - pages-network
 
   scheduler:
-    image: oven/bun:1.3.14
+    image: oven/bun:1.4.4
     container_name: pages-scheduler
     restart: unless-stopped
     stop_grace_period: 30s
