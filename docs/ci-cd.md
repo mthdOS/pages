@@ -61,7 +61,7 @@ A commit message containing `[ci skip]` or `[skip ci]` starts no pipeline.
 `build-ios` runs `apps/mobile/scripts/ci-ios.sh` with Xcode 27.2 on `m4pro.medium`: a Debug build for the arm64 Simulator without signing, so it needs no Apple credentials. It does not produce an installable device build or upload to TestFlight.
 
 - **Not covered: Release.** With Xcode 27.2 the Swift optimizer crashes compiling `HybridInputTraits.bind` (`apps/mobile/modules/platform/ios/`). Add a Release build on `main` once that compiles.
-- **Deployment target:** the script sets `IPHONEOS_DEPLOYMENT_TARGET=26.0` for the Swift packages too. Their manifests say iOS 16 or 17, so a plain `bun run ios` fails on this mismatch.
+- **Minimum iOS version:** 26.0, set in three places that must agree: the Xcode project, each native package's `Package.swift`, and `ios.deploymentTarget` in `apps/mobile/app.json` (read by our patch to `nitro-ui-cli`, which otherwise generates the app package at iOS 16).
 - **Speed:** on a developer Mac a cold build took about 10 minutes, and a rebuild from a warm compilation cache about 1 minute.
 - **Cost:** `m4pro.medium` is 200 credits a minute, 20 times `medium`. The job starts a Mac only for the `ios` area and only after the Linux checks pass; otherwise it runs as a few-second `small` Docker job. Move to `m4pro.large` (400 a minute) only if it finishes in under half the time.
 - **Caching:** Xcode's compilation cache goes through CircleCI's `with_tool_cache` (beta), and Swift package checkouts through `save_cache`, keyed on the package manifests. DerivedData is not cached. If the beta step breaks, remove the `with_tool_cache` wrapper: the build still works, only slower.

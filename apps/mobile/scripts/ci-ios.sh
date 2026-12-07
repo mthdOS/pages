@@ -27,8 +27,6 @@ if [[ -n "${COMPILATION_CACHE_REMOTE_SERVICE_PATH:-}" ]]; then
 fi
 
 # One architecture: a generic Simulator destination would otherwise also compile x86_64.
-# The deployment target matches the app's. The Swift packages declare iOS 16 or 17 but use iOS 26
-# APIs, and only a command-line setting reaches package targets.
 xcodebuild build \
   -project native/ios/Pages.xcodeproj \
   -scheme Pages \
@@ -37,7 +35,6 @@ xcodebuild build \
   -derivedDataPath .nitro/build \
   -clonedSourcePackagesDirPath .nitro/source-packages \
   ARCHS=arm64 \
-  IPHONEOS_DEPLOYMENT_TARGET=26.0 \
   CODE_SIGNING_ALLOWED=NO \
   COMPILER_INDEX_STORE_ENABLE=NO \
   ${cache[@]+"${cache[@]}"} \
