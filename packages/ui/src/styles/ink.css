@@ -175,3 +175,14 @@
 [data-surface="ink"] [data-slot="kbd"] {
   box-shadow: inset 0 0 0 1px var(--field-edge);
 }
+
+/* A checkbox, radio or switch is 16-18px, far under a finger. Its label already wraps it, so make the
+   label the target: the whole row is at least one control tall and taps through to the control. */
+[data-surface="ink"]
+  :is(label, [data-slot="label"]):has(
+    :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
+  ) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+}
