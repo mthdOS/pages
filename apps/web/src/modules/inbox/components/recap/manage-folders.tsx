@@ -327,7 +327,7 @@ export function ManageFolders({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
+            <AlertDialogClose render={<Button variant="raised" />}>Cancel</AlertDialogClose>
             <Button
               loading={deleteMutation.isPending}
               variant="destructive"

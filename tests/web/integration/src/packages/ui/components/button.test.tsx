@@ -64,6 +64,16 @@ describe("Button", () => {
     expect(classes).not.toContain("[&_svg]:-mx-0.5");
   });
 
+  test("the raised variant is a raised surface and the outline aliases match it", () => {
+    const classes = buttonVariants({ variant: "raised" });
+    expect(classes).toContain("bg-raised");
+    expect(classes).toContain("shadow-raised");
+    expect(buttonVariants({ variant: "outline" })).toBe(classes);
+    expect(buttonVariants({ variant: "destructive-outline" })).toBe(
+      buttonVariants({ variant: "destructive-raised" }),
+    );
+  });
+
   test("offers muted and soft variants for quiet and tinted actions", () => {
     expect(buttonVariants({ variant: "ghost-muted" })).toContain("text-muted-foreground");
     expect(buttonVariants({ variant: "ghost-muted" })).toContain("hover:text-foreground");

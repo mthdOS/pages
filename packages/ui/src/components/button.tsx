@@ -46,6 +46,10 @@ export const buttonVariants = cva(
         /** A quiet destructive action: the secondary surface with destructive text. */
         "destructive-flat":
           "border-transparent bg-secondary text-destructive hover:bg-destructive/10 data-pressed:bg-destructive/10 *:data-[slot=button-loading-indicator]:text-destructive [:active,[data-pressed]]:bg-secondary/80",
+        /** A lifted fill with a contact drop and no ring; ink restores the ring. */
+        "destructive-raised":
+          "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding text-destructive-foreground pointer-fine:hover:bg-raised-hover active:bg-raised-hover data-pressed:bg-raised-hover *:data-[slot=button-loading-indicator]:text-foreground",
+        /** @deprecated Use `destructive-raised`. */
         "destructive-outline":
           "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding text-destructive-foreground pointer-fine:hover:bg-raised-hover active:bg-raised-hover data-pressed:bg-raised-hover *:data-[slot=button-loading-indicator]:text-foreground",
         ghost:
@@ -54,6 +58,10 @@ export const buttonVariants = cva(
         "ghost-muted":
           "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground data-pressed:bg-accent data-pressed:text-foreground active:bg-accent active:text-foreground *:data-[slot=button-loading-indicator]:text-foreground",
         link: "border-transparent text-foreground underline-offset-4 hover:underline data-pressed:underline *:data-[slot=button-loading-indicator]:text-foreground",
+        /** A lifted fill with a contact drop and no ring; ink restores the ring. */
+        raised:
+          "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding text-foreground pointer-fine:hover:bg-raised-hover data-pressed:bg-raised-hover active:bg-raised-hover *:data-[slot=button-loading-indicator]:text-foreground",
+        /** @deprecated Use `raised`. */
         outline:
           "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding text-foreground pointer-fine:hover:bg-raised-hover data-pressed:bg-raised-hover active:bg-raised-hover *:data-[slot=button-loading-indicator]:text-foreground",
         secondary:
