@@ -13,8 +13,12 @@ import { fail, section } from "./log";
 const ROOT_DIR = join(import.meta.dir, "../..");
 const ASSETS_DIR = join(ROOT_DIR, "apps/web/.output/public/assets");
 
-/** All client JavaScript together. About 726 kB when the budget was set. */
-const TOTAL_BUDGET_BYTES = 800_000;
+/**
+ * All client JavaScript together. About 726 kB when the budget was first set; raised to 880 kB for
+ * Effect UI (`effect/ui`, about 65 kB of runtime for the first component rendered through it) and
+ * the UI mirror, which left the build at about 865 kB.
+ */
+const TOTAL_BUDGET_BYTES = 880_000;
 /** The largest single chunk. The PostHog vendor chunk, about 86 kB, was the largest when it was set. */
 const LARGEST_CHUNK_BUDGET_BYTES = 100_000;
 
