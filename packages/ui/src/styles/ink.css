@@ -96,8 +96,19 @@
   color-scheme: light;
 }
 
-[data-surface="ink"].dark {
+/* Tones. Every token above is a mix of --background and --foreground, so a tone is just that pair:
+   paper (the default), ink (the same pair inverted, for a backlit panel) and dusk (a mid-dark page
+   between them). `.dark` is kept as the ink tone's alias. Dusk sits darker than a true mid-grey so
+   the 45% and 58% edges above still clear 3:1 against its page. */
+[data-surface="ink"].dark,
+[data-surface="ink"][data-tone="ink"] {
   --background: oklch(0.14 0 0);
+  --foreground: oklch(0.96 0.003 85);
+  color-scheme: dark;
+}
+
+[data-surface="ink"][data-tone="dusk"] {
+  --background: color-mix(in oklab, oklch(0.14 0 0) 73%, oklch(0.96 0.003 85));
   --foreground: oklch(0.96 0.003 85);
   color-scheme: dark;
 }
@@ -185,4 +196,19 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target-min);
+}
+
+/* Checked and unchecked have to read apart without hue. The checked box is a solid fill, so the unchecked
+   row steps back: its label dims to the muted text step while the box keeps its full-strength edge, which
+   stays the same brightness as the checked box so the control itself never fades. */
+[data-surface="ink"]
+  :is(label, [data-slot="label"]):has(
+    :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked]
+  ) {
+  color: var(--muted-foreground);
+}
+
+[data-surface="ink"]
+  :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked] {
+  border-color: var(--foreground);
 }
