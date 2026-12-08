@@ -27,9 +27,10 @@ mock.module("../../../../../../apps/mobile/src/components/ui/toast/atoms/viewpor
 }));
 mockMobileAuth();
 // Module mocks outlive the file that registers them, and use-state.test.tsx runs the real hook, so
-// the real module is captured here and put back when this file is done.
+// the real exports are copied here and put back when this file is done. Copied, because mocking
+// rewrites the imported namespace in place.
 const USE_STATE = "../../../../../../apps/mobile/src/modules/inbox/hooks/use-state";
-const realUseState = await import(USE_STATE);
+const realUseState = { ...(await import(USE_STATE)) };
 mock.module(USE_STATE, () => ({
   useArticleStateMutation: () => ({ isPending: false, mutateAsync }),
 }));
