@@ -1,47 +1,29 @@
 /*
  * The reader flavour: how the base system is drawn when it follows a paper-and-ink reading app. It is
  * built from the shade ladder in tokens.css and changes no component markup.
- * - Rows, not cards: a list is full-bleed rows one --row-height tall, split by a hairline (--rule).
+ * - Rows, not cards: a list of Items is full-bleed rows one --row-height tall, split by a hairline (--rule).
  * - Selected means inverted: the row, tab or toggle you are on is a solid foreground fill under
  *   background-coloured text, never a tint or a ring.
  */
 
-/* Rows. Corners are square so a row can run to the edge of its container; the hairline is decorative, so it
-   sits at the quiet 22 step and the last row draws none. */
-:is(
-    [data-slot="item"],
-    [data-slot="menu-item"],
-    [data-slot="menu-checkbox-item"],
-    [data-slot="menu-radio-item"],
-    [data-slot="menu-sub-trigger"],
-    [data-slot="select-item"]
-  ) {
+/* List rows. An Item is a full-bleed row one --row-height tall with square corners and a hairline under it
+   (the last draws none); the selected row is inverted, with its description on the inverse secondary step.
+   Popup rows (menu, select, combobox) are not list rows: they keep their own concentric geometry and
+   single separators, and their highlight stays a tile fill. The doubled attribute selector outranks the
+   Item's own --item-radius, which the squircle clip reads. */
+[data-slot="item"][data-item-size] {
+  --item-radius: 0px;
   min-height: var(--row-height);
   border-radius: 0;
   border-bottom: var(--stroke-width) solid var(--rule);
   padding-inline: var(--inset);
 }
 
-:is(
-    [data-slot="item"],
-    [data-slot="menu-item"],
-    [data-slot="menu-checkbox-item"],
-    [data-slot="menu-radio-item"],
-    [data-slot="menu-sub-trigger"],
-    [data-slot="select-item"]
-  ):last-child {
+[data-slot="item"][data-item-size]:last-child {
   border-bottom-color: transparent;
 }
 
-/* Inverted selection: the highlighted or selected row, the active tab and the pressed toggle. */
-:is(
-    [data-slot="item"][data-selected],
-    [data-slot="menu-item"],
-    [data-slot="menu-checkbox-item"],
-    [data-slot="menu-radio-item"],
-    [data-slot="menu-sub-trigger"],
-    [data-slot="select-item"]
-  ):is([data-highlighted], [data-selected]) {
+[data-slot="item"][data-selected] {
   background: var(--foreground);
   color: var(--background);
 }
