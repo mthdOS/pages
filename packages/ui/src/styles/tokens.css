@@ -147,22 +147,20 @@
     0 8px 24px -8px color-mix(in srgb, var(--sumi-black) 18%, transparent);
   /* Floating popups (popover, tooltip): a faint ring for the edge, then one crisp drop, never a glow. */
   --elevation-popup:
-    0 0 0 1px color-mix(in srgb, var(--sumi-black) 8%, transparent),
-    0 1px 2px color-mix(in srgb, var(--sumi-black) 6%, transparent),
+    0 1px 2px color-mix(in srgb, var(--sumi-black) 12%, transparent),
     0 6px 16px -6px color-mix(in srgb, var(--sumi-black) 14%, transparent);
-  /* Slider handle: a raised chip. Light: a faint ring and a crisp 1px drop. */
-  --elevation-handle:
-    0 0 0 1px color-mix(in srgb, var(--sumi-black) 8%, transparent),
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 24%, transparent);
-  /* Tactile edges replace outlines: a raised surface is a faint ring plus a crisp 1px drop (the ring is the
-     edge, the drop is the contact shadow). Card adds one short drop; never a big soft blur. */
+  /* Tactile surfaces: a raised control or card is its ground lifted one step (white on paper), so the
+     whole face reads as an object, not just its edge. Hover and press darken it a step; it squeezes on press. */
+  --surface-raised: color-mix(in oklab, var(--background) 28%, var(--sumi-white));
+  --surface-raised-hover: color-mix(in oklab, var(--surface-raised) 94%, var(--sumi-black));
+  --press-scale: 0.97;
+  /* Tactile edges replace outlines: there is no ring at all in the colour themes. A raised surface is its
+     fill lifted one step plus a crisp 1px contact drop; a card adds one short drop; never a big soft blur. */
   --elevation-raised:
-    0 0 0 1px color-mix(in srgb, var(--sumi-black) 8%, transparent),
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 12%, transparent);
+    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 16%, transparent);
   --elevation-card:
-    0 0 0 1px color-mix(in srgb, var(--sumi-black) 7%, transparent),
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 12%, transparent),
-    0 3px 4px -2px color-mix(in srgb, var(--sumi-black) 8%, transparent);
+    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 14%, transparent),
+    0 3px 4px -2px color-mix(in srgb, var(--sumi-black) 10%, transparent);
   --shadow-drop-1: color-mix(in srgb, var(--sumi-black) 8%, transparent);
   --shadow-drop-2: color-mix(in srgb, var(--sumi-black) 6%, transparent);
   --shadow-drop-3: color-mix(in srgb, var(--sumi-black) 5%, transparent);
@@ -196,9 +194,9 @@
   --field-focus: color-mix(in srgb, var(--foreground) 10%, transparent);
   --background: color-mix(in srgb, var(--sumi-neutral-950) 95%, var(--sumi-white));
   --foreground: var(--sumi-neutral-100);
-  --card: color-mix(in srgb, var(--background) 98%, var(--sumi-white));
+  --card: color-mix(in srgb, var(--background) 94%, var(--sumi-white));
   --card-foreground: var(--sumi-neutral-100);
-  --popover: color-mix(in srgb, var(--background) 98%, var(--sumi-white));
+  --popover: color-mix(in srgb, var(--background) 94%, var(--sumi-white));
   --popover-foreground: var(--sumi-neutral-100);
   --primary: var(--sumi-neutral-100);
   --primary-foreground: var(--sumi-neutral-800);
@@ -232,19 +230,16 @@
     0 1px 2px color-mix(in srgb, var(--sumi-black) 24%, transparent),
     0 8px 24px -8px color-mix(in srgb, var(--sumi-black) 56%, transparent);
   /* Dark: one solid 0.5px outline lighter than the fill, and a tight black drop. */
-  --elevation-handle:
-    0 0 0 0.5px color-mix(in srgb, var(--sumi-white) 32%, transparent),
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent);
   --elevation-popup:
-    0 0 0 0.5px color-mix(in srgb, var(--sumi-white) 24%, transparent),
     0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent),
     0 6px 16px -6px color-mix(in srgb, var(--sumi-black) 56%, transparent);
+  /* Dark: the ground plus two steps for controls; hover is one step more. Never a glow. */
+  --surface-raised: color-mix(in srgb, var(--background) 92%, var(--sumi-white));
+  --surface-raised-hover: color-mix(in srgb, var(--background) 86%, var(--sumi-white));
   /* Dark: one solid 0.5px outline lighter than the fill, a tight black drop, never a lit top edge. */
   --elevation-raised:
-    0 0 0 0.5px color-mix(in srgb, var(--sumi-white) 24%, transparent),
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent);
+    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 60%, transparent);
   --elevation-card:
-    0 0 0 0.5px color-mix(in srgb, var(--sumi-white) 20%, transparent),
     0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent),
     0 3px 4px -2px color-mix(in srgb, var(--sumi-black) 50%, transparent);
   --shadow-drop-1: color-mix(in srgb, var(--sumi-white) 10%, transparent);

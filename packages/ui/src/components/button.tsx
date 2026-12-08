@@ -11,7 +11,7 @@ import { Spinner } from "./spinner";
 import { TextMorph } from "./text-morph";
 
 export const buttonVariants = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-colors duration-(--duration-control) ease-out-quint pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-loading:pointer-events-none data-loading:select-none data-loading:text-transparent data-loading:opacity-(--opacity-disabled) sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-[color,background-color,box-shadow,scale] duration-(--duration-control) ease-out-quint not-disabled:active:scale-(--press-scale) motion-reduce:active:scale-100 pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-loading:pointer-events-none data-loading:select-none data-loading:text-transparent data-loading:opacity-(--opacity-disabled) sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
   {
     defaultVariants: {
       shape: "default",
@@ -21,7 +21,7 @@ export const buttonVariants = cva(
     variants: {
       size: {
         default: "h-(--control-md) px-[calc(--spacing(3)-var(--stroke-width))] sm:h-(--control-sm)",
-        icon: "size-(--control-md) sm:size-(--control-sm)",
+        icon: "size-(--control-md) sm:size-(--control-sm) [&_svg:not([class*='size-'])]:size-5 sm:[&_svg:not([class*='size-'])]:size-4.5",
         "icon-lg": "size-(--control-lg) sm:size-(--control-md)",
         "icon-sm": "size-(--control-sm) sm:size-(--control-xs)",
         "icon-xl":
@@ -40,14 +40,14 @@ export const buttonVariants = cva(
       },
       variant: {
         default:
-          "border-primary bg-primary text-primary-foreground hover:bg-primary/90 data-pressed:bg-primary/90 active:bg-primary/80 *:data-[slot=button-loading-indicator]:text-primary-foreground",
+          "border-transparent bg-primary text-primary-foreground hover:bg-primary/90 data-pressed:bg-primary/90 active:bg-primary/80 *:data-[slot=button-loading-indicator]:text-primary-foreground",
         destructive:
-          "border-destructive bg-destructive text-solid-foreground hover:bg-destructive/90 data-pressed:bg-destructive/90 active:bg-destructive/80 *:data-[slot=button-loading-indicator]:text-solid-foreground",
+          "border-transparent bg-destructive text-solid-foreground hover:bg-destructive/90 data-pressed:bg-destructive/90 active:bg-destructive/80 *:data-[slot=button-loading-indicator]:text-solid-foreground",
         /** A quiet destructive action: the secondary surface with destructive text. */
         "destructive-flat":
           "border-transparent bg-secondary text-destructive hover:bg-destructive/10 data-pressed:bg-destructive/10 *:data-[slot=button-loading-indicator]:text-destructive [:active,[data-pressed]]:bg-secondary/80",
         "destructive-outline":
-          "border-transparent shadow-raised bg-popover not-dark:bg-clip-padding text-destructive-foreground hover:bg-destructive/4 active:bg-destructive/4 data-pressed:bg-destructive/4 *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32",
+          "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding text-destructive-foreground pointer-fine:hover:bg-raised-hover active:bg-raised-hover data-pressed:bg-raised-hover *:data-[slot=button-loading-indicator]:text-foreground",
         ghost:
           "border-transparent text-foreground hover:bg-accent data-pressed:bg-accent active:bg-accent *:data-[slot=button-loading-indicator]:text-foreground",
         /** Quiet icon actions in toolbars: muted until hovered, pressed, or active. */
@@ -55,7 +55,7 @@ export const buttonVariants = cva(
           "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground data-pressed:bg-accent data-pressed:text-foreground active:bg-accent active:text-foreground *:data-[slot=button-loading-indicator]:text-foreground",
         link: "border-transparent text-foreground underline-offset-4 hover:underline data-pressed:underline *:data-[slot=button-loading-indicator]:text-foreground",
         outline:
-          "border-transparent shadow-raised bg-background not-dark:bg-clip-padding text-foreground pointer-fine:hover:bg-accent data-pressed:bg-accent active:bg-accent *:data-[slot=button-loading-indicator]:text-foreground dark:bg-input/32 dark:data-pressed:bg-input/64 dark:pointer-fine:hover:bg-input/64 dark:active:bg-input/64",
+          "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding text-foreground pointer-fine:hover:bg-raised-hover data-pressed:bg-raised-hover active:bg-raised-hover *:data-[slot=button-loading-indicator]:text-foreground",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/90 data-pressed:bg-secondary/90 *:data-[slot=button-loading-indicator]:text-secondary-foreground [:active,[data-pressed]]:bg-secondary/80",
         /** Tinted primary for secondary actions that still need the brand colour. */

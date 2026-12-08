@@ -15,7 +15,7 @@ export function AccordionItem({
 }: AccordionPrimitive.Item.Props): React.ReactElement {
   return (
     <AccordionPrimitive.Item
-      className={cn("border-b last:border-b-0", className)}
+      className={cn("border-b-[0.5px] last:border-b-0", className)}
       data-slot="accordion-item"
       {...props}
     />

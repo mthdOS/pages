@@ -29,7 +29,7 @@ export const badgeVariants = cva(
         /** Brand tint, matching the inbox category chips. */
         mizu: "bg-mizu/8 text-mizu-foreground dark:bg-mizu/16",
         outline:
-          "border-transparent shadow-raised bg-background text-foreground dark:bg-input/32 [button&,a&]:hover:bg-accent/50 dark:[button&,a&]:hover:bg-input/48",
+          "border-transparent shadow-raised bg-raised text-foreground [button&,a&]:hover:bg-raised-hover",
         secondary: "bg-secondary text-secondary-foreground [button&,a&]:hover:bg-secondary/90",
         success: "bg-success/8 text-success-foreground dark:bg-success/16",
         warning: "bg-warning/8 text-warning-foreground dark:bg-warning/16",

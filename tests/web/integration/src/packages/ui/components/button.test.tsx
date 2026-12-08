@@ -41,14 +41,13 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  test("gives every button colour-only press feedback", () => {
+  test("squeezes every enabled button to the press scale token", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
 
-    expect(button.className).toContain("transition-colors");
+    expect(button.className).toContain("not-disabled:active:scale-(--press-scale)");
+    expect(button.className).toContain("motion-reduce:active:scale-100");
     expect(button.className).toContain("active:bg-primary/80");
-    expect(button.className).not.toContain("scale-");
-    expect(button.className).not.toContain("shadow");
   });
 
   test("makes pill buttons capsule-shaped at every size", () => {

@@ -15,7 +15,7 @@ const emptyMediaVariants = cva(
         /** Large product illustration, 160px (176px from sm). */
         illustration:
           "bg-transparent [&_svg:not([class*='size-'])]:size-40 sm:[&_svg:not([class*='size-'])]:size-44",
-        icon: "relative size-9 rounded-lg border border-transparent shadow-raised bg-background text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
+        icon: "relative size-9 rounded-lg border border-transparent shadow-raised bg-raised text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
       },
     },
   },

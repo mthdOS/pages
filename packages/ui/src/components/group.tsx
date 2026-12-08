@@ -56,7 +56,7 @@ export function GroupText({
 }: useRender.ComponentProps<"div">): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "relative inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-transparent shadow-raised bg-background not-dark:bg-clip-padding px-[calc(--spacing(3)-var(--stroke-width))] text-base text-muted-foreground outline-none transition-colors sm:text-sm dark:bg-input/32 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5 [&_svg]:shrink-0",
+      "relative inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-transparent shadow-raised bg-raised not-dark:bg-clip-padding px-[calc(--spacing(3)-var(--stroke-width))] text-base text-muted-foreground outline-none transition-colors sm:text-sm [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5 [&_svg]:shrink-0",
       className,
     ),
     "data-slot": "group-text",

@@ -24,7 +24,7 @@ export const toggleVariants = cva(
       variant: {
         default: "border-transparent",
         outline:
-          "border-transparent shadow-raised bg-background not-dark:bg-clip-padding dark:bg-input/32 dark:data-pressed:bg-input dark:pointer-fine:hover:bg-input/64",
+          "border-transparent shadow-raised bg-raised not-dark:bg-clip-padding pointer-fine:hover:bg-raised-hover data-pressed:bg-raised-hover",
       },
     },
   },

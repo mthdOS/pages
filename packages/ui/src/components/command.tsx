@@ -148,7 +148,7 @@ export function CommandPanel({
   return (
     <div
       className={cn(
-        "relative -mx-px not-has-[+[data-slot=command-footer]]:-mb-px min-h-0 rounded-t-xl not-has-[+[data-slot=command-footer]]:rounded-b-2xl border border-border border-b-0 bg-popover bg-clip-padding [clip-path:inset(0_1px)] not-has-[+[data-slot=command-footer]]:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-var(--stroke-width))_calc(var(--radius-2xl)-var(--stroke-width)))] **:data-[slot=scroll-area-scrollbar]:mt-2",
+        "relative -mx-px not-has-[+[data-slot=command-footer]]:-mb-px min-h-0 rounded-t-xl not-has-[+[data-slot=command-footer]]:rounded-b-2xl border border-transparent border-b-0 bg-popover bg-clip-padding [clip-path:inset(0_1px)] not-has-[+[data-slot=command-footer]]:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-var(--stroke-width))_calc(var(--radius-2xl)-var(--stroke-width)))] **:data-[slot=scroll-area-scrollbar]:mt-2",
         className,
       )}
       {...props}

@@ -61,8 +61,10 @@
 
   /* Flat: no drop, no glow, no frosted glass. The 1px border already draws every edge. */
   --elevation-popup: 0 0 0 1px var(--foreground);
-  --elevation-handle: 0 0 0 1px var(--foreground);
   --elevation-raised: 0 0 0 1px var(--foreground);
+  --surface-raised: var(--background);
+  --surface-raised-hover: var(--background);
+  --press-scale: 1;
   --elevation-card: 0 0 0 1px var(--foreground);
   --glass: var(--popover);
   --glass-sheen: transparent;

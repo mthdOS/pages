@@ -22,7 +22,7 @@ export function FramePanel({
   return (
     <div
       className={cn(
-        "relative rounded-xl border border-transparent shadow-card bg-background bg-clip-padding p-5",
+        "relative rounded-xl border border-transparent shadow-card bg-raised bg-clip-padding p-5",
         className,
       )}
       data-slot="frame-panel"
