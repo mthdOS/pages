@@ -127,8 +127,8 @@
 }
 
 [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]:not(
-    [data-track="none"]
-  )::before {
+  [data-track="none"]
+)::before {
   border-block-start: 1px solid var(--scrollbar-track-edge);
 }
 

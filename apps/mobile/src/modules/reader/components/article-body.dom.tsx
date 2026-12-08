@@ -9,7 +9,7 @@ import {
 import type { ReaderContent as ReaderContentModel } from "@pages/reader";
 import { ReaderContent } from "@pages/reader/web";
 import { RssIcon } from "@pages/ui/icons/blode";
-import { createSquircleStyle } from "@pages/ui/lib/squircle";
+import { useSquircle } from "@pages/ui/lib/squircle";
 import "@pages/reader/web/styles.css";
 import "@pages/ui/styles/reader.css";
 import { mobileColors } from "@/theme/colors";
@@ -89,7 +89,15 @@ function readerStyleSheet(mobileReaderLayout: ReturnType<typeof getMobileReaderL
     width: 1.25rem;
     height: 1.25rem;
     flex: none;
+    border-radius: 0.3125rem;
+    overflow: hidden;
     background: var(--reader-card);
+  }
+
+  .mobile-reader__source-favicon > * {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
   }
 
@@ -179,13 +187,8 @@ function readerStyleSheet(mobileReaderLayout: ReturnType<typeof getMobileReaderL
 `;
 }
 
-/** The source favicon is a fixed 1.25rem (20px) squircle; WebKit has no `corner-shape`, so it is clipped. */
+/** The source favicon is a fixed 1.25rem (20px) box; `.mobile-reader__source-favicon` sets its radius. */
 const FAVICON_SIZE_PX = 20;
-const FAVICON_SQUIRCLE = createSquircleStyle({
-  cornerRadius: FAVICON_SIZE_PX * 0.25,
-  height: FAVICON_SIZE_PX,
-  width: FAVICON_SIZE_PX,
-});
 
 type ArticleBodyProps = {
   readonly platform: "ios" | "android";
@@ -212,29 +215,32 @@ function ReaderSource({
 }: Pick<ArticleBodyProps, "faviconUrls" | "feedTitle">) {
   const [faviconIndex, setFaviconIndex] = useState(0);
   const faviconUrl = faviconUrls[faviconIndex];
+  // WebKit has no `corner-shape`, so the box is clipped to a squircle at its CSS radius.
+  const squircle = useSquircle<HTMLSpanElement>();
 
   return (
     <p className="mobile-reader__source">
-      {faviconUrl ? (
-        <img
-          alt=""
+      {faviconUrl || faviconIndex >= faviconUrls.length ? (
+        <span
           aria-hidden="true"
           className="mobile-reader__source-favicon"
-          key={faviconUrl}
-          loading="eager"
-          onError={() => {
-            setFaviconIndex((current) => Math.min(current + 1, faviconUrls.length));
-          }}
-          src={faviconUrl}
-          style={FAVICON_SQUIRCLE}
-        />
-      ) : faviconIndex >= faviconUrls.length ? (
-        <RssIcon
-          aria-hidden="true"
-          className="mobile-reader__source-favicon"
-          size={FAVICON_SIZE_PX}
-          style={FAVICON_SQUIRCLE}
-        />
+          ref={squircle.ref}
+          style={squircle.style}
+        >
+          {faviconUrl ? (
+            <img
+              alt=""
+              key={faviconUrl}
+              loading="eager"
+              onError={() => {
+                setFaviconIndex((current) => Math.min(current + 1, faviconUrls.length));
+              }}
+              src={faviconUrl}
+            />
+          ) : (
+            <RssIcon aria-hidden="true" size={FAVICON_SIZE_PX} />
+          )}
+        </span>
       ) : null}
       <span>{feedTitle}</span>
     </p>

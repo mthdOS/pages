@@ -1,4 +1,4 @@
-import { BookmarkFilledNativeIcon, BookmarkNativeIcon } from "@pages/ui/icons/blode-native";
+import { BookmarkFilledNativeIcon, BookmarkNativeIcon } from "@pages/ui/native/icons";
 import { BlodeIcon, type BlodeIconProps } from "./blode";
 
 export type BookmarkIconProps = Omit<BlodeIconProps, "icon"> & {

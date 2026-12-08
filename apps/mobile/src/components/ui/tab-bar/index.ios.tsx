@@ -17,7 +17,7 @@ import {
   SortArrowUpDownNativeIcon,
   TrashCanNativeIcon,
   type BlodeNativeIcon,
-} from "@pages/ui/icons/blode-native";
+} from "@pages/ui/native/icons";
 import { useTabBarMinimized } from "./hooks/use-minimize";
 import { toTabBarIcon } from "./lib/icon";
 import { useReaderBar } from "./lib/reader-bar";

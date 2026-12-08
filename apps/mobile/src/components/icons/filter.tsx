@@ -1,4 +1,4 @@
-import { FilterAscFilledNativeIcon, FilterAscNativeIcon } from "@pages/ui/icons/blode-native";
+import { FilterAscFilledNativeIcon, FilterAscNativeIcon } from "@pages/ui/native/icons";
 import { BlodeIcon, type BlodeIconProps } from "./blode";
 
 export type FilterIconProps = Omit<BlodeIconProps, "icon"> & {

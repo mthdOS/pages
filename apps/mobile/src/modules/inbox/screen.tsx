@@ -14,7 +14,7 @@ import {
   BookmarkNativeIcon,
   CircleDashedNativeIcon,
   LayoutAlignBottomNativeIcon,
-} from "@pages/ui/icons/blode-native";
+} from "@pages/ui/native/icons";
 import { FilterIcon } from "@/components/icons/filter";
 import { CollapsingHeader, HeaderActionButton, COMPACT_NAV_HEIGHT } from "@ui/header";
 import { getMobileSurfaceTheme } from "@/theme/surfaces";

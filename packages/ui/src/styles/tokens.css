@@ -156,8 +156,7 @@
   --press-scale: 0.97;
   /* Tactile edges replace outlines: there is no ring at all in the colour themes. A raised surface is its
      fill lifted one step plus a crisp 1px contact drop; a card adds one short drop; never a big soft blur. */
-  --elevation-raised:
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 16%, transparent);
+  --elevation-raised: 0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 16%, transparent);
   --elevation-card:
     0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 14%, transparent),
     0 3px 4px -2px color-mix(in srgb, var(--sumi-black) 10%, transparent);
@@ -237,8 +236,7 @@
   --surface-raised: color-mix(in srgb, var(--background) 92%, var(--sumi-white));
   --surface-raised-hover: color-mix(in srgb, var(--background) 86%, var(--sumi-white));
   /* Dark: one solid 0.5px outline lighter than the fill, a tight black drop, never a lit top edge. */
-  --elevation-raised:
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 60%, transparent);
+  --elevation-raised: 0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 60%, transparent);
   --elevation-card:
     0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent),
     0 3px 4px -2px color-mix(in srgb, var(--sumi-black) 50%, transparent);

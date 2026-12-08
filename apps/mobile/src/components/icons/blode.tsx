@@ -1,5 +1,5 @@
 import { IconImage, type IconImageProps } from "./image";
-import { BLODE_STROKE_WIDTH, type BlodeNativeIcon } from "@pages/ui/icons/blode-native";
+import { BLODE_STROKE_WIDTH, type BlodeNativeIcon } from "@pages/ui/native/icons";
 import { getBlodeAsset } from "./assets/blode";
 export type BlodeIconProps = Omit<IconImageProps, "image" | "children"> & {
   color?: string;

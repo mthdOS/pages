@@ -8,7 +8,7 @@ import {
   PageTextNativeIcon,
   TitleCaseFilledNativeIcon,
   TitleCaseNativeIcon,
-} from "@pages/ui/icons/blode-native";
+} from "@pages/ui/native/icons";
 import { pagesNativeBrand } from "@pages/ui/native/theme";
 import { toTabBarIcon } from "@ui/tab-bar/lib/icon";
 import type { TabBarReaderTool } from "../../../../modules/tab-bar";
