@@ -58,14 +58,15 @@ export function TabsList({
           "relative z-0 flex w-fit items-center justify-center text-muted-foreground",
           "data-[orientation=vertical]:flex-col",
           variant === "pill"
-            ? "inline-flex gap-0 rounded-full bg-muted p-1"
+            ? "inline-flex gap-0 rounded-full border border-(--field-edge) bg-muted p-1"
             : variant === "default"
-              ? "gap-x-0.5 rounded-lg bg-muted p-0.5 text-muted-subtle"
+              ? "gap-x-0.5 rounded-lg border border-(--field-edge) bg-muted p-0.5 text-muted-subtle"
               : "data-[orientation=vertical]:px-1 data-[orientation=horizontal]:py-1 *:data-[slot=tabs-tab]:hover:bg-accent",
           className,
         )}
         data-size={size}
         data-slot="tabs-list"
+        data-variant={variant}
         {...props}
       >
         {children}
@@ -75,8 +76,8 @@ export function TabsList({
             variant === "underline"
               ? "z-10 bg-primary data-[orientation=horizontal]:h-0.5 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:-translate-x-px data-[orientation=horizontal]:translate-y-px"
               : variant === "pill"
-                ? "-z-1 rounded-full bg-background dark:bg-input"
-                : "-z-1 rounded-md bg-background dark:bg-input",
+                ? "-z-1 rounded-full bg-raised shadow-raised"
+                : "-z-1 rounded-md bg-raised shadow-raised",
           )}
           data-slot="tab-indicator"
           renderBeforeHydration

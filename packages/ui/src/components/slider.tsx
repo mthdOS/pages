@@ -2,6 +2,8 @@
 
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import type React from "react";
+import { useEffect, useRef } from "react";
+import { rubberBand } from "../lib/scrubber";
 import { cn } from "../lib/utils";
 
 export type SliderValue = number;
@@ -21,6 +23,71 @@ export interface SliderProps extends Omit<
   showValue?: boolean;
   formatValue?: (value: number) => string;
   disabled?: boolean;
+}
+
+/**
+ * How far past the row's end the handle may be pushed. A slider's value is clamped, so the resistance
+ * shows on the handle alone: it presses into the end of its lane and stops short of the row's edge
+ * (6px, inside the 8px gutter), and the label and value never move. The scrubber's 24px whole-field
+ * drift would shift text under the reader's eye and push the row into its neighbours.
+ */
+const SLIDER_OVERSCROLL_LIMIT = 6;
+
+/**
+ * Edge resistance for a held drag, on the Scrubber's rubber-band curve scaled to the limit above: while
+ * the pointer is past either end of the row, `--slider-overscroll` carries the handle that way, and it
+ * eases back on release. Off for reduced motion and the still-motion surfaces (ink).
+ */
+function useEdgeResistance(ref: React.RefObject<HTMLDivElement | null>): {
+  onPointerDown: () => void;
+} {
+  const dragging = useRef(false);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const reset = (): void => {
+      root.style.removeProperty("--slider-overscroll");
+    };
+    const move = (event: PointerEvent): void => {
+      if (!dragging.current) return;
+      const still =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        root.closest('[data-surface="ink"],[data-motion="still"]') !== null;
+      if (still) return;
+      const rect = root.getBoundingClientRect();
+      const past =
+        event.clientX < rect.left
+          ? event.clientX - rect.left
+          : Math.max(0, event.clientX - rect.right);
+      if (past) {
+        root.style.setProperty(
+          "--slider-overscroll",
+          `${rubberBand(past, SLIDER_OVERSCROLL_LIMIT).toFixed(2)}px`,
+        );
+      } else {
+        reset();
+      }
+    };
+    const release = (): void => {
+      dragging.current = false;
+      reset();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+  }, [ref]);
+
+  return {
+    onPointerDown: () => {
+      dragging.current = true;
+    },
+  };
 }
 
 /**
@@ -44,15 +111,18 @@ export function Slider({
   ...props
 }: SliderProps): React.ReactElement {
   const fraction = (value - min) / (max - min || 1);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const resistance = useEdgeResistance(rootRef);
 
   return (
     <SliderPrimitive.Root
       className={cn(
-        "group/slider relative isolate flex h-(--control-md) w-full cursor-ew-resize select-none touch-none items-center rounded-lg bg-field text-base transition-[background-color] duration-(--duration-control) ease-out-quint [--slider-gutter:calc(var(--space-unit)*2)] [--slider-thumb-width:0.125rem] has-focus-visible:ring-(length:--focus-ring-width) has-focus-visible:ring-ring has-focus-visible:ring-offset-(length:--focus-ring-offset) has-focus-visible:ring-offset-background pointer-coarse:h-(--touch-target-min) data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm",
+        "group/slider relative isolate flex h-(--control-md) w-full cursor-ew-resize select-none touch-none items-center rounded-lg bg-field text-base border border-(--field-edge) transition-[background-color] duration-(--duration-control) ease-out-quint [--slider-gutter:calc(var(--space-unit)*2)] [--slider-thumb-width:0.125rem] has-focus-visible:ring-(length:--focus-ring-width) has-focus-visible:ring-ring has-focus-visible:ring-offset-(length:--focus-ring-offset) has-focus-visible:ring-offset-background pointer-coarse:h-(--touch-target-min) data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm",
         className,
       )}
       data-slot="slider"
       disabled={disabled}
+      ref={rootRef}
       max={max}
       min={min}
       step={step}
@@ -60,6 +130,10 @@ export function Slider({
       value={value}
       onValueChange={(next) => onChange(next as number)}
       {...props}
+      onPointerDown={(event) => {
+        resistance.onPointerDown();
+        props.onPointerDown?.(event);
+      }}
     >
       {/* The fill. Clipped to the row so its start follows the row's corners; its end is a sharp edge. */}
       <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
@@ -94,7 +168,10 @@ export function Slider({
         className="absolute inset-y-0 inset-x-(--slider-gutter) before:absolute before:inset-y-0 before:-inset-x-(--slider-gutter) before:content-['']"
         data-slot="slider-control"
       >
-        <SliderPrimitive.Track className="relative size-full" data-slot="slider-track">
+        <SliderPrimitive.Track
+          className="relative size-full translate-x-(--slider-overscroll,0px) transition-[translate] duration-(--duration-overlay) ease-out-quint group-data-dragging/slider:transition-none motion-reduce:transition-none"
+          data-slot="slider-track"
+        >
           <SliderPrimitive.Thumb
             aria-label={ariaLabel ?? label}
             getAriaValueText={(formatted, current) => formatValue(current ?? Number(formatted))}

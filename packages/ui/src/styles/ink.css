@@ -111,3 +111,38 @@
   scroll-behavior: auto !important;
   backdrop-filter: none !important;
 }
+
+/* A pressed or selected state has to read without hue or a faint tint (WCAG 1.4.1, 1.4.11), so it
+   inverts: solid ink under paper-coloured text. The indicator is what moves, never a colour change. */
+[data-surface="ink"] [data-slot="toggle"][data-pressed] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+[data-surface="ink"]
+  [data-slot="tabs-list"]:not([data-variant="underline"])
+  [data-slot="tab-indicator"] {
+  background: var(--foreground);
+  box-shadow: none;
+}
+
+[data-surface="ink"]
+  [data-slot="tabs-list"]:not([data-variant="underline"])
+  [data-slot="tabs-tab"][data-active] {
+  color: var(--background);
+}
+
+/* The slider's handle is the one thing that has to be seen: solid, and a pixel wider than on colour
+   screens. The tinted fill beside it is redundant (the value is also printed), so it may stay faint. */
+[data-surface="ink"] [data-slot="slider"] {
+  --slider-thumb-width: 0.1875rem;
+}
+
+[data-surface="ink"] [data-slot="slider-thumb"] {
+  background: var(--foreground);
+}
+
+/* An avatar's fill alone is below 3:1 against the page: draw its boundary. */
+[data-surface="ink"] [data-slot="avatar"] {
+  box-shadow: 0 0 0 1px var(--foreground);
+}
