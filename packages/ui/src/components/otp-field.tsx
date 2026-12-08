@@ -3,6 +3,7 @@
 import { OTPField as OTPFieldPrimitive } from "@base-ui/react/otp-field";
 import type * as React from "react";
 import { cn } from "../lib/utils";
+import { controlVariants } from "./input";
 import { Separator } from "./separator";
 
 type OTPFieldSize = "default" | "lg";
@@ -32,7 +33,8 @@ export function OTPFieldInput({ className, ...props }: OTPFieldInputProps): Reac
   return (
     <OTPFieldPrimitive.Input
       className={cn(
-        "relative inline-flex in-[[data-slot=otp-field][data-size=lg]]:size-10 size-9 items-center justify-center text-center rounded-lg border border-input bg-background not-dark:bg-clip-padding in-[[data-slot=otp-field][data-size=lg]]:text-lg text-base text-foreground shadow-xs/5 dark:not-focus-visible:not-aria-invalid:before:shadow-(--shadow-edge-highlight) outline-none ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] not-focus-visible:not-aria-invalid:before:shadow-(--shadow-edge-raised) aria-invalid:border-destructive/36 focus-visible:z-10 focus-visible:border-ring focus-visible:ring-(length:--field-ring-width) focus-visible:ring-ring/24 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/16 sm:in-[[data-slot=otp-field][data-size=lg]]:size-9 sm:size-8 sm:in-[[data-slot=otp-field][data-size=lg]]:text-base sm:text-sm dark:bg-input/32 dark:focus-visible:aria-invalid:ring-destructive/24 [focus-visible,[aria-invalid]]:shadow-none focus-visible:placeholder:text-transparent",
+        controlVariants({ state: "self" }),
+        "size-9 items-center justify-center p-0 text-center tabular-nums outline-none in-[[data-slot=otp-field][data-size=lg]]:size-10 in-[[data-slot=otp-field][data-size=lg]]:text-lg focus-visible:z-10 focus-visible:placeholder:text-transparent sm:size-8 sm:in-[[data-slot=otp-field][data-size=lg]]:size-9 sm:in-[[data-slot=otp-field][data-size=lg]]:text-base",
         className,
       )}
       data-slot="otp-field-input"

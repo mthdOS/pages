@@ -15,7 +15,7 @@ const emptyMediaVariants = cva(
         /** Large product illustration, 160px (176px from sm). */
         illustration:
           "bg-transparent [&_svg:not([class*='size-'])]:size-40 sm:[&_svg:not([class*='size-'])]:size-44",
-        icon: "relative flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground shadow-xs/5 dark:before:shadow-(--shadow-edge-highlight) before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) [&_svg:not([class*='size-'])]:size-4",
+        icon: "relative size-9 rounded-lg border border-transparent shadow-raised bg-background text-muted-foreground [&_svg:not([class*='size-'])]:size-4",
       },
     },
   },
@@ -93,14 +93,14 @@ export function EmptyMedia({
             aria-hidden="true"
             className={cn(
               emptyMediaVariants({ className, variant }),
-              "pointer-events-none absolute bottom-px origin-bottom-left -translate-x-0.5 -rotate-10 scale-84 opacity-75 shadow-none",
+              "pointer-events-none absolute bottom-px origin-bottom-left -translate-x-0.5 -rotate-10 scale-84 opacity-(--opacity-icon)",
             )}
           />
           <div
             aria-hidden="true"
             className={cn(
               emptyMediaVariants({ className, variant }),
-              "pointer-events-none absolute bottom-px origin-bottom-right translate-x-0.5 rotate-10 scale-84 opacity-75 shadow-none",
+              "pointer-events-none absolute bottom-px origin-bottom-right translate-x-0.5 rotate-10 scale-84 opacity-(--opacity-icon)",
             )}
           />
         </>

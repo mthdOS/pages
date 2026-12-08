@@ -47,7 +47,8 @@
   opacity: 0;
   transition:
     opacity 400ms var(--ease-out-quint) 300ms,
-    padding var(--duration-control) var(--ease-out-quint);
+    padding var(--duration-control) var(--ease-out-quint),
+    margin var(--duration-control) var(--ease-out-quint);
 }
 
 [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
@@ -59,16 +60,48 @@
 }
 
 /*
- * An inset scrollbar sits inside rounded corners, where a thumb running the full height would look
- * like it touches them. Pull its ends in by the corner's inset (8px); a window-edge scrollbar has
- * no corners and keeps the full run.
+ * An inset scrollbar sits inside rounded corners, so its thumb follows the corner concentrically:
+ * the thumb's end cap shares a centre with the container's corner arc. With corner radius R and
+ * thumb radius r, both the gutter beside the thumb and the pull-in at each end are R - r. A surface
+ * with another radius sets `--scroll-radius` (a 1px-bordered rounded-2xl popup uses
+ * `--radius-2xl-inner`); a window-edge scrollbar has no corners and keeps the full run.
+ * Widening on hover grows the thumb by 1px a side and takes 1px off the gutter, so the cap's centre
+ * stays put.
  */
+[data-slot="scroll-area-scrollbar"] {
+  --scrollbar-thumb-size: 0.5rem;
+  /* Concentric pull-in, kept between 2px and 1rem: a huge corner would strand the thumb far from
+     the edge, so past that the thumb stops following the curve. */
+  --scrollbar-inset: clamp(
+    2px,
+    calc(var(--scroll-radius, var(--corner-lg)) - var(--scrollbar-thumb-size) / 2),
+    1rem
+  );
+}
+
+[data-slot="scroll-area-scrollbar"][data-placement="container"] {
+  padding: var(--scrollbar-inset);
+  --scrollbar-track-size: calc(var(--scrollbar-thumb-size) + var(--scrollbar-inset) * 2);
+}
+
 [data-slot="scroll-area-scrollbar"][data-placement="container"][data-orientation="vertical"] {
-  margin-block: 0.5rem;
+  margin-block: var(--scrollbar-inset);
 }
 
 [data-slot="scroll-area-scrollbar"][data-placement="container"][data-orientation="horizontal"] {
-  margin-inline: 0.5rem;
+  margin-inline: var(--scrollbar-inset);
+}
+
+[data-slot="scroll-area-scrollbar"][data-placement="container"][data-orientation="vertical"]:hover,
+[data-slot="scroll-area-scrollbar"][data-placement="container"][data-orientation="vertical"]:active {
+  padding-inline: calc(var(--scrollbar-inset) - 1px);
+  margin-block: calc(var(--scrollbar-inset) - 1px);
+}
+
+[data-slot="scroll-area-scrollbar"][data-placement="container"][data-orientation="horizontal"]:hover,
+[data-slot="scroll-area-scrollbar"][data-placement="container"][data-orientation="horizontal"]:active {
+  padding-block: calc(var(--scrollbar-inset) - 1px);
+  margin-inline: calc(var(--scrollbar-inset) - 1px);
 }
 
 [data-slot="scroll-area-scrollbar"][data-scrolling],
@@ -77,16 +110,6 @@
   opacity: 1;
   transition-delay: 0ms, 0ms;
   transition-duration: var(--duration-control), var(--duration-control);
-}
-
-[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]:hover,
-[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]:active {
-  padding-inline: 2px;
-}
-
-[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]:hover,
-[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]:active {
-  padding-block: 2px;
 }
 
 [data-slot="scroll-area-scrollbar"]:not([data-track="none"])::before {
@@ -104,8 +127,8 @@
 }
 
 [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]:not(
-  [data-track="none"]
-)::before {
+    [data-track="none"]
+  )::before {
   border-block-start: 1px solid var(--scrollbar-track-edge);
 }
 

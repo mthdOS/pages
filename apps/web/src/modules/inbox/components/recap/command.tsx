@@ -33,7 +33,6 @@ import type { RecapSavedItem, RecapTopViewedFeed } from "../../lib/recap/types";
 import { RecapSearch } from "./search";
 
 // Concentric to the dialog in command.css: 24px radius - 1px border - 8px inset.
-const FIELD_RADIUS_PX = 15;
 
 export type RecapCommandPage = "root" | "folders" | "sources" | "saved" | "continue";
 
@@ -139,7 +138,7 @@ function RecapCommandPanel({
     setQuery("");
     inputRef.current?.focus();
   };
-  const squircle = useSquircle<HTMLDivElement>(FIELD_RADIUS_PX, 0.6);
+  const squircle = useSquircle<HTMLDivElement>(0.6);
   const { data: feeds = [] } = useQuery(followedFeedsQueryOptions());
   const parsed = parseRecapPaletteQuery(query);
 

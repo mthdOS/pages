@@ -2,7 +2,11 @@
 
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import type * as React from "react";
-import { cn } from "../lib/utils";
+import { inputElement } from "../effect/input";
+import { controlVariants, inputClass, inputControlClass } from "../lib/control";
+import { bridge } from "../lib/toggle";
+
+export { controlVariants };
 
 export type InputProps = Omit<
   InputPrimitive.Props & React.RefAttributes<HTMLInputElement>,
@@ -13,7 +17,8 @@ export type InputProps = Omit<
   nativeInput?: boolean;
 };
 
-export function Input({
+/** The Base UI input: the server render, and every call the Effect element cannot carry. */
+export function InputReact({
   className,
   size = "default",
   unstyled = false,
@@ -21,27 +26,11 @@ export function Input({
   ...props
 }: InputProps): React.ReactElement {
   const nativeProps = props as React.ComponentProps<"input">;
-  const inputClassName = cn(
-    "h-[calc(var(--control-md)-2*var(--stroke-width))] w-full min-w-0 rounded-[inherit] px-[calc(--spacing(3)-var(--stroke-width))] leading-[calc(var(--control-md)-2*var(--stroke-width))] outline-none [transition:background-color_5000000s_ease-in-out_0s] placeholder:text-muted-subtle sm:h-[calc(var(--control-sm)-2*var(--stroke-width))] sm:leading-[calc(var(--control-sm)-2*var(--stroke-width))]",
-    size === "sm" &&
-      "h-[calc(var(--control-sm)-2*var(--stroke-width))] px-[calc(--spacing(2.5)-var(--stroke-width))] leading-[calc(var(--control-sm)-2*var(--stroke-width))] sm:h-[calc(var(--control-xs)-2*var(--stroke-width))] sm:leading-[calc(var(--control-xs)-2*var(--stroke-width))]",
-    size === "lg" &&
-      "h-[calc(var(--control-lg)-2*var(--stroke-width))] leading-[calc(var(--control-lg)-2*var(--stroke-width))] sm:h-[calc(var(--control-md)-2*var(--stroke-width))] sm:leading-[calc(var(--control-md)-2*var(--stroke-width))]",
-    props.type === "search" &&
-      "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none",
-    props.type === "file" &&
-      "text-muted-foreground file:me-3 file:bg-transparent file:font-medium file:text-foreground file:text-sm",
-  );
+  const inputClassName = inputClass(size, props.type);
 
   return (
     <span
-      className={
-        cn(
-          !unstyled &&
-            "relative inline-flex w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-(--shadow-edge-highlight) ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-(--shadow-edge-raised) has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-aria-invalid:border-destructive/36 has-focus-visible:border-ring has-autofill:bg-foreground/4 has-disabled:opacity-(--opacity-disabled) has-[:disabled,:focus-visible,[aria-invalid]]:shadow-none has-focus-visible:ring-(length:--field-ring-width) sm:text-sm dark:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-aria-invalid:ring-destructive/24",
-          className,
-        ) || undefined
-      }
+      className={inputControlClass(unstyled, className)}
       data-size={size}
       data-slot="input-control"
     >
@@ -63,5 +52,76 @@ export function Input({
     </span>
   );
 }
+
+const stringOrUndefined = (value: unknown): value is string | undefined =>
+  value === undefined || typeof value === "string";
+
+/**
+ * Input. Renders the Effect UI component (`<pages-input>`) once the page has hydrated and the
+ * call only uses props the Effect element can carry; otherwise the Base UI implementation (server
+ * render, first client render, inside a `Field`, and any call with `render`, `ref`, `onChange`,
+ * `data-*`, a numeric `value`, ...).
+ */
+export const Input: (props: InputProps) => React.ReactElement = bridge<InputProps>({
+  element: inputElement,
+  fallback: InputReact,
+  forwarded: new Set([
+    "id",
+    "className",
+    "size",
+    "unstyled",
+    "nativeInput",
+    "type",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "disabled",
+    "readOnly",
+    "required",
+    "name",
+    "placeholder",
+    "autoComplete",
+    "inputMode",
+    "pattern",
+    "maxLength",
+    "minLength",
+    "aria-label",
+    "aria-labelledby",
+    "aria-describedby",
+    "aria-invalid",
+  ]),
+  // The element holds a string; Base UI also takes numbers and string arrays.
+  accepts: (props) => stringOrUndefined(props.value) && stringOrUndefined(props.defaultValue),
+  value: {
+    prop: "value",
+    defaultProp: "defaultValue",
+    initial: "",
+    event: "updated",
+    read: (detail: { readonly value: string }) => detail.value,
+    onChange: "onValueChange",
+  },
+  properties: (props) => ({
+    disabled: props.disabled,
+    readOnly: props.readOnly,
+    required: props.required,
+    unstyled: props.unstyled,
+    name: props.name,
+    id: props.id,
+    className: props.className,
+    type: props.type,
+    placeholder: props.placeholder,
+    autoComplete: props.autoComplete,
+    inputMode: props.inputMode,
+    pattern: props.pattern,
+    maxLength: props.maxLength,
+    minLength: props.minLength,
+    size: typeof props.size === "string" ? props.size : undefined,
+    htmlSize: typeof props.size === "number" ? props.size : undefined,
+    ariaLabel: props["aria-label"],
+    ariaLabelledby: props["aria-labelledby"],
+    ariaDescribedby: props["aria-describedby"],
+    ariaInvalid: props["aria-invalid"] === undefined ? undefined : String(props["aria-invalid"]),
+  }),
+});
 
 export { InputPrimitive };

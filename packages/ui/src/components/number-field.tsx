@@ -6,6 +6,7 @@ import { MinusIcon, PlusIcon } from "blode-icons-react";
 import { use } from "react";
 import * as React from "react";
 import { cn } from "../lib/utils";
+import { controlVariants } from "./input";
 import { Label } from "./label";
 
 export const NumberFieldContext: React.Context<{
@@ -46,7 +47,8 @@ export function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-(--shadow-edge-highlight) ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-(--shadow-edge-raised) focus-within:border-ring focus-within:ring-(length:--field-ring-width) has-aria-invalid:border-destructive/36 has-autofill:bg-foreground/4 focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm dark:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-aria-invalid:ring-destructive/24 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [[data-disabled],:focus-within,[aria-invalid]]:shadow-none",
+        controlVariants({ state: "within" }),
+        "flex justify-between [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       data-slot="number-field-group"

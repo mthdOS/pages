@@ -88,7 +88,6 @@ export function BundleChoices({
         return (
           <Item
             key={bundle.id}
-            shape="squircle"
             size="sm"
             selected={pressed}
             data-bundle={bundle.id}
@@ -143,8 +142,7 @@ export function BundleChoices({
                     title={feed.title}
                     priority="low"
                     shape="squircle"
-                    squircleCornerRadius={8}
-                    className="bundle-source-icon size-7 border border-border bg-card"
+                    className="bundle-source-icon size-7 rounded-lg border border-border bg-card"
                   />
                 </li>
               ))}

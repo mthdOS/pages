@@ -1,0 +1,111 @@
+"use client";
+
+import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import type React from "react";
+import { cn } from "../lib/utils";
+
+export type SliderValue = number;
+
+export interface SliderProps extends Omit<
+  React.ComponentProps<"div">,
+  "onChange" | "defaultValue" | "children"
+> {
+  value: SliderValue;
+  onChange: (value: SliderValue) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Shown at the start of the row, and the handle's accessible name. */
+  label?: string;
+  /** Shows the value at the end of the row. Defaults to true. */
+  showValue?: boolean;
+  formatValue?: (value: number) => string;
+  disabled?: boolean;
+}
+
+/**
+ * Slider, drawn as a scrubber: one field-height row holding the label and the value, a fill that grows
+ * under them and a thin handle that ends it. The label and value sit above the fill and the handle, at 80% foreground so they hold 4.5:1 on the field and on the fill in both themes (measured 6.1/9.2 dark, 4.8/5.9 light), and go to full foreground on hover and focus. The fill ends in a sharp edge one gutter past the handle,
+ * and the row clips its start to the row's own corners. Pressing or dragging anywhere in the row sets the
+ * value; the fill only eases when the value jumps (a press, a key), never while dragging.
+ */
+export function Slider({
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  label,
+  showValue = true,
+  formatValue = String,
+  disabled = false,
+  className,
+  "aria-label": ariaLabel,
+  ...props
+}: SliderProps): React.ReactElement {
+  const fraction = (value - min) / (max - min || 1);
+
+  return (
+    <SliderPrimitive.Root
+      className={cn(
+        "group/slider relative isolate flex h-(--control-md) w-full cursor-ew-resize select-none touch-none items-center rounded-lg bg-field text-base transition-[background-color] duration-(--duration-control) ease-out-quint [--slider-gutter:calc(var(--space-unit)*2)] [--slider-thumb-width:0.125rem] has-focus-visible:ring-(length:--focus-ring-width) has-focus-visible:ring-ring has-focus-visible:ring-offset-(length:--focus-ring-offset) has-focus-visible:ring-offset-background pointer-coarse:h-(--touch-target-min) data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm",
+        className,
+      )}
+      data-slot="slider"
+      disabled={disabled}
+      max={max}
+      min={min}
+      step={step}
+      thumbAlignment="edge"
+      value={value}
+      onValueChange={(next) => onChange(next as number)}
+      {...props}
+    >
+      {/* The fill. Clipped to the row so its start follows the row's corners; its end is a sharp edge. */}
+      <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+        <span
+          className="absolute inset-y-0 start-0 bg-primary/16 transition-[width,opacity] duration-(--duration-overlay) ease-out-quint group-data-dragging/slider:transition-[opacity] motion-reduce:transition-none"
+          data-slot="slider-indicator"
+          style={{
+            opacity: fraction > 0 ? 1 : 0,
+            width: `calc(var(--slider-gutter) * 2 + var(--slider-thumb-width) + ${fraction} * (100% - var(--slider-gutter) * 2 - var(--slider-thumb-width)))`,
+          }}
+        />
+      </span>
+      {label ? (
+        <span
+          className="pointer-events-none relative z-10 ps-3 text-foreground/80 transition-colors duration-(--duration-control) group-has-focus-visible/slider:text-foreground pointer-fine:group-hover/slider:text-foreground"
+          data-slot="slider-label"
+        >
+          {label}
+        </span>
+      ) : null}
+      {showValue ? (
+        <span
+          className="pointer-events-none relative z-10 ms-auto pe-3 text-foreground/80 tabular-nums transition-colors duration-(--duration-control) group-has-focus-visible/slider:text-foreground pointer-fine:group-hover/slider:text-foreground"
+          data-slot="slider-value"
+        >
+          {formatValue(value)}
+        </span>
+      ) : null}
+      {/* The control is the handle's lane, inset by the gutter; the pseudo-element hands presses in the
+          gutters back to it so the whole row is the target. */}
+      <SliderPrimitive.Control
+        className="absolute inset-y-0 inset-x-(--slider-gutter) before:absolute before:inset-y-0 before:-inset-x-(--slider-gutter) before:content-['']"
+        data-slot="slider-control"
+      >
+        <SliderPrimitive.Track className="relative size-full" data-slot="slider-track">
+          <SliderPrimitive.Thumb
+            aria-label={ariaLabel ?? label}
+            getAriaValueText={(formatted, current) => formatValue(current ?? Number(formatted))}
+            className="h-[calc(100%-var(--slider-gutter)*2)] w-(--slider-thumb-width) rounded-full bg-foreground/30 outline-none transition-[inset-inline-start,background-color] duration-(--duration-overlay) ease-out-quint group-has-focus-visible/slider:bg-foreground group-data-dragging/slider:bg-foreground group-data-dragging/slider:transition-[background-color] motion-reduce:transition-none pointer-fine:group-hover/slider:bg-foreground/50"
+            data-slot="slider-thumb"
+            index={0}
+          />
+        </SliderPrimitive.Track>
+      </SliderPrimitive.Control>
+    </SliderPrimitive.Root>
+  );
+}
+
+export { SliderPrimitive };

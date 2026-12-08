@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { ReaderToolbar } from "@modules/inbox/components/page/article/toolbar";
 import type { ToolbarModel, ToolbarProps } from "@modules/reader/lib/toolbar";
 
-vi.mock("@pages/ui/hooks/use-media-query", () => ({
+vi.mock("@pages/ui/hooks/use-media", () => ({
   useMediaQuery: () => false,
 }));
 

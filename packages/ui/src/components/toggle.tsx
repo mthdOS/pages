@@ -2,46 +2,71 @@
 "use client";
 
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import type React from "react";
-import { cn } from "../lib/utils";
+import { toggleClass, toggleVariants } from "../effect/toggle";
+import { elements } from "../effect/elements";
+import { bridge } from "../lib/toggle";
 
-export const toggleVariants = cva(
-  "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base text-foreground outline-none transition-[box-shadow,color,background-color] duration-(--duration-control) before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) pointer-fine:hover:bg-accent focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled) data-pressed:bg-input/64 data-pressed:text-accent-foreground sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
-  {
-    defaultVariants: {
-      size: "default",
-      variant: "default",
-    },
-    variants: {
-      size: {
-        default:
-          "h-(--control-md) min-w-(--control-md) px-[calc(--spacing(2)-var(--stroke-width))] sm:h-(--control-sm) sm:min-w-(--control-sm)",
-        lg: "h-(--control-lg) min-w-(--control-lg) px-[calc(--spacing(2.5)-var(--stroke-width))] sm:h-(--control-md) sm:min-w-(--control-md)",
-        sm: "h-(--control-sm) min-w-(--control-sm) px-[calc(--spacing(1.5)-var(--stroke-width))] sm:h-(--control-xs) sm:min-w-(--control-xs)",
-      },
-      variant: {
-        default: "border-transparent",
-        outline:
-          "border-input bg-background not-dark:bg-clip-padding shadow-xs/5 dark:not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-highlight) dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)] not-disabled:not-active:not-data-pressed:before:shadow-(--shadow-edge-raised) dark:bg-input/32 dark:data-pressed:bg-input dark:pointer-fine:hover:bg-input/64 [:disabled,:active,[data-pressed]]:shadow-none",
-      },
-    },
-  },
-);
+export { toggleVariants };
 
-export function Toggle({
-  className,
-  variant,
-  size,
-  ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>): React.ReactElement {
+type ToggleProps = TogglePrimitive.Props & VariantProps<typeof toggleVariants>;
+
+/** The Base UI toggle: the server render, and every call the Effect element cannot carry. */
+function ToggleReact({ className, variant, size, ...props }: ToggleProps): React.ReactElement {
   return (
     <TogglePrimitive
-      className={cn(toggleVariants({ className, size, variant }))}
+      className={toggleClass(variant, size, typeof className === "string" ? className : undefined)}
       data-slot="toggle"
       {...props}
     />
   );
 }
 
-export { TogglePrimitive };
+/**
+ * Toggle. Renders the Effect UI component (`<pages-toggle>`) after hydration when the call only
+ * uses props the element carries; its `children` render inside the button through the bridge's
+ * `children` slot (a React portal, so context and composition keep working). Otherwise renders the
+ * Base UI implementation: server render, first client render, `render`, `ref`, `value`, `data-*`,
+ * handlers other than `onPressedChange`, an `onPressedChange` that reads Base UI's event details, and
+ * any toggle inside `ToggleGroup` or `Toolbar` (`BaseUiControlScope`).
+ */
+export const Toggle = bridge<ToggleProps>({
+  element: elements.toggle,
+  fallback: ToggleReact,
+  forwarded: new Set([
+    "id",
+    "className",
+    "variant",
+    "size",
+    "children",
+    "pressed",
+    "defaultPressed",
+    "onPressedChange",
+    "disabled",
+    "aria-label",
+    "aria-labelledby",
+    "aria-describedby",
+  ]),
+  value: {
+    prop: "pressed",
+    defaultProp: "defaultPressed",
+    initial: false,
+    event: "toggled",
+    read: (detail: { readonly pressed: boolean }) => detail.pressed,
+    onChange: "onPressedChange",
+  },
+  slots: { children: (props) => props.children },
+  properties: (props) => ({
+    disabled: props.disabled,
+    id: props.id,
+    className: props.className,
+    variant: props.variant ?? undefined,
+    size: props.size ?? undefined,
+    ariaLabel: props["aria-label"],
+    ariaLabelledby: props["aria-labelledby"],
+    ariaDescribedby: props["aria-describedby"],
+  }),
+});
+
+export { TogglePrimitive, ToggleReact };

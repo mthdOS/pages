@@ -2,19 +2,16 @@
 
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import type React from "react";
+import { progressElement, indicatorClass, rootClass, trackClass } from "../effect/progress";
+import { bridge } from "../lib/toggle";
 import { cn } from "../lib/utils";
 
-export function Progress({
-  className,
-  children,
-  ...props
-}: ProgressPrimitive.Root.Props): React.ReactElement {
+type ProgressProps = ProgressPrimitive.Root.Props;
+
+/** The Base UI progress bar: the server render, and every call the Effect element cannot carry. */
+function ProgressReact({ className, children, ...props }: ProgressProps): React.ReactElement {
   return (
-    <ProgressPrimitive.Root
-      className={cn("flex w-full flex-col gap-2", className)}
-      data-slot="progress"
-      {...props}
-    >
+    <ProgressPrimitive.Root className={rootClass(className)} data-slot="progress" {...props}>
       {children ? (
         children
       ) : (
@@ -25,6 +22,25 @@ export function Progress({
     </ProgressPrimitive.Root>
   );
 }
+
+/**
+ * Progress. Renders the Effect UI component (`<pages-progress>`) after hydration when the call is the
+ * bare bar (`value`, `min`, `max`, string `className`, `aria-label`, no children). Any other prop,
+ * and every composed form (`ProgressLabel`, `ProgressValue`, custom track/indicator children, `render`,
+ * `ref`, `format`, `getAriaValueText`) renders the Base UI implementation.
+ */
+export const Progress = bridge<ProgressProps>({
+  element: progressElement,
+  fallback: ProgressReact,
+  forwarded: new Set(["className", "value", "min", "max", "aria-label"]),
+  properties: (props) => ({
+    value: props.value ?? null,
+    min: props.min,
+    max: props.max,
+    className: props.className,
+    ariaLabel: props["aria-label"],
+  }),
+});
 
 export function ProgressLabel({
   className,
@@ -45,7 +61,7 @@ export function ProgressTrack({
 }: ProgressPrimitive.Track.Props): React.ReactElement {
   return (
     <ProgressPrimitive.Track
-      className={cn("block h-1.5 w-full overflow-hidden rounded-full bg-input", className)}
+      className={trackClass(className)}
       data-slot="progress-track"
       {...props}
     />
@@ -58,7 +74,7 @@ export function ProgressIndicator({
 }: ProgressPrimitive.Indicator.Props): React.ReactElement {
   return (
     <ProgressPrimitive.Indicator
-      className={cn("bg-primary transition-[width] duration-(--duration-layer-exit)", className)}
+      className={indicatorClass(className)}
       data-slot="progress-indicator"
       {...props}
     />
@@ -78,4 +94,4 @@ export function ProgressValue({
   );
 }
 
-export { ProgressPrimitive };
+export { ProgressPrimitive, ProgressReact };

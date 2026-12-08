@@ -5,6 +5,13 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import type React from "react";
 import { cn } from "../lib/utils";
 
+/**
+ * Surface of every floating layer: popover, tooltip, preview card, menus, listboxes, dialogs,
+ * sheets and drawers. Components add `border` (or one side's border) and their own radius.
+ */
+export const popupSurface =
+  "border-transparent bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-popup";
+
 export const PopoverCreateHandle: typeof PopoverPrimitive.createHandle =
   PopoverPrimitive.createHandle;
 
@@ -53,9 +60,9 @@ export function PopoverPopup({
       >
         <PopoverPrimitive.Popup
           className={cn(
-            "relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) rounded-lg border border-border bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-lg/5 dark:before:shadow-(--shadow-edge-highlight) outline-none transition-[width,height,scale,opacity] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) has-data-[slot=calendar]:rounded-xl has-data-[slot=calendar]:before:rounded-[calc(var(--radius-xl)-var(--stroke-width))] data-ending-style:scale-96 data-starting-style:scale-96 data-ending-style:opacity-0 data-starting-style:opacity-0",
-            tooltipStyle &&
-              "w-fit text-balance rounded-md text-xs shadow-md/5 before:rounded-[calc(var(--radius-md)-var(--stroke-width))]",
+            popupSurface,
+            "relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) rounded-lg border outline-none transition-[width,height,scale,opacity] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) has-data-[slot=calendar]:rounded-xl data-ending-style:scale-96 data-starting-style:scale-96 data-ending-style:opacity-0 data-starting-style:opacity-0",
+            tooltipStyle && "w-fit text-balance rounded-md text-xs shadow-popup",
             className,
           )}
           data-slot="popover-popup"

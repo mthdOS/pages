@@ -23,7 +23,7 @@ export {
   type ScrubberScrollBinding,
   type UseScrubberScrollOptions,
   useScrubberScroll,
-} from "../hooks/use-scrubber-scroll";
+} from "../hooks/use-scrubber";
 
 export type ScrubberChangeEventDetails = SliderPrimitive.Root.ChangeEventDetails;
 
@@ -257,7 +257,12 @@ export function Scrubber({
 
   useEffect(() => {
     const state = motion.current;
-    return () => cancelAnimationFrame(state.frame);
+    return () => {
+      cancelAnimationFrame(state.frame);
+      // A cancelled id left in place makes `schedule` think a frame is pending, so a
+      // StrictMode remount would never paint again.
+      state.frame = 0;
+    };
   }, []);
 
   const preview = useRef<number | null>(null);
@@ -321,7 +326,7 @@ export function Scrubber({
         <div aria-hidden className="absolute inset-0" data-slot="scrubber-field" ref={fieldRef}>
           {Array.from({ length: slots }, (_, slot) => (
             <span
-              className="pointer-events-none absolute top-1/2 -mt-1 -ml-[1.5px] h-2 w-[3px] rounded-full bg-foreground opacity-16 data-preview:bg-highlight"
+              className="pointer-events-none absolute top-1/2 h-2 w-[calc(var(--stroke-width)*3)] rounded-full bg-foreground opacity-16 data-preview:bg-highlight"
               data-slot="scrubber-tick"
               // oxlint-disable-next-line react/no-array-index-key -- a slot is a position, stable for a given width
               key={slot}
@@ -346,7 +351,7 @@ export function Scrubber({
         {getLabel ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute bottom-full left-0 mb-1 origin-bottom scale-96 whitespace-nowrap rounded-md bg-popover px-2 py-1 font-medium text-popover-foreground text-xs tabular-nums opacity-0 shadow-sm/5 transition-[opacity,scale] duration-(--duration-control) ease-out-quint data-visible:scale-100 data-visible:opacity-100 motion-reduce:transition-none"
+            className="pointer-events-none absolute bottom-full left-0 mb-1 origin-bottom scale-96 whitespace-nowrap rounded-md bg-popover px-2 py-1 font-medium text-popover-foreground text-xs tabular-nums opacity-0 transition-[opacity,scale] duration-(--duration-control) ease-out-quint data-visible:scale-100 data-visible:opacity-100 motion-reduce:transition-none"
             data-slot="scrubber-label"
             data-visible={label === undefined ? undefined : ""}
             ref={labelRef}

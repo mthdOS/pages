@@ -47,7 +47,7 @@ export function ItemToolbarMenu({
         />
         <TooltipPopup sideOffset={TOOLBAR_TOOLTIP_SIDE_OFFSET}>More</TooltipPopup>
       </Tooltip>
-      <MenuPopup align="end" sideOffset={8} className="min-w-48 rounded-xl before:rounded-[11px]">
+      <MenuPopup align="end" sideOffset={8} className="min-w-48 rounded-xl">
         <ItemToolbarMenuItem label="Open source" onClick={onOpenSource}>
           <ExternalLinkIcon />
         </ItemToolbarMenuItem>

@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { use } from "react";
 import { toastManager } from "@pages/ui/components/toast";
-import { useMediaQuery } from "@pages/ui/hooks/use-media-query";
+import { useMediaQuery } from "@pages/ui/hooks/use-media";
 import { useAuth } from "@integrations/better-auth/provider";
 import { queryKeys } from "@lib/query/keys";
 import { getTimezoneOffsetMinutes } from "@lib/query/policies";
