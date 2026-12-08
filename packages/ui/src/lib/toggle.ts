@@ -79,6 +79,8 @@ export type BridgeOptions<Props extends object> = {
 
 // Names React treats specially on any element; they are written as properties after connecting.
 const reserved: ReadonlySet<string> = new Set(["className", "style", "children", "ref", "key"]);
+// camelCase ARIA prop names (`ariaLabel`, `ariaInvalid`): React rejects them on an element's props.
+const ariaProp = /^aria[A-Z]/;
 
 const noSlots: ReadonlyMap<string, Element> = new Map();
 
@@ -252,7 +254,9 @@ function BridgeHost<Props extends object>({
       ...options.properties(props),
     };
     for (const [key, value] of Object.entries(written)) {
-      if (value !== undefined && !reserved.has(key)) first[key] = value;
+      // `ariaLabel` and its kin are the component's prop names, not DOM attributes. React reports them
+      // as invalid ARIA attributes when they are given at creation; the effect below writes them.
+      if (value !== undefined && !reserved.has(key) && !ariaProp.test(key)) first[key] = value;
     }
     return first;
   });

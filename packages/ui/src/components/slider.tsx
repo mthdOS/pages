@@ -136,7 +136,10 @@ export function Slider({
       }}
     >
       {/* The fill. Clipped to the row so its start follows the row's corners; its end is a sharp edge. */}
-      <span aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+      <span
+        aria-hidden
+        className="absolute inset-0 -z-10 overflow-hidden rounded-[calc(var(--radius-lg)-var(--stroke-width))]"
+      >
         <span
           className="absolute inset-y-0 start-0 bg-primary/16 transition-[width,opacity] duration-(--duration-overlay) ease-out-quint group-data-dragging/slider:transition-[opacity] motion-reduce:transition-none"
           data-slot="slider-indicator"
