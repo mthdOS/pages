@@ -50,9 +50,11 @@ export const menuPopupVariants = cva("", {
       pill: "[--menu-item-radius:calc(var(--menu-item-height)/2)] [--menu-radius:calc(var(--menu-item-height)/2+--spacing(1)+1px)]",
     },
     size: {
-      default: "[--menu-item-height:--spacing(8)] sm:[--menu-item-height:--spacing(7)]",
-      /** 36px items with 16px text at every breakpoint. */
-      lg: "[--menu-item-height:--spacing(9)]",
+      /** 32px items, 28px from `sm`, and 44px on a coarse pointer at any width. */
+      default:
+        "[--menu-item-height:--spacing(8)] sm:[--menu-item-height:--spacing(7)] pointer-coarse:[--menu-item-height:--spacing(11)] pointer-coarse:sm:[--menu-item-height:--spacing(11)]",
+      /** 36px items with 16px text at every breakpoint, 44px on a coarse pointer. */
+      lg: "[--menu-item-height:--spacing(9)] pointer-coarse:[--menu-item-height:--spacing(11)]",
     },
   },
 });
