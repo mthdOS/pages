@@ -9,6 +9,41 @@ import {
 
 export const MAX_CLOUDFLARE_TRANSLATION_CHARS = 6_000;
 
+/**
+ * M2M100 degrades sharply on long inputs (it drops or repeats most of an article translated in
+ * one request), so text is translated in sentence-aligned chunks of at most this many characters.
+ */
+export const TRANSLATION_CHUNK_CHARS = 400;
+const TRANSLATION_CHUNK_CONCURRENCY = 4;
+
+/** Languages written without spaces between sentences. */
+const UNSPACED_LANGUAGES = new Set(["ja", "zh", "zh-Hans", "zh-Hant"]);
+
+/**
+ * Splits text into paragraphs, then each paragraph into sentence-aligned chunks. A sentence longer
+ * than `maxChars` stays whole rather than being cut mid-sentence.
+ */
+export function chunkParagraphs(text: string, maxChars = TRANSLATION_CHUNK_CHARS): string[][] {
+  const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+  return text
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map((paragraph) => {
+      const chunks: string[] = [];
+      let current = "";
+      for (const { segment } of segmenter.segment(paragraph)) {
+        if (current && current.length + segment.length > maxChars) {
+          chunks.push(current.trim());
+          current = "";
+        }
+        current += segment;
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    });
+}
+
 export type TranslateTextInput = {
   text: string;
   sourceLanguage: string;
@@ -29,7 +64,11 @@ function translatedText(payload: unknown): string | undefined {
     : undefined;
 }
 
-/** Calls Pages's private Worker endpoint; callers own article authorization and persistence. */
+/**
+ * Calls Pages's private Worker endpoint; callers own article authorization and persistence.
+ * The text is translated in chunks (see `TRANSLATION_CHUNK_CHARS`) and reassembled with the
+ * original paragraph breaks.
+ */
 export async function translateTextWithCloudflare(
   input: TranslateTextInput,
   config: CloudflareTranslationConfig,
@@ -50,6 +89,32 @@ export async function translateTextWithCloudflare(
     });
   }
 
+  const paragraphs = chunkParagraphs(text);
+  const chunks = paragraphs.flat();
+  const translated: string[] = new Array(chunks.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(TRANSLATION_CHUNK_CONCURRENCY, chunks.length) }, async () => {
+      while (next < chunks.length) {
+        const index = next++;
+        translated[index] = await translateChunk(chunks[index]!, input, config, options);
+      }
+    }),
+  );
+
+  const separator = UNSPACED_LANGUAGES.has(input.targetLanguage) ? "" : " ";
+  let cursor = 0;
+  return paragraphs
+    .map((group) => translated.slice(cursor, (cursor += group.length)).join(separator))
+    .join("\n\n");
+}
+
+async function translateChunk(
+  text: string,
+  input: TranslateTextInput,
+  config: CloudflareTranslationConfig,
+  options: TranslateTextOptions,
+): Promise<string> {
   let response: Response;
   try {
     response = await (options.fetchImpl ?? fetch)(config.apiUrl, {

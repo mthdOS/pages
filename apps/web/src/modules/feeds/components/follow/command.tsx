@@ -32,7 +32,6 @@ import type { DiscoverFeedResult } from "@modules/feeds/lib/api";
 
 export const DISCOVER_RESULTS_UI_CAP = 200;
 // Concentric to the dialog in command.css: 24px radius - 1px border - 8px inset.
-const SEARCH_FIELD_RADIUS_PX = 15;
 const SEARCH_FIELD_CORNER_SMOOTHING = 0.6;
 type FollowFeedHandler = (item: DiscoverFeedResult, anchor?: HTMLElement | null) => void;
 const FOLLOW_ACTION_ICON_TRANSITION = springTransition("emphasized");
@@ -111,10 +110,7 @@ function CommandSearch({
   onQueryChange: (query: string) => void;
   onStartOpmlImport: (url: string) => void;
 }) {
-  const squircle = useSquircle<HTMLDivElement>(
-    SEARCH_FIELD_RADIUS_PX,
-    SEARCH_FIELD_CORNER_SMOOTHING,
-  );
+  const squircle = useSquircle<HTMLDivElement>(SEARCH_FIELD_CORNER_SMOOTHING);
 
   return (
     <div ref={squircle.ref} className="pages-command-search" style={squircle.style}>
@@ -250,7 +246,6 @@ function CommandResultItem({
           feedUrl={item.url}
           shape="squircle"
           siteUrl={item.link}
-          squircleCornerRadius={6}
           title={item.title}
         />
       </span>

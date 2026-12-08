@@ -2,12 +2,19 @@
 
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import * as React from "react";
-import {
-  type SegmentedControlSize,
-  segmentedControlItemLayoutClassName,
-  segmentedControlItemSizeClassNames,
-} from "../lib/segmented-control";
 import { cn } from "../lib/utils";
+
+type SegmentedControlSize = "default" | "lg" | "sm";
+
+const segmentedControlItemSizeClassNames: Record<SegmentedControlSize, string> = {
+  default:
+    "h-[calc(var(--control-md)-2*--spacing(0.5))] px-[calc(--spacing(2.5)-var(--stroke-width))] sm:h-[calc(var(--control-sm)-2*--spacing(0.5))]",
+  lg: "h-[calc(var(--control-lg)-2*--spacing(0.5))] px-[calc(--spacing(3)-var(--stroke-width))] sm:h-[calc(var(--control-md)-2*--spacing(0.5))]",
+  sm: "h-[calc(var(--control-sm)-2*--spacing(0.5))] px-[calc(--spacing(2)-var(--stroke-width))] sm:h-[calc(var(--control-xs)-2*--spacing(0.5))]",
+};
+
+const segmentedControlItemLayoutClassName =
+  "gap-1.5 [&_svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='mx-'])]:-mx-0.5 [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]";
 
 export type TabsVariant = "default" | "underline" | "pill";
 export type TabsSize = SegmentedControlSize;
@@ -51,25 +58,26 @@ export function TabsList({
           "relative z-0 flex w-fit items-center justify-center text-muted-foreground",
           "data-[orientation=vertical]:flex-col",
           variant === "pill"
-            ? "inline-flex gap-0 rounded-full bg-muted p-1"
+            ? "inline-flex gap-0 rounded-full border border-(--field-edge) bg-muted p-1"
             : variant === "default"
-              ? "gap-x-0.5 rounded-lg bg-muted p-0.5 text-muted-subtle"
+              ? "gap-x-0.5 rounded-lg border border-(--field-edge) bg-muted p-0.5 text-muted-subtle"
               : "data-[orientation=vertical]:px-1 data-[orientation=horizontal]:py-1 *:data-[slot=tabs-tab]:hover:bg-accent",
           className,
         )}
         data-size={size}
         data-slot="tabs-list"
+        data-variant={variant}
         {...props}
       >
         {children}
         <TabsPrimitive.Indicator
           className={cn(
-            "absolute bottom-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) -translate-y-(--active-tab-bottom) transition-[width,translate] duration-(--duration-overlay) ease-in-out motion-reduce:transition-none",
+            "absolute bottom-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) -translate-y-(--active-tab-bottom) transition-[width,translate] duration-(--duration-overlay) ease-in-out-quart motion-reduce:transition-none",
             variant === "underline"
               ? "z-10 bg-primary data-[orientation=horizontal]:h-0.5 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:-translate-x-px data-[orientation=horizontal]:translate-y-px"
               : variant === "pill"
-                ? "-z-1 rounded-full bg-background shadow-control dark:bg-input"
-                : "-z-1 rounded-md bg-background shadow-control dark:bg-input",
+                ? "-z-1 rounded-full bg-background shadow-sm/8 dark:bg-input"
+                : "-z-1 rounded-md bg-background shadow-sm/5 dark:bg-input",
           )}
           data-slot="tab-indicator"
           renderBeforeHydration
@@ -93,7 +101,7 @@ export function TabsTab({
   return (
     <TabsPrimitive.Tab
       className={cn(
-        "relative flex cursor-pointer items-center justify-center whitespace-nowrap font-medium outline-none transition-[color,background-color,box-shadow] data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
+        "relative flex cursor-pointer items-center justify-center whitespace-nowrap font-medium outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
         variant === "pill"
           ? "z-[1] h-(--control-md) select-none sm:h-(--control-sm) rounded-full px-4 text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled)"
           : cn(

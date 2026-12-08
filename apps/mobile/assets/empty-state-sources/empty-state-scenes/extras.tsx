@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Circle, G, Path, Rect } from "../svg-authoring";
-import { BLODE_STROKE_WIDTH } from "@pages/ui/icons/blode-native";
+import { BLODE_STROKE_WIDTH } from "@pages/ui/native/icons";
 import { Bar, Surface, type Scene, type SceneContext } from "./parts";
 
 /**

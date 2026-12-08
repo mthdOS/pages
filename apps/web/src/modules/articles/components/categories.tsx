@@ -9,7 +9,7 @@ type CategoriesProps = {
   /** Meta font size in px, kept in sync with the footer's saved chip and timestamp. */
   fontSizePx: number;
   className?: string;
-  corners?: { cornerRadius: Parameters<typeof useSquircle>[0]; cornerSmoothing: number };
+  corners?: { radiusClassName: string; cornerSmoothing: number };
 };
 
 /**
@@ -57,10 +57,7 @@ function CategoryChip({
   fontSizePx,
   ...props
 }: ComponentProps<"span"> & Pick<CategoriesProps, "corners" | "fontSizePx">) {
-  const squircle = useSquircle<HTMLSpanElement>(
-    corners?.cornerRadius ?? 0,
-    corners?.cornerSmoothing,
-  );
+  const squircle = useSquircle<HTMLSpanElement>(corners?.cornerSmoothing);
 
   return (
     <span
@@ -68,6 +65,7 @@ function CategoryChip({
       ref={corners ? squircle.ref : undefined}
       className={cn(
         "rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground/85",
+        corners?.radiusClassName,
         className,
       )}
       style={{ ...(corners && squircle.style), fontSize: `${fontSizePx}px` }}

@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--color-black) 40%, transparent);
+  background: color-mix(in srgb, black 40%, transparent);
   backdrop-filter: blur(10px);
   transition: opacity var(--duration-overlay) var(--ease-out-quint);
 }
@@ -41,7 +41,7 @@
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
-  --pages-command-radius: 1.5rem;
+  --pages-command-radius: var(--corner-3xl);
   --pages-command-search-inset: 0.5rem;
 
   border: 1px solid var(--border);
@@ -55,9 +55,9 @@
 }
 
 /*
- * A squircle field inset in the dialog. Its corner radius is concentric to the dialog's
- * (dialog radius - 1px border - inset) and is passed to `useSquircle` in `command.tsx`, which
- * clips the field, so the focus state is a fill change: an outside ring would be clipped.
+ * A squircle field inset in the dialog. `useSquircle` in `command.tsx` clips it to its own
+ * resolved border radius (set below), so the focus state is a fill change: an outside ring would
+ * be clipped.
  */
 .pages-command-search {
   display: flex;
@@ -66,6 +66,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: var(--pages-command-search-inset);
+  border-radius: var(--corner-2xl);
   background: color-mix(in srgb, var(--foreground) 6%, transparent);
   padding-inline: 1rem;
   transition: background-color var(--duration-control) var(--ease-out-quint);
@@ -106,7 +107,7 @@
   gap: 0.375rem;
   justify-content: center;
   border: 1px solid color-mix(in srgb, var(--primary) 88%, var(--border));
-  border-radius: 0.5rem;
+  border-radius: var(--corner-lg);
   background: var(--primary);
   color: var(--primary-foreground);
   cursor: pointer;
@@ -128,7 +129,7 @@
 
 .pages-command-import-button:disabled {
   cursor: default;
-  opacity: 0.64;
+  opacity: var(--opacity-disabled);
 }
 
 .pages-command-list-scroll {
@@ -167,7 +168,7 @@
 
 .pages-command [cmdk-item] {
   --pages-command-item-padding: 0.5rem;
-  --pages-command-item-radius: 0.875rem;
+  --pages-command-item-radius: var(--corner-xl);
   --pages-command-favicon-size: 2.25rem;
 
   display: flex;
@@ -189,7 +190,7 @@
 
 .pages-command [cmdk-item][data-disabled="true"] {
   cursor: default;
-  opacity: 0.64;
+  opacity: var(--opacity-disabled);
 }
 
 .pages-command [cmdk-empty] {
@@ -344,7 +345,7 @@
   cursor: pointer;
   align-items: center;
   gap: 0.375rem;
-  border-radius: 0.375rem;
+  border-radius: var(--corner-md);
   color: inherit;
   transition: color var(--duration-control) var(--ease-out-quint);
 }

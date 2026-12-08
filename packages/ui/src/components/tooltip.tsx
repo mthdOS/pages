@@ -4,6 +4,7 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import type React from "react";
 import { cn } from "../lib/utils";
+import { popupSurface } from "./popover";
 
 export const TooltipCreateHandle: typeof TooltipPrimitive.createHandle =
   TooltipPrimitive.createHandle;
@@ -45,7 +46,8 @@ export function TooltipPopup({
       >
         <TooltipPrimitive.Popup
           className={cn(
-            "relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) text-balance rounded-md border border-border bg-popover not-dark:bg-clip-padding text-popover-foreground text-xs shadow-menu transition-[width,height,scale,opacity] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-md)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) data-ending-style:scale-96 data-starting-style:scale-96 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0",
+            popupSurface,
+            "relative flex h-(--popup-height,auto) w-(--popup-width,auto) origin-(--transform-origin) text-balance rounded-md border text-xs shadow-popup transition-[width,height,scale,opacity] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) data-ending-style:scale-96 data-starting-style:scale-96 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0",
             className,
           )}
           data-slot="tooltip-popup"

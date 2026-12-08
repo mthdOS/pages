@@ -11,9 +11,11 @@
   --radius-2xl: var(--corner-2xl);
   --radius-3xl: var(--corner-3xl);
   --radius-4xl: var(--corner-4xl);
+  /* Concentric inner radius for content inside a 1px-bordered rounded-2xl surface. */
+  --radius-2xl-inner: calc(var(--corner-2xl) - var(--stroke-width));
 }
 
-/* Keep these in sync with BREAKPOINTS in packages/ui/src/hooks/use-media-query.ts. */
+/* Keep these in sync with BREAKPOINTS in packages/ui/src/hooks/use-media.ts. */
 @theme inline {
   --breakpoint-sm: 640px;
   --breakpoint-md: 800px;
@@ -127,6 +129,10 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-field: var(--field);
+  --color-raised: var(--surface-raised);
+  --color-raised-hover: var(--surface-raised-hover);
+  --color-field-focus: var(--field-focus);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
@@ -158,9 +164,14 @@
   --ease-out-quint: var(--ease-out-quint);
   --ease-standard: var(--ease-standard);
   --ease-drawer: var(--ease-drawer);
-  --shadow-control: var(--shadow-control);
-  --shadow-card: var(--shadow-card);
-  --shadow-menu: var(--shadow-menu);
+  --ease-in-out-quart: var(--ease-in-out-quart);
+  --color-solid-foreground: var(--solid-foreground);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-card: var(--elevation-card);
+  --shadow-popup: var(--elevation-popup);
+  --text-2xs: 0.625rem;
+  --text-xs-plus: 0.6875rem;
+  --text-sm-minus: 0.8125rem;
   --animate-skeleton: skeleton 2s -1s infinite linear;
   --animate-caret-blink: 1s ease-out infinite caret-blink;
 

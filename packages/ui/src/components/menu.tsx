@@ -6,6 +6,7 @@ import { ChevronRightIcon } from "blode-icons-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "../lib/utils";
+import { popupSurface } from "./popover";
 import { ScrollAreaPrimitive, ScrollBar } from "./scroll-area";
 
 export const MenuCreateHandle: typeof MenuPrimitive.createHandle = MenuPrimitive.createHandle;
@@ -19,14 +20,8 @@ export function MenuTrigger({
   children,
   ...props
 }: MenuPrimitive.Trigger.Props): React.ReactElement {
-  // Menus open on mousedown, so the press scale of a Button trigger would shrink the anchor while
-  // the popup measures it and the popup would shift when the pointer is released.
   return (
-    <MenuPrimitive.Trigger
-      className={cn("data-popup-open:scale-100!", className)}
-      data-slot="menu-trigger"
-      {...props}
-    >
+    <MenuPrimitive.Trigger className={className} data-slot="menu-trigger" {...props}>
       {children}
     </MenuPrimitive.Trigger>
   );
@@ -36,6 +31,13 @@ export function MenuTrigger({
  * Menu geometry lives in CSS variables on the popup so items stay concentric:
  * popup radius = item radius + padding (4px) + border (1px).
  */
+/** Row of every menu, listbox and combobox item: height, radius, highlight, disabled and icon sizing. */
+export const menuItemRow =
+  "min-h-[var(--menu-item-height,--spacing(8))] cursor-default select-none items-center gap-2 rounded-[var(--menu-item-radius,var(--popup-item-radius))] text-base outline-none data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) data-highlighted:bg-accent data-highlighted:text-accent-foreground sm:min-h-[var(--menu-item-height,--spacing(7))] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0";
+
+/** An item with a leading indicator column (checkbox, radio, select and combobox options). */
+export const menuItemOption = `${menuItemRow} grid in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] py-1 ps-2 pe-4`;
+
 export const menuPopupVariants = cva("", {
   defaultVariants: {
     shape: "default",
@@ -95,7 +97,8 @@ export function MenuPopup({
       >
         <MenuPrimitive.Popup
           className={cn(
-            "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-(--menu-radius) border border-border bg-popover not-dark:bg-clip-padding shadow-menu outline-none transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) data-ending-style:scale-96 data-starting-style:scale-96 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--menu-radius)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) focus:outline-none",
+            popupSurface,
+            "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-(--menu-radius) border outline-none transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) data-ending-style:scale-96 data-starting-style:scale-96 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none focus:outline-none",
             menuPopupVariants({ shape, size }),
             // A scrolling popup is concentric to its scrollbar: thumb radius (4px) plus the gap from
             // the popup's outer edge to the thumb (1px border + 3px track padding). Items (and so
@@ -159,7 +162,8 @@ export function MenuItem({
   return (
     <MenuPrimitive.Item
       className={cn(
-        "flex min-h-[var(--menu-item-height,--spacing(8))] cursor-default select-none items-center gap-2 rounded-(--menu-item-radius) px-2 py-1 text-base text-foreground in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-inset:ps-8 data-[variant=destructive]:text-destructive-foreground data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm [&>svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&>svg:not([class*='size-'])]:size-4.5 sm:[&>svg:not([class*='size-'])]:size-4 [&>svg]:pointer-events-none [&>svg]:-mx-0.5 [&>svg]:shrink-0 [&>svg]:[stroke-width:var(--icon-stroke)]",
+        menuItemRow,
+        "flex px-2 py-1 text-foreground in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium data-inset:ps-8 data-[variant=destructive]:text-destructive-foreground in-data-[menu-size=default]:sm:text-sm [&>svg:not([class*='opacity-'])]:opacity-(--opacity-icon) [&>svg]:-mx-0.5 [&>svg]:[stroke-width:var(--icon-stroke)]",
         className,
       )}
       data-inset={inset}
@@ -183,7 +187,8 @@ export function MenuCheckboxItem({
     <MenuPrimitive.CheckboxItem
       checked={checked}
       className={cn(
-        "grid min-h-[var(--menu-item-height,--spacing(8))] in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-default items-center gap-2 rounded-(--menu-item-radius) py-1 ps-2 text-base text-foreground outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        menuItemOption,
+        "text-foreground in-data-[menu-size=default]:sm:text-sm",
         variant === "switch" ? "grid-cols-[1fr_auto] gap-4 pe-1.5" : "grid-cols-[.75rem_1fr] pe-4",
         className,
       )}
@@ -194,10 +199,10 @@ export function MenuCheckboxItem({
         <>
           <span className="col-start-1">{children}</span>
           <MenuPrimitive.CheckboxItemIndicator
-            className="inset-shadow-(--shadow-edge-raised) inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-[background-color,box-shadow] duration-(--duration-control) [--thumb-size:--spacing(4)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(3)]"
+            className="inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-colors duration-(--duration-control) [--thumb-size:--spacing(4)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(3)]"
             keepMounted
           >
-            <span className="pointer-events-none block aspect-square h-full in-[[data-slot=menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)] rounded-(--thumb-size) bg-(--thumb) shadow-control [transition:translate_var(--duration-control),border-radius_var(--duration-control),scale_.1s_.1s,transform-origin_var(--duration-control)]" />
+            <span className="pointer-events-none block aspect-square h-full in-[[data-slot=menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)] rounded-(--thumb-size) bg-(--thumb) [transition:translate_var(--duration-control),border-radius_var(--duration-control),scale_.1s_.1s,transform-origin_var(--duration-control)]" />
           </MenuPrimitive.CheckboxItemIndicator>
         </>
       ) : (
@@ -247,7 +252,8 @@ export function MenuRadioItem({
     return (
       <MenuPrimitive.RadioItem
         className={cn(
-          "flex min-h-[var(--menu-item-height,--spacing(8))] cursor-default select-none items-center gap-2 rounded-(--menu-item-radius) px-2 py-1 text-base text-foreground outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium [&>svg:not([class*='size-'])]:size-4.5 sm:[&>svg:not([class*='size-'])]:size-4 [&>svg]:pointer-events-none [&>svg]:shrink-0",
+          menuItemRow,
+          "flex px-2 py-1 text-foreground in-data-[menu-size=default]:sm:text-sm in-data-[menu-size=lg]:px-3 in-data-[menu-size=lg]:font-medium",
           className,
         )}
         data-indicator="none"
@@ -262,7 +268,8 @@ export function MenuRadioItem({
   return (
     <MenuPrimitive.RadioItem
       className={cn(
-        "grid min-h-[var(--menu-item-height,--spacing(8))] in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-default grid-cols-[.75rem_1fr] items-center gap-2 rounded-(--menu-item-radius) py-1 ps-2 pe-4 text-base text-foreground outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm in-data-[menu-size=lg]:font-medium [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        menuItemOption,
+        "grid-cols-[.75rem_1fr] text-foreground in-data-[menu-size=default]:sm:text-sm in-data-[menu-size=lg]:font-medium",
         className,
       )}
       data-slot="menu-radio-item"
@@ -353,7 +360,8 @@ export function MenuSubTrigger({
   return (
     <MenuPrimitive.SubmenuTrigger
       className={cn(
-        "flex min-h-[var(--menu-item-height,--spacing(8))] items-center gap-2 rounded-(--menu-item-radius) px-2 py-1 text-base text-foreground outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-popup-open:bg-accent data-inset:ps-8 data-highlighted:text-accent-foreground data-popup-open:text-accent-foreground data-disabled:opacity-(--opacity-disabled) in-data-[menu-size=default]:sm:text-sm [&>svg:not(:last-child)]:-mx-0.5 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:[stroke-width:var(--icon-stroke)]",
+        menuItemRow,
+        "flex px-2 py-1 text-foreground data-popup-open:bg-accent data-inset:ps-8 data-popup-open:text-accent-foreground in-data-[menu-size=default]:sm:text-sm [&>svg:not(:last-child)]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]",
         className,
       )}
       data-inset={inset}
@@ -392,22 +400,4 @@ export function MenuSubPopup({
   );
 }
 
-export {
-  MenuPrimitive,
-  MenuCreateHandle as DropdownMenuCreateHandle,
-  Menu as DropdownMenu,
-  MenuPortal as DropdownMenuPortal,
-  MenuTrigger as DropdownMenuTrigger,
-  MenuPopup as DropdownMenuContent,
-  MenuGroup as DropdownMenuGroup,
-  MenuItem as DropdownMenuItem,
-  MenuCheckboxItem as DropdownMenuCheckboxItem,
-  MenuRadioGroup as DropdownMenuRadioGroup,
-  MenuRadioItem as DropdownMenuRadioItem,
-  MenuGroupLabel as DropdownMenuLabel,
-  MenuSeparator as DropdownMenuSeparator,
-  MenuShortcut as DropdownMenuShortcut,
-  MenuSub as DropdownMenuSub,
-  MenuSubTrigger as DropdownMenuSubTrigger,
-  MenuSubPopup as DropdownMenuSubContent,
-};
+export { MenuPrimitive };

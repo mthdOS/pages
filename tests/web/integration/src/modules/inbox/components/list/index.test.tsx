@@ -14,9 +14,9 @@ vi.mock("@modules/inbox/hooks/use-viewport", () => ({
   }),
 }));
 
-vi.mock("@hooks/use-hydrated", () => ({
-  useHydrated: () => true,
-}));
+const { useHydrated } = vi.hoisted(() => ({ useHydrated: vi.fn(() => true) }));
+
+vi.mock("@hooks/use-hydrated", () => ({ useHydrated }));
 
 vi.mock("@tanstack/react-router", () => ({
   useElementScrollRestoration: () => undefined,
@@ -171,5 +171,42 @@ describe("List scoped article header", () => {
 
     expect(container.querySelector('[data-slot="reader-toolbar"]')).not.toBeNull();
     expect(useReaderToolbar).toHaveBeenCalledWith({ item: selectedArticle, autoExtract: false });
+  });
+});
+
+describe("List busy state", () => {
+  const refreshingList = () => (
+    <List
+      inboxItems={[]}
+      filter="my-feed"
+      display={{ showFavicons: true }}
+      density="comfortable"
+      fontSizePx={16}
+      timestampDisplay="relative"
+      timestampHourCycle="12h"
+      pagination={{
+        isLoading: false,
+        isRefreshing: true,
+        hasNextPage: false,
+        isFetchingNextPage: false,
+        fetchNextPage: vi.fn(),
+      }}
+      onSelectItem={vi.fn()}
+      onSortChange={vi.fn()}
+    />
+  );
+
+  // The server never reports a refresh, so the hydration render must not either.
+  test("is not busy until hydrated, then reports the refresh", () => {
+    useHydrated.mockReturnValue(false);
+    const { container, rerender } = render(refreshingList());
+    const list = () => container.querySelector('[data-slot="inbox-list-root"]');
+
+    expect(list()?.hasAttribute("aria-busy")).toBe(false);
+
+    useHydrated.mockReturnValue(true);
+    rerender(refreshingList());
+
+    expect(list()?.getAttribute("aria-busy")).toBe("true");
   });
 });

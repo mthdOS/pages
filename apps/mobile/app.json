@@ -5,7 +5,8 @@
   "ios": {
     "project": "native/ios/Pages.xcodeproj",
     "scheme": "Pages",
-    "target": "Pages"
+    "target": "Pages",
+    "deploymentTarget": "26.0"
   },
   "android": {
     "project": "native/android"

@@ -8,7 +8,7 @@ import {
   BLODE_STROKE_WIDTH,
   BookmarkFilledNativeIcon,
   SearchNativeIcon,
-} from "@pages/ui/icons/blode-native";
+} from "@pages/ui/native/icons";
 import { resolveNativeMotionEffect } from "@pages/ui/native/motion";
 import { pagesNativeBrand } from "@pages/ui/native/theme";
 
@@ -21,7 +21,7 @@ const uiPackage = JSON.parse(
 describe("native UI contracts", () => {
   test("publishes native-safe entrypoints through the package export map", () => {
     expect(uiPackage.exports).toMatchObject({
-      "./icons/blode-native": "./src/icons/blode-native.ts",
+      "./native/icons": "./src/native/icons.ts",
       "./native/motion": "./src/native/motion.ts",
       "./native/theme": "./src/native/theme.ts",
     });

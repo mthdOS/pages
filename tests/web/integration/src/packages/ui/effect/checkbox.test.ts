@@ -1,6 +1,6 @@
-import { HtmlLocator, HtmlPlay, HtmlScene } from "@effect/ui/html/testing";
-import { Locator, Story, TestHost } from "@effect/ui/testing";
-import { Checkbox } from "@effect/ui-kit/Checkbox";
+import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing";
+import { Locator, Story, TestHost } from "effect/ui/testing";
+import { Checkbox } from "effect/ui/kit/Checkbox";
 import { assert, describe, it } from "@effect/vitest";
 import {
   CheckboxEvents,

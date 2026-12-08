@@ -2,8 +2,8 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import type React from "react";
-import { CHECKBOX_TAG, defineCheckboxElement } from "../effect/elements";
-import { EffectToggle, useEffectPath } from "../lib/effect-toggle";
+import { elements } from "../effect/elements";
+import { bridge } from "../lib/toggle";
 import { cn } from "../lib/utils";
 
 type CheckboxProps = CheckboxPrimitive.Root.Props;
@@ -13,7 +13,7 @@ function CheckboxReact({ className, ...props }: CheckboxProps): React.ReactEleme
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-sm border border-input bg-background not-dark:bg-clip-padding shadow-control outline-none ring-ring transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-sm)-var(--stroke-width))] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-(--shadow-edge-raised) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background aria-invalid:border-destructive/36 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/16 data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) sm:size-4 dark:not-data-checked:bg-input/32 dark:aria-invalid:ring-destructive/24 [[data-disabled],[data-checked],[aria-invalid]]:shadow-none",
+        "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-sm border border-transparent shadow-raised bg-raised not-dark:bg-clip-padding outline-none ring-ring transition-colors pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background aria-invalid:border-destructive/36 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/16 data-disabled:cursor-not-allowed data-disabled:opacity-(--opacity-disabled) sm:size-4 dark:not-data-checked:bg-input/32 dark:aria-invalid:ring-destructive/24",
         className,
       )}
       data-slot="checkbox"
@@ -66,64 +66,59 @@ function CheckboxReact({ className, ...props }: CheckboxProps): React.ReactEleme
 
 // The props the Effect element can carry. Any other prop (render, ref, inputRef, parent, form,
 // nativeButton, data-*, handlers, style, ...) keeps the Base UI implementation instead of being
-// dropped. `useEffectPath` adds the rules shared with Switch (Field scope, `required`, ...).
-const FORWARDED = new Set([
-  "id",
-  "className",
-  "checked",
-  "defaultChecked",
-  "onCheckedChange",
-  "indeterminate",
-  "disabled",
-  "readOnly",
-  "required",
-  "name",
-  "value",
-  "uncheckedValue",
-  "aria-label",
-  "aria-labelledby",
-  "aria-describedby",
-  "aria-invalid",
-]);
-
-function CheckboxEffect(props: CheckboxProps): React.ReactElement {
-  const invalid = props["aria-invalid"];
-  return (
-    <EffectToggle
-      tag={CHECKBOX_TAG}
-      checked={props.checked}
-      defaultChecked={props.defaultChecked}
-      // The one-argument contract was checked in `useEffectPath`.
-      onCheckedChange={props.onCheckedChange as ((checked: boolean) => void) | undefined}
-      submitOnEnter
-      properties={{
-        indeterminate: props.indeterminate,
-        disabled: props.disabled,
-        readOnly: props.readOnly,
-        name: props.name,
-        value: typeof props.value === "string" ? props.value : undefined,
-        uncheckedValue: props.uncheckedValue,
-        id: props.id,
-        className: props.className,
-        ariaLabel: props["aria-label"],
-        ariaLabelledby: props["aria-labelledby"],
-        ariaDescribedby: props["aria-describedby"],
-        ariaInvalid: invalid === undefined ? undefined : String(invalid),
-      }}
-    />
-  );
-}
-
+// dropped. `bridge` adds the shared rules (Field scope, function className, event details).
 /**
  * Checkbox. Renders the Effect UI component (`<pages-checkbox>`) once the page has hydrated and
  * the call only uses props the Effect element can carry; otherwise renders the Base UI
  * implementation (server render, first client render, inside a `Field` or `CheckboxGroup`, and any
  * call with `render`, `ref`, `required`, `parent`, `data-*`, ...).
  */
-export function Checkbox(props: CheckboxProps): React.ReactElement {
-  const forward = useEffectPath(props, FORWARDED);
-  if (forward) defineCheckboxElement();
-  return forward ? <CheckboxEffect {...props} /> : <CheckboxReact {...props} />;
-}
+export const Checkbox = bridge<CheckboxProps>({
+  element: elements.checkbox,
+  fallback: CheckboxReact,
+  forwarded: new Set([
+    "id",
+    "className",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "indeterminate",
+    "disabled",
+    "readOnly",
+    "required",
+    "name",
+    "value",
+    "uncheckedValue",
+    "aria-label",
+    "aria-labelledby",
+    "aria-describedby",
+    "aria-invalid",
+  ]),
+  // Base UI's hidden checkbox blocks submission while unchecked; Effect UI only sets `aria-required`.
+  accepts: (props) => props.required !== true,
+  submitOnEnter: true,
+  value: {
+    prop: "checked",
+    defaultProp: "defaultChecked",
+    initial: false,
+    event: "toggled",
+    read: (detail: { readonly checked: boolean }) => detail.checked,
+    onChange: "onCheckedChange",
+  },
+  properties: (props) => ({
+    indeterminate: props.indeterminate,
+    disabled: props.disabled,
+    readOnly: props.readOnly,
+    name: props.name,
+    value: typeof props.value === "string" ? props.value : undefined,
+    uncheckedValue: props.uncheckedValue,
+    id: props.id,
+    className: props.className,
+    ariaLabel: props["aria-label"],
+    ariaLabelledby: props["aria-labelledby"],
+    ariaDescribedby: props["aria-describedby"],
+    ariaInvalid: props["aria-invalid"] === undefined ? undefined : String(props["aria-invalid"]),
+  }),
+});
 
 export { CheckboxPrimitive, CheckboxReact };

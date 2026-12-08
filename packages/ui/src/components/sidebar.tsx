@@ -1,24 +1,281 @@
-/* oxlint-disable max-lines */
+/* oxlint-disable max-lines, react-doctor/only-export-components */
 "use client";
 
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import type { VariantProps } from "class-variance-authority";
+import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "blode-icons-react";
+import { AnimatePresence, LazyMotion, domMax, m, useReducedMotion } from "motion/react";
 import * as React from "react";
-import { Button } from "../button";
-import { Input } from "../input";
-import { cn } from "../../lib/utils";
-import { ScrollArea } from "../scroll-area";
-import { Separator } from "../separator";
-import { Sheet, SheetDescription, SheetHeader, SheetPopup, SheetTitle } from "../sheet";
-import { Skeleton } from "../skeleton";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../tooltip";
-import { SIDEBAR_WIDTH_MOBILE, useSidebar } from "./provider";
-import { sidebarMenuButtonVariants } from "./variants";
+import { createContext, use, type ReactNode } from "react";
+import { useMediaQuery } from "../hooks/use-media";
+import { cn } from "../lib/utils";
+import { Button } from "./button";
+import { Input } from "./input";
+import { ScrollArea } from "./scroll-area";
+import { Separator } from "./separator";
+import { Drawer, DrawerDescription, DrawerHeader, DrawerPopup, DrawerTitle } from "./drawer";
+import { Skeleton } from "./skeleton";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
 
-export { SidebarContext, SidebarProvider, useSidebar } from "./provider";
-export type { SidebarContextProps } from "./provider";
+const sidebarMenuButtonVariants = cva(
+  "peer/menu-button flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-lg p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate [&>svg:not([class*='size-']):not([width])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-']):not([width])]:size-4.5 [&>svg]:shrink-0",
+  {
+    defaultVariants: {
+      size: "default",
+      variant: "default",
+    },
+    variants: {
+      size: {
+        default:
+          "h-8 text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-10 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
+        lg: "h-12 text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-13 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6 group-data-[collapsible=icon]:p-0!",
+        sm: "h-7 text-xs group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-7.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5",
+      },
+      variant: {
+        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        outline:
+          "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/90 hover:text-secondary-foreground active:bg-secondary/80 data-[active=true]:bg-secondary data-[active=true]:text-secondary-foreground data-[state=open]:hover:bg-secondary/90 data-[state=open]:hover:text-secondary-foreground",
+      },
+    },
+  },
+);
+
+const SidebarReaderFocusContext = createContext(false);
+
+export function SidebarReaderFocusProvider({
+  children,
+  value,
+}: {
+  children: React.ReactNode;
+  value: boolean;
+}) {
+  return (
+    <SidebarReaderFocusContext.Provider value={value}>
+      {children}
+    </SidebarReaderFocusContext.Provider>
+  );
+}
+
+export function useSidebarReaderFocus() {
+  return use(SidebarReaderFocusContext);
+}
+
+const SIDEBAR_COOKIE_NAME: string = "sidebar_state";
+const SIDEBAR_COOKIE_MAX_AGE: number = 60 * 60 * 24 * 7;
+const SIDEBAR_KEYBOARD_SHORTCUT: string = "b";
+
+const SIDEBAR_WIDTH: string = "16rem";
+const SIDEBAR_WIDTH_MOBILE: string = "18rem";
+const SIDEBAR_WIDTH_ICON: string = "3rem";
+
+function readSidebarOpenCookie(): boolean | undefined {
+  if (typeof document === "undefined") {
+    return undefined;
+  }
+
+  const entry = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`));
+
+  if (!entry) {
+    return undefined;
+  }
+
+  return entry.slice(`${SIDEBAR_COOKIE_NAME}=`.length) === "true";
+}
+
+export type SidebarContextProps = {
+  state: "expanded" | "collapsed";
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  openMobile: boolean;
+  setOpenMobile: (open: boolean) => void;
+  isMobile: boolean;
+  toggleSidebar: () => void;
+};
+
+export const SidebarContext: React.Context<SidebarContextProps | null> =
+  React.createContext<SidebarContextProps | null>(null);
+
+export function useSidebar(): SidebarContextProps {
+  const context = use(SidebarContext);
+  if (!context) {
+    throw new Error("useSidebar must be used within a SidebarProvider.");
+  }
+
+  return context;
+}
+
+export function SidebarProvider({
+  defaultOpen = true,
+  open: openProp,
+  onOpenChange: setOpenProp,
+  className,
+  style,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}): React.ReactElement {
+  const isMobile = useMediaQuery("max-md");
+  const [openMobile, setOpenMobile] = React.useState(false);
+
+  // Uncontrolled open state: lazy-init from cookie, then defaultOpen (not `useState(defaultOpen)`).
+  const [_open, _setOpen] = React.useState(() => readSidebarOpenCookie() ?? defaultOpen);
+  const open = openProp ?? _open;
+  const setOpen = React.useCallback(
+    (value: boolean | ((value: boolean) => boolean)) => {
+      const openState = typeof value === "function" ? value(open) : value;
+      if (setOpenProp) {
+        setOpenProp(openState);
+      } else {
+        _setOpen(openState);
+      }
+
+      if (typeof document !== "undefined") {
+        document.cookie = `${SIDEBAR_COOKIE_NAME}=${String(openState)}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+      }
+    },
+    [setOpenProp, open],
+  );
+
+  // Helper to toggle the sidebar.
+  const toggleSidebar = React.useCallback(() => {
+    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
+  }, [isMobile, setOpen]);
+
+  // Adds a keyboard shortcut to toggle the sidebar.
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        toggleSidebar();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [toggleSidebar]);
+
+  // We add a state so that we can do data-state="expanded" or "collapsed".
+  // This makes it easier to style the sidebar with Tailwind classes.
+  const state = open ? "expanded" : "collapsed";
+
+  const contextValue = React.useMemo<SidebarContextProps>(
+    () => ({
+      isMobile,
+      open,
+      openMobile,
+      setOpen,
+      setOpenMobile,
+      state,
+      toggleSidebar,
+    }),
+    [state, open, setOpen, isMobile, openMobile, toggleSidebar],
+  );
+
+  return (
+    <SidebarContext.Provider value={contextValue}>
+      <div
+        className={cn(
+          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
+          className,
+        )}
+        data-slot="sidebar-wrapper"
+        style={
+          {
+            "--sidebar-width": SIDEBAR_WIDTH,
+            "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+            ...style,
+          } as React.CSSProperties
+        }
+        {...props}
+      >
+        {children}
+      </div>
+    </SidebarContext.Provider>
+  );
+}
+
+const ENTER_EASE = [0.32, 0.72, 0, 1] as const;
+const EXIT_EASE = [0.7, 0, 0.84, 0] as const;
+
+const variants = {
+  animate: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      opacity: {
+        delay: 0.02,
+        duration: 0.6,
+        ease: ENTER_EASE,
+      },
+      scale: {
+        delay: 0.02,
+        duration: 0.6,
+        ease: ENTER_EASE,
+      },
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.96,
+    transition: {
+      opacity: {
+        duration: 0.4,
+        ease: EXIT_EASE,
+      },
+      scale: {
+        duration: 0.4,
+        ease: EXIT_EASE,
+      },
+    },
+  },
+  initial: {
+    opacity: 0,
+    scale: 0.96,
+  },
+} as const;
+
+export function SidebarModeAnimatedText({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const readerFocusSidebar = useSidebarReaderFocus();
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <span className={className}>{children}</span>;
+  }
+
+  return (
+    <LazyMotion features={domMax}>
+      <span className="inline-grid min-w-0 overflow-hidden align-middle [grid-template-areas:'stack']">
+        <AnimatePresence initial={false} mode="sync">
+          <m.span
+            key={readerFocusSidebar ? "reader-focus" : "split-view"}
+            animate="animate"
+            className={cn("[grid-area:stack] min-w-0", className)}
+            exit="exit"
+            initial="initial"
+            style={{ transformOrigin: "0 50%" }}
+            variants={variants}
+          >
+            {children}
+          </m.span>
+        </AnimatePresence>
+      </span>
+    </LazyMotion>
+  );
+}
 
 export function Sidebar({
   side = "left",
@@ -52,26 +309,26 @@ export function Sidebar({
 
   if (isMobile) {
     return (
-      <Sheet onOpenChange={setOpenMobile} open={openMobile} {...props}>
-        <SheetPopup
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+      <Drawer onOpenChange={setOpenMobile} open={openMobile} position={side} {...props}>
+        <DrawerPopup
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground"
           data-mobile="true"
           data-sidebar="sidebar"
           data-slot="sidebar"
-          side={side}
+          position={side}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
             } as React.CSSProperties
           }
         >
-          <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
-          </SheetHeader>
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>Sidebar</DrawerTitle>
+            <DrawerDescription>Displays the mobile sidebar.</DrawerDescription>
+          </DrawerHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
-        </SheetPopup>
-      </Sheet>
+        </DrawerPopup>
+      </Drawer>
     );
   }
 
@@ -106,14 +363,14 @@ export function Sidebar({
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "ps-2 pe-0 py-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(2))+2px)]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l border-sidebar-border",
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r-[0.5px] group-data-[side=right]:border-l-[0.5px] border-sidebar-border",
           className,
         )}
         data-slot="sidebar-container"
         {...props}
       >
         <div
-          className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-card"
+          className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-transparent group-data-[variant=floating]:shadow-popup"
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
         >
@@ -160,7 +417,7 @@ export function SidebarRail({
     <button
       aria-label="Toggle Sidebar"
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-[background-color,transform,opacity] duration-(--duration-control) ease-out after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
+        "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-[background-color,transform,opacity] duration-(--duration-control) ease-out-quint after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
         "group-data-[collapsible=offcanvas]:translate-x-0 hover:group-data-[collapsible=offcanvas]:bg-sidebar group-data-[collapsible=offcanvas]:after:left-full",
@@ -187,7 +444,7 @@ export function SidebarInset({
     <main
       className={cn(
         "relative flex w-full flex-1 flex-col bg-background transition-none",
-        "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:supports-[-webkit-touch-callout:none]:rounded-[1.75rem]",
+        "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-2xl md:peer-data-[variant=inset]:supports-[-webkit-touch-callout:none]:rounded-3xl",
         className,
       )}
       data-slot="sidebar-inset"
@@ -203,7 +460,7 @@ export function SidebarInput({
   return (
     <Input
       className={cn(
-        "h-8 w-full bg-background shadow-none group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-10 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
+        "h-8 w-full bg-background group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-10 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-base group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-6",
         "group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-3",
         className,
       )}
@@ -305,7 +562,7 @@ export function SidebarGroupLabel({
 }: useRender.ComponentProps<"div">): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "flex h-8 shrink-0 items-center rounded-lg px-2 font-medium text-sidebar-foreground text-xs outline-hidden ring-sidebar-ring transition-opacity duration-(--duration-control) ease-out motion-reduce:transition-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-8.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5 [&>svg]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg]:size-4.5 [&>svg]:shrink-0",
+      "flex h-8 shrink-0 items-center rounded-lg px-2 font-medium text-sidebar-foreground text-xs outline-hidden ring-sidebar-ring transition-opacity duration-(--duration-control) ease-out-quint motion-reduce:transition-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-8.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5 [&>svg]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg]:size-4.5 [&>svg]:shrink-0",
       "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
       className,
     ),
@@ -502,7 +759,7 @@ export function SidebarMenuBadge({
   return (
     <div
       className={cn(
-        "pointer-events-none absolute right-2 flex h-5 min-w-5 select-none items-center justify-center rounded-full bg-sidebar-foreground/10 px-1.5 font-semibold text-sidebar-foreground text-[0.6875rem] leading-4 tabular-nums transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out motion-reduce:transition-none group-data-[reader-focus-sidebar=true]/sidebar-wrapper:right-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-w-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-[0.8125rem] group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-4.5",
+        "pointer-events-none absolute right-2 flex h-5 min-w-5 select-none items-center justify-center rounded-full bg-sidebar-foreground/10 px-1.5 font-semibold text-sidebar-foreground text-xs-plus leading-4 tabular-nums transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none group-data-[reader-focus-sidebar=true]/sidebar-wrapper:right-2.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:min-w-6 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm-minus group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-4.5",
         "peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground",
         "peer-data-[size=sm]/menu-button:top-1",
         "peer-data-[size=default]/menu-button:top-1.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:peer-data-[size=default]/menu-button:top-2",
@@ -595,7 +852,7 @@ export function SidebarMenuSubButton({
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "flex h-8 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-lg px-2 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[background-color,color,box-shadow,opacity,transform] duration-(--duration-control) ease-out motion-reduce:transition-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) sm:h-7 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-8.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate [&>svg:not([class*='size-'])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-'])]:size-4.5 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
+      "flex h-8 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-lg px-2 text-sidebar-foreground outline-hidden ring-sidebar-ring transition-[background-color,color,opacity,transform] duration-(--duration-control) ease-out-quint motion-reduce:transition-none hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-inset active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-(--opacity-disabled) aria-disabled:pointer-events-none aria-disabled:opacity-(--opacity-disabled) sm:h-7 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:h-8.5 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:gap-2.25 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:px-2.5 [&>span:last-child]:truncate [&>svg:not([class*='size-'])]:size-4 group-data-[reader-focus-sidebar=true]/sidebar-wrapper:[&>svg:not([class*='size-'])]:size-4.5 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
       "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
       size === "sm" &&
         "text-xs group-data-[reader-focus-sidebar=true]/sidebar-wrapper:text-sm group-data-[reader-focus-sidebar=true]/sidebar-wrapper:leading-5",
@@ -616,6 +873,3 @@ export function SidebarMenuSubButton({
     render,
   });
 }
-
-export { SidebarModeAnimatedText } from "./mode-text";
-export { SidebarReaderFocusProvider, useSidebarReaderFocus } from "./reader-focus";

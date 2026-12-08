@@ -4,6 +4,7 @@
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { cva, type VariantProps } from "class-variance-authority";
 import type React from "react";
+import { BaseUiControlScope } from "../lib/toggle";
 import { cn } from "../lib/utils";
 
 export const toolbarVariants = cva("relative flex", {
@@ -13,11 +14,14 @@ export const toolbarVariants = cva("relative flex", {
   variants: {
     variant: {
       default:
-        "[--radius-lg:calc(var(--radius-xl)-var(--spacing)-var(--stroke-width))] gap-2 rounded-xl border bg-card not-dark:bg-clip-padding p-1 text-card-foreground",
+        "[--radius-lg:calc(var(--radius-xl)-var(--spacing)-var(--stroke-width))] gap-2 rounded-xl border border-transparent shadow-raised bg-raised not-dark:bg-clip-padding p-1 text-card-foreground",
       /** No surface: muted icon actions that sit inside another surface. */
       ghost: "gap-1 text-muted-foreground",
       /** 44px capsule on the opaque muted surface, for chrome over content. */
       pill: "h-11 items-center gap-1 rounded-full bg-muted-solid p-1 text-muted-foreground",
+      /** A raised bar that hovers over content. */
+      floating:
+        "items-center gap-1 rounded-xl border border-transparent bg-raised px-1.5 py-1 text-muted-foreground shadow-popup",
     },
   },
 });
@@ -28,12 +32,14 @@ export function Toolbar({
   ...props
 }: ToolbarPrimitive.Root.Props & VariantProps<typeof toolbarVariants>): React.ReactElement {
   return (
-    <ToolbarPrimitive.Root
-      className={cn(toolbarVariants({ variant }), className)}
-      data-slot="toolbar"
-      data-variant={variant}
-      {...props}
-    />
+    <BaseUiControlScope.Provider value={true}>
+      <ToolbarPrimitive.Root
+        className={cn(toolbarVariants({ variant }), className)}
+        data-slot="toolbar"
+        data-variant={variant}
+        {...props}
+      />
+    </BaseUiControlScope.Provider>
   );
 }
 

@@ -20,7 +20,7 @@ import {
   unreadCountsQuerySchema,
 } from "../schemas";
 import { checkSavedArticle } from "./saved";
-import { listAllArticles } from "./list/query";
+import { listExploreArticles } from "./list/query";
 import { listMergedRecentlyReadView, listMergedSavedView, listMergedTodayView } from "./list/views";
 import {
   readArticleDetail,
@@ -72,10 +72,10 @@ export function registerArticleReadRoutes(app: Elysia, runtime: ArticleReadRunti
 
   return app
     .get(
-      "/articles/views/all",
+      "/articles/views/explore",
       (context) => {
         const { query, userId, run } = route(context);
-        return run(listAllArticles(userId, parseMergedViewListQuery(query)));
+        return run(listExploreArticles(userId, parseMergedViewListQuery(query)));
       },
       mergedViewRoute,
     )

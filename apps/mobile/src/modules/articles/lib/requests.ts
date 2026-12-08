@@ -18,7 +18,7 @@ export function subscribedArticlesPath(cursor?: string): string {
 }
 
 export function exploreArticlesPath(cursor?: string): string {
-  return `/api/v1/articles/views/all?${articlesQuery(cursor)}`;
+  return `/api/v1/articles/views/explore?${articlesQuery(cursor)}`;
 }
 
 export function exploreArticlesPrefetchKey(): string {

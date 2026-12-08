@@ -37,8 +37,7 @@ const SettingsDialog = lazyNamed(
 const CIRCULAR_SIDEBAR_ACTION_BUTTON_CLASS = cn(
   "size-11 justify-center rounded-full! p-0",
   "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-  "active:scale-[0.96] active:bg-sidebar-accent active:text-sidebar-accent-foreground active:shadow-[0_0_0_1px_var(--sidebar-border)]",
-  "motion-reduce:active:scale-100",
+  "active:bg-sidebar-accent active:text-sidebar-accent-foreground active:shadow-[0_0_0_1px_var(--sidebar-border)]",
   "group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-0!",
 );
 
@@ -185,13 +184,12 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
                     }
                   >
                     <FeedFavicon
-                      className="size-11 shrink-0"
+                      className="size-11 shrink-0 rounded-[10px]"
                       faviconUrl={feed.faviconUrl}
                       feedUrl={feed.url}
                       priority="high"
                       shape="squircle"
                       siteUrl={feed.link}
-                      squircleCornerRadius={10}
                       title={feed.title || feed.url}
                     />
                   </SidebarMenuButton>

@@ -1,4 +1,4 @@
-import { InboxFilledNativeIcon, InboxNativeIcon } from "@pages/ui/icons/blode-native";
+import { InboxFilledNativeIcon, InboxNativeIcon } from "@pages/ui/native/icons";
 import { BlodeIcon, type BlodeIconProps } from "./blode";
 
 export type InboxIconProps = Omit<BlodeIconProps, "icon"> & {

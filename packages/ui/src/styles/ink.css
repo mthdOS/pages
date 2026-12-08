@@ -1,0 +1,148 @@
+/*
+ * Ink surface: `data-surface="ink"` on the root retunes the tokens for e-ink and other slow,
+ * low-colour reflective displays. Components change nothing; only token values move.
+ *
+ * What an e-ink panel punishes, and the rule that answers it:
+ * - Redraws leave ghosts, so there is no motion: durations go to 0 and animations stop.
+ * - Panels dither alpha and gradients, so every fill, border and shadow becomes opaque and flat.
+ * - Greys are few and mid-tones are muddy, so text is near-black on near-white and boundaries sit
+ *   at or above 3:1 (WCAG 1.4.11) instead of the hairline tints the colour themes use.
+ * - Hue is unreliable, so status colours collapse to greys that differ in lightness. Status also
+ *   carries an icon or label (WCAG 1.4.1), so nothing depends on hue.
+ * - Hit targets and focus rings get larger, since touch lands less precisely and a stale ring
+ *   would linger across a partial refresh.
+ * `.dark` inside an ink surface inverts the same rules for a backlit panel.
+ */
+[data-surface="ink"] {
+  --background: oklch(0.96 0.003 85);
+  --foreground: oklch(0.14 0 0);
+  --warmth: 0;
+  --grain: 0;
+
+  /* Opaque equivalents of the translucent fills, composited over the page. */
+  --card: var(--background);
+  --popover: var(--background);
+  --sidebar: var(--background);
+  --muted: color-mix(in srgb, var(--background), var(--foreground) 8%);
+  --secondary: var(--muted);
+  --accent: var(--muted);
+  --sidebar-accent: var(--muted);
+  --field: var(--muted);
+  --field-edge: var(--input);
+  --field-focus: color-mix(in srgb, var(--background), var(--foreground) 14%);
+  --muted-solid: var(--muted);
+  --muted-foreground: color-mix(in srgb, var(--background), var(--foreground) 78%);
+  --muted-subtle: color-mix(in srgb, var(--background), var(--foreground) 62%);
+
+  /* Boundaries at 3:1 or better; the colour themes' 8% hairlines vanish on a dithered panel. */
+  --border: color-mix(in srgb, var(--background), var(--foreground) 45%);
+  --sidebar-border: var(--border);
+  --input: color-mix(in srgb, var(--background), var(--foreground) 58%);
+  --ring: var(--foreground);
+  --sidebar-ring: var(--foreground);
+
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --sidebar-primary: var(--foreground);
+  --sidebar-primary-foreground: var(--background);
+  --solid-foreground: var(--background);
+  --thumb: var(--background);
+
+  /* Status as lightness steps of one grey; an icon or label carries the meaning. */
+  --destructive: color-mix(in srgb, var(--background), var(--foreground) 92%);
+  --destructive-foreground: var(--foreground);
+  --info: color-mix(in srgb, var(--background), var(--foreground) 70%);
+  --info-foreground: var(--foreground);
+  --success: color-mix(in srgb, var(--background), var(--foreground) 55%);
+  --success-foreground: var(--foreground);
+  --warning: color-mix(in srgb, var(--background), var(--foreground) 35%);
+  --warning-foreground: var(--foreground);
+  --highlight: var(--foreground);
+
+  /* Flat: no drop, no glow, no frosted glass. The 1px border already draws every edge. */
+  --elevation-popup: 0 0 0 1px var(--foreground);
+  --elevation-raised: 0 0 0 1px var(--foreground);
+  --surface-raised: var(--background);
+  --surface-raised-hover: var(--background);
+  --press-scale: 1;
+  --elevation-card: 0 0 0 1px var(--foreground);
+  --glass: var(--popover);
+  --glass-sheen: transparent;
+  --glass-highlight: var(--border);
+  --glass-blur: 0px;
+  --glass-saturate: 1;
+  --glass-shadow: none;
+  --bar-blur-dim: 1;
+  --bar-blur-saturate: 1;
+  --modal-scrim: color-mix(in srgb, var(--foreground) 60%, transparent);
+
+  --scrollbar-thumb: var(--input);
+  --scrollbar-thumb-hover: var(--foreground);
+  --scrollbar-track: var(--muted);
+  --scrollbar-track-edge: var(--border);
+
+  --opacity-disabled: 0.5;
+  --opacity-icon: 1;
+  --stroke-width: 1px;
+  --focus-ring-width: 3px;
+  --touch-target-min: 3rem;
+  color-scheme: light;
+}
+
+[data-surface="ink"].dark {
+  --background: oklch(0.14 0 0);
+  --foreground: oklch(0.96 0.003 85);
+  color-scheme: dark;
+}
+
+/* No motion at all: a stale frame on e-ink ghosts, and every transition is a redraw. */
+[data-surface="ink"] {
+  --duration-control: 0ms;
+  --duration-overlay: 0ms;
+  --duration-drawer-settle: 0ms;
+  --duration-layer-exit: 0ms;
+}
+
+[data-surface="ink"] *,
+[data-surface="ink"] ::before,
+[data-surface="ink"] ::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+  backdrop-filter: none !important;
+}
+
+/* A pressed or selected state has to read without hue or a faint tint (WCAG 1.4.1, 1.4.11), so it
+   inverts: solid ink under paper-coloured text. The indicator is what moves, never a colour change. */
+[data-surface="ink"] [data-slot="toggle"][data-pressed] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+[data-surface="ink"]
+  [data-slot="tabs-list"]:not([data-variant="underline"])
+  [data-slot="tab-indicator"] {
+  background: var(--foreground);
+  box-shadow: none;
+}
+
+[data-surface="ink"]
+  [data-slot="tabs-list"]:not([data-variant="underline"])
+  [data-slot="tabs-tab"][data-active] {
+  color: var(--background);
+}
+
+/* The slider's handle is the one thing that has to be seen: solid, and a pixel wider than on colour
+   screens. The tinted fill beside it is redundant (the value is also printed), so it may stay faint. */
+[data-surface="ink"] [data-slot="slider"] {
+  --slider-thumb-width: 0.1875rem;
+}
+
+[data-surface="ink"] [data-slot="slider-thumb"] {
+  background: var(--foreground);
+}
+
+/* An avatar's fill alone is below 3:1 against the page: draw its boundary. */
+[data-surface="ink"] [data-slot="avatar"] {
+  box-shadow: 0 0 0 1px var(--foreground);
+}

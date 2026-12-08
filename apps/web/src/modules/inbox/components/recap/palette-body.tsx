@@ -114,12 +114,11 @@ function feedRowItems(
       onSelect={run(() => onOpenFeed(feed))}
     >
       <FeedFavicon
-        className="size-5 shrink-0"
+        className="size-5 shrink-0 rounded-[5px]"
         faviconUrl={feed.faviconUrl}
         feedUrl={feed.url}
         shape="squircle"
         siteUrl={feed.link}
-        squircleCornerRadius={5}
         title={feed.title || feed.url}
       />
       <span className="min-w-0 truncate">{feed.title || feed.url}</span>

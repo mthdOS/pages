@@ -19,10 +19,9 @@ import type { InboxFilter, InboxItem } from "@modules/articles/lib/api";
 const ITEM_INSET_CLASS = "mx-10.5";
 const ITEM_GUTTER_CLASS = "px-0";
 const ITEM_SEPARATOR_CLASS = "left-0 right-0";
-const ITEM_HOVER_RADIUS_PX = 20;
 const ITEM_HOVER_CORNER_SMOOTHING = 0.6;
 const ITEM_FOOTER_CORNERS = {
-  cornerRadius: "30%",
+  radiusClassName: "rounded-xl",
   cornerSmoothing: ITEM_HOVER_CORNER_SMOOTHING,
 } as const;
 
@@ -73,10 +72,7 @@ export const Item = memo(function Item({
     maxLines: summaryMaxLines,
     containerWidth,
   });
-  const hoverSurface = useSquircle<HTMLSpanElement>(
-    ITEM_HOVER_RADIUS_PX,
-    ITEM_HOVER_CORNER_SMOOTHING,
-  );
+  const hoverSurface = useSquircle<HTMLSpanElement>(ITEM_HOVER_CORNER_SMOOTHING);
   const selectItem = () => {
     onSelect(item);
   };
@@ -94,7 +90,7 @@ export const Item = memo(function Item({
     <Card
       aria-label={item.title || "Untitled article"}
       className={cn(
-        "group/inbox-item relative isolate w-auto cursor-pointer gap-0 overflow-visible rounded-none border-0 bg-transparent text-left shadow-none outline-none before:hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+        "group/inbox-item relative isolate w-auto cursor-pointer gap-0 overflow-visible rounded-none border-0 bg-transparent text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
         ITEM_INSET_CLASS,
       )}
       onClick={selectItem}
@@ -107,7 +103,7 @@ export const Item = memo(function Item({
       <span
         ref={hoverSurface.ref}
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-5 inset-y-0 -z-10 bg-accent opacity-0 transition-opacity duration-150 ease-out-quint group-hover/inbox-item:opacity-100"
+        className="pointer-events-none absolute -inset-x-5 inset-y-0 -z-10 rounded-[20px] bg-accent opacity-0 transition-opacity duration-150 ease-out-quint group-hover/inbox-item:opacity-100"
         style={hoverSurface.style}
       />
       <ItemSeparators isFirst={isFirst} showBottomSeparator={showBottomSeparator} />

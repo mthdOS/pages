@@ -7,7 +7,7 @@ import {
   ReceiptBillNativeIcon,
   ToggleNativeIcon,
   type BlodeNativeIcon,
-} from "@pages/ui/icons/blode-native";
+} from "@pages/ui/native/icons";
 
 type SettingsItem = {
   readonly id: string;

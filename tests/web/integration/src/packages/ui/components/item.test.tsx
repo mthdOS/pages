@@ -92,11 +92,13 @@ describe("Item", () => {
     expect(row()?.hasAttribute("data-selected")).toBe(true);
   });
 
-  test("draws squircle rows with a clip path instead of a border radius class", () => {
-    const { container } = render(<Item shape="squircle">Row</Item>);
+  test("clips rows to a squircle measured from the resolved --item-radius", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    const { container } = render(<Item>Row</Item>);
     const row = container.querySelector<HTMLElement>("[data-slot=item]");
 
-    expect(row?.className).not.toContain("rounded-(--item-radius)");
-    expect(row?.style.borderRadius).toBe("16px");
+    expect(row?.className).toContain("rounded-(--item-radius)");
+    expect(row?.style.clipPath).toMatch(/^path\('M/);
   });
 });
