@@ -36,7 +36,7 @@ const SLIDER_OVERSCROLL_LIMIT = 6;
 /**
  * Edge resistance for a held drag, on the Scrubber's rubber-band curve scaled to the limit above: while
  * the pointer is past either end of the row, `--slider-overscroll` carries the handle that way, and it
- * eases back on release. Off for reduced motion and the still-motion surfaces (ink).
+ * eases back on release. Off for reduced motion and the still-motion surfaces (`data-motion="still"`).
  */
 function useEdgeResistance(ref: React.RefObject<HTMLDivElement | null>): {
   onPointerDown: () => void;
@@ -53,7 +53,7 @@ function useEdgeResistance(ref: React.RefObject<HTMLDivElement | null>): {
       if (!dragging.current) return;
       const still =
         window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        root.closest('[data-surface="ink"],[data-motion="still"]') !== null;
+        root.closest('[data-motion="still"]') !== null;
       if (still) return;
       const rect = root.getBoundingClientRect();
       const past =
@@ -111,9 +111,6 @@ export function Slider({
   ...props
 }: SliderProps): React.ReactElement {
   const fraction = (value - min) / (max - min || 1);
-  // One block per step on ink (see ink.css), up to 20; finer scales stay a continuous fill.
-  const steps = Math.round((max - min) / step);
-  const segmented = steps > 1 && steps <= 20;
   const rootRef = useRef<HTMLDivElement>(null);
   const resistance = useEdgeResistance(rootRef);
 
@@ -123,7 +120,6 @@ export function Slider({
         "group/slider relative isolate flex h-(--control-md) w-full cursor-ew-resize select-none touch-none items-center rounded-lg bg-field text-base border border-(--field-edge) transition-[background-color] duration-(--duration-control) ease-out-quint [--slider-gutter:calc(var(--space-unit)*2)] [--slider-thumb-width:0.125rem] has-focus-visible:ring-(length:--focus-ring-width) has-focus-visible:ring-ring has-focus-visible:ring-offset-(length:--focus-ring-offset) has-focus-visible:ring-offset-background pointer-coarse:h-(--touch-target-min) data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm",
         className,
       )}
-      data-segmented={segmented ? "" : undefined}
       data-slot="slider"
       disabled={disabled}
       ref={rootRef}
@@ -134,11 +130,6 @@ export function Slider({
       value={value}
       onValueChange={(next) => onChange(next as number)}
       {...props}
-      style={
-        segmented
-          ? ({ ...props.style, "--slider-steps": steps } as React.CSSProperties)
-          : props.style
-      }
       onPointerDown={(event) => {
         resistance.onPointerDown();
         props.onPointerDown?.(event);

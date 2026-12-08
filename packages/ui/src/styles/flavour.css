@@ -1,0 +1,90 @@
+/*
+ * The reader flavour: how the base system is drawn when it follows a paper-and-ink reading app. It is
+ * built from the shade ladder in tokens.css and changes no component markup.
+ * - Rows, not cards: a list is full-bleed rows one --row-height tall, split by a hairline (--rule).
+ * - Selected means inverted: the row, tab or toggle you are on is a solid foreground fill under
+ *   background-coloured text, never a tint or a ring.
+ */
+
+/* Rows. Corners are square so a row can run to the edge of its container; the hairline is decorative, so it
+   sits at the quiet 22 step and the last row draws none. */
+:is(
+    [data-slot="item"],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="select-item"]
+  ) {
+  min-height: var(--row-height);
+  border-radius: 0;
+  border-bottom: var(--stroke-width) solid var(--rule);
+  padding-inline: var(--inset);
+}
+
+:is(
+    [data-slot="item"],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="select-item"]
+  ):last-child {
+  border-bottom-color: transparent;
+}
+
+/* Inverted selection: the highlighted or selected row, the active tab and the pressed toggle. */
+:is(
+    [data-slot="item"][data-selected],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="select-item"]
+  ):is([data-highlighted], [data-selected]) {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+[data-slot="item"][data-selected] [data-slot="item-description"] {
+  color: var(--shade-inverse-second);
+}
+
+[data-slot="toggle"][data-pressed] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+[data-slot="tabs-list"]:not([data-variant="underline"]) [data-slot="tab-indicator"] {
+  background: var(--foreground);
+  box-shadow: none;
+}
+
+[data-slot="tabs-list"]:not([data-variant="underline"]) [data-slot="tabs-tab"][data-active] {
+  color: var(--background);
+}
+
+/* Checked and unchecked have to read apart without hue: the unchecked row steps back to the secondary text
+   step while its box keeps full strength. On a touch screen the wrapping label is the whole target, a
+   full row tall. */
+:is(label, [data-slot="label"]):has(
+    :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked]
+  ) {
+  color: var(--muted-foreground);
+}
+
+@media (pointer: coarse) {
+  :is(label, [data-slot="label"]):has(
+      :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
+    ) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+  }
+}
+
+/* An unchecked box is a flat tile, which alone is too faint to find: it keeps a drawn edge at the 55 step
+   (4:1 on both themes) until it is checked, when the solid fill takes over. */
+:is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked] {
+  border-color: var(--shade-55);
+}

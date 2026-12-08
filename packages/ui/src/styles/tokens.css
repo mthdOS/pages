@@ -13,7 +13,7 @@
   --stroke-width: 1px;
   --focus-ring-width: 2px;
   --field-ring-width: 3px;
-  /* Field outline: invisible in the colour themes, drawn at 3:1 on the ink surface. */
+  /* Field outline: none; a field is a tile, set apart by its fill. */
   --field-edge: transparent;
   --focus-ring-offset: var(--stroke-width);
   --opacity-disabled: 0.64;
@@ -21,10 +21,6 @@
   /* 48: meets Material's 48dp and exceeds Apple's 44pt, so one value serves both. */
   --touch-target-min: 3rem;
 
-  /* Text-entry surface fill and its focus step: the cmd+k search field in pages. Tinting --foreground
-     flips with the theme, so one definition serves light and dark. */
-  --field: color-mix(in srgb, var(--foreground) 6%, transparent);
-  --field-focus: color-mix(in srgb, var(--foreground) 10%, transparent);
 
   /* Radius ramp: 4, 8, 12, 16, 24, 32 and full. The same steps exist in Material 3 Expressive's
      shape tokens (4, 8, 12, 16, 28/32) and sit on SwiftUI's 4pt grid, drawn as continuous corners.
@@ -118,17 +114,17 @@
   --popover-foreground: var(--foreground);
   --primary: color-mix(in oklab, var(--sumi-neutral-800) 96%, var(--background));
   --primary-foreground: var(--sumi-neutral-50);
-  --secondary: color-mix(in oklab, var(--sumi-black) 4%, transparent);
+  --secondary: var(--shade-10);
   --secondary-foreground: var(--foreground);
-  --muted: color-mix(in oklab, var(--sumi-black) 4%, transparent);
+  --muted: var(--shade-10);
   --muted-foreground: color-mix(in oklab, var(--foreground) 58%, var(--background));
   /* Placeholders, shortcuts, and inactive tabs: muted foreground at 72%. */
   --muted-subtle: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
   /* Opaque equivalent of --muted composited over the page (sRGB, like alpha blending). */
-  --muted-solid: color-mix(in srgb, var(--background), var(--sumi-black) 4%);
+  --muted-solid: var(--shade-10);
   /* Current-position indicators: scrubber preview tick, selection dots. */
   --highlight: var(--color-yamabuki-400);
-  --accent: color-mix(in oklab, var(--sumi-black) 4%, transparent);
+  --accent: var(--shade-10);
   --accent-foreground: var(--foreground);
   /* Roles follow the palette in palette.css: madder red stops, indigo informs, young leaf confirms,
      kerria gold cautions. */
@@ -170,18 +166,11 @@
   --elevation-popup:
     0 1px 2px color-mix(in srgb, var(--sumi-black) 12%, transparent),
     0 6px 16px -6px color-mix(in srgb, var(--sumi-black) 14%, transparent);
-  /* Tactile surfaces: a raised control or card is its ground lifted one step (white on paper), so the
-     whole face reads as an object, not just its edge. Hover and press darken it a step; it squeezes on press. */
-  --surface-raised: color-mix(in oklab, var(--background) 28%, var(--sumi-white));
-  --surface-raised-hover: color-mix(in oklab, var(--surface-raised) 94%, var(--sumi-black));
   --press-scale: 0.97;
-  /* Tactile edges replace outlines: there is no ring at all in the colour themes. A raised surface is its
-     fill lifted one step plus a crisp 1px contact drop; a card adds one short drop; never a big soft blur. */
-  --elevation-raised:
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 16%, transparent);
-  --elevation-card:
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 14%, transparent),
-    0 3px 4px -2px color-mix(in srgb, var(--sumi-black) 10%, transparent);
+  /* Flat: a raised control or card is a tile (its fill is the whole edge), so no drop shadows. The
+     zero shadow keeps the ring in a `shadow-*` list valid. Only objects that float (popups) cast one. */
+  --elevation-raised: 0 0 #0000;
+  --elevation-card: 0 0 #0000;
   --shadow-drop-1: color-mix(in srgb, var(--sumi-black) 8%, transparent);
   --shadow-drop-2: color-mix(in srgb, var(--sumi-black) 6%, transparent);
   --shadow-drop-3: color-mix(in srgb, var(--sumi-black) 5%, transparent);
@@ -195,7 +184,7 @@
   --sidebar-foreground: color-mix(in oklab, var(--foreground) 68%, var(--sidebar));
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--sumi-neutral-50);
-  --sidebar-accent: color-mix(in oklab, var(--sumi-black) 4%, transparent);
+  --sidebar-accent: var(--shade-10);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: color-mix(in oklab, var(--sumi-black) 6%, transparent);
   --sidebar-ring: var(--sumi-neutral-400);
@@ -211,8 +200,6 @@
 
 .dark {
   color-scheme: dark;
-  --field: color-mix(in srgb, var(--foreground) 6%, transparent);
-  --field-focus: color-mix(in srgb, var(--foreground) 10%, transparent);
   --background: color-mix(in srgb, var(--sumi-neutral-950) 95%, var(--sumi-white));
   --foreground: var(--sumi-neutral-100);
   --card: color-mix(in srgb, var(--background) 94%, var(--sumi-white));
@@ -221,14 +208,14 @@
   --popover-foreground: var(--sumi-neutral-100);
   --primary: var(--sumi-neutral-100);
   --primary-foreground: var(--sumi-neutral-800);
-  --secondary: color-mix(in oklab, var(--sumi-white) 4%, transparent);
+  --secondary: var(--shade-10);
   --secondary-foreground: var(--sumi-neutral-100);
-  --muted: color-mix(in oklab, var(--sumi-white) 4%, transparent);
+  --muted: var(--shade-10);
   --muted-foreground: color-mix(in srgb, var(--sumi-neutral-500) 90%, var(--sumi-white));
   --muted-subtle: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
-  --muted-solid: color-mix(in srgb, var(--background), var(--sumi-white) 4%);
+  --muted-solid: var(--shade-10);
   --highlight: var(--color-yamabuki-300);
-  --accent: color-mix(in oklab, var(--sumi-white) 4%, transparent);
+  --accent: var(--shade-10);
   --accent-foreground: var(--sumi-neutral-100);
   --destructive: color-mix(in srgb, var(--color-akane-500) 90%, var(--sumi-white));
   --destructive-foreground: var(--color-akane-400);
@@ -254,15 +241,6 @@
   --elevation-popup:
     0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent),
     0 6px 16px -6px color-mix(in srgb, var(--sumi-black) 56%, transparent);
-  /* Dark: the ground plus two steps for controls; hover is one step more. Never a glow. */
-  --surface-raised: color-mix(in srgb, var(--background) 92%, var(--sumi-white));
-  --surface-raised-hover: color-mix(in srgb, var(--background) 86%, var(--sumi-white));
-  /* Dark: one solid 0.5px outline lighter than the fill, a tight black drop, never a lit top edge. */
-  --elevation-raised:
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 60%, transparent);
-  --elevation-card:
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent),
-    0 3px 4px -2px color-mix(in srgb, var(--sumi-black) 50%, transparent);
   --shadow-drop-1: color-mix(in srgb, var(--sumi-white) 10%, transparent);
   --shadow-drop-2: color-mix(in srgb, var(--sumi-black) 40%, transparent);
   --shadow-drop-3: color-mix(in srgb, var(--sumi-black) 30%, transparent);
@@ -276,7 +254,7 @@
   --sidebar-foreground: color-mix(in srgb, var(--sumi-neutral-100) 64%, var(--sidebar));
   --sidebar-primary: var(--sumi-neutral-100);
   --sidebar-primary-foreground: var(--sumi-neutral-800);
-  --sidebar-accent: color-mix(in oklab, var(--sumi-white) 4%, transparent);
+  --sidebar-accent: var(--shade-10);
   --sidebar-accent-foreground: var(--sumi-neutral-100);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--sumi-neutral-400);
@@ -322,4 +300,25 @@
   --duration-overlay: 0ms;
   --duration-drawer-settle: 0ms;
   --duration-layer-exit: 0ms;
+}
+
+/* The shade ladder: six steps of the foreground over the page, so every role names a step, not a
+   percentage. 5 is a quiet band, 10 a tile (fields, raised controls, muted and hover fills), 17 a held or
+   focused tile, 22 a hairline between rows, 55 a drawn edge, 70 secondary text (4.5:1 on both themes).
+   Declared on :root and .dark so a nested .dark subtree re-resolves them against its own colours. */
+:root,
+.dark {
+  --shade-5: color-mix(in srgb, var(--background), var(--foreground) 5%);
+  --shade-10: color-mix(in srgb, var(--background), var(--foreground) 10%);
+  --shade-17: color-mix(in srgb, var(--background), var(--foreground) 17%);
+  --shade-22: color-mix(in srgb, var(--background), var(--foreground) 22%);
+  --shade-55: color-mix(in srgb, var(--background), var(--foreground) 55%);
+  --shade-70: color-mix(in srgb, var(--background), var(--foreground) 70%);
+  /* Secondary text on a row inverted to the foreground fill. */
+  --shade-inverse-second: color-mix(in srgb, var(--background) 78%, var(--foreground));
+  --rule: var(--shade-22);
+  --field: var(--shade-10);
+  --field-focus: var(--shade-17);
+  --surface-raised: var(--shade-10);
+  --surface-raised-hover: var(--shade-17);
 }
