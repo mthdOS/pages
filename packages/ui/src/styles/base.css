@@ -60,3 +60,26 @@ body::after {
     display: none;
   }
 }
+
+/* Reading text for long-form content: a justified, hyphenated serif column. A new paragraph is marked by a
+   first-line indent, not a gap, so the column stays one even grey block. `data-ragged` sets the edge left. */
+.reader-prose {
+  font-family: var(--font-serif);
+  font-size: var(--reader-size);
+  line-height: var(--reader-leading);
+  font-variation-settings: "opsz" 12;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.reader-prose[data-ragged] {
+  text-align: left;
+}
+
+.reader-prose p {
+  margin: 0;
+}
+
+.reader-prose p + p {
+  text-indent: var(--reader-indent);
+}

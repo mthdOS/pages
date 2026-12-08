@@ -52,6 +52,27 @@
   --layer-overlay: 50;
 
   --tracking-title: -0.012em;
+
+  /* Page rhythm, from Berry's reader: a 24px gutter at the page edge, a 16px inset inside a row or
+     control, and row heights that step in fours (44, 52, 84). Material's 16/24 margins and SwiftUI's 4pt
+     grid both land on these. --row-height is the 52px list row. */
+  --gutter-page: 1.5rem;
+  --inset: 1rem;
+  --row-height: calc(var(--space-unit) * 13);
+
+  /* Two type registers. UI is 17/22 with 15 meta, the size iOS draws body text at. Display is light and
+     tight: weight 300, -0.035em tracking, 1.04 leading. Counts take tabular-nums. */
+  --text-ui: 1.0625rem;
+  --text-ui-leading: 1.375rem;
+  --text-meta: 0.9375rem;
+  --text-meta-leading: 1.25rem;
+  --tracking-display: -0.035em;
+  --leading-display: 1.04;
+  --weight-display: 300;
+  /* Reading text: 19.5/27 serif, justified and hyphenated, a 1.3em first-line indent and no paragraph gap. */
+  --reader-size: 1.21875rem;
+  --reader-leading: 1.6875rem;
+  --reader-indent: 1.3em;
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);

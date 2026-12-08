@@ -161,6 +161,14 @@
   --color-muted-solid: var(--muted-solid);
   --color-muted-subtle: var(--muted-subtle);
   --tracking-title: var(--tracking-title);
+  --tracking-display: var(--tracking-display);
+  --leading-display: var(--leading-display);
+  --text-ui: var(--text-ui);
+  --text-ui--line-height: var(--text-ui-leading);
+  --text-meta: var(--text-meta);
+  --text-meta--line-height: var(--text-meta-leading);
+  --spacing-gutter: var(--gutter-page);
+  --spacing-inset: var(--inset);
   --ease-out-quint: var(--ease-out-quint);
   --ease-standard: var(--ease-standard);
   --ease-drawer: var(--ease-drawer);

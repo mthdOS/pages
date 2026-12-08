@@ -19,25 +19,37 @@
   --warmth: 0;
   --grain: 0;
 
+  /* The ink ladder: six steps of one ink over the page, so every role names a step instead of a percentage.
+     5 and 10 are quiet fills, 17 a held or focused fill, 22 a decorative rule between rows, 55 the edge of
+     a control (3:1 or better on every tone), 70 secondary text (4.5:1 or better). 100 is --foreground. */
+  --ink-5: color-mix(in srgb, var(--background), var(--foreground) 5%);
+  --ink-10: color-mix(in srgb, var(--background), var(--foreground) 10%);
+  --ink-17: color-mix(in srgb, var(--background), var(--foreground) 17%);
+  --ink-22: color-mix(in srgb, var(--background), var(--foreground) 22%);
+  --ink-55: color-mix(in srgb, var(--background), var(--foreground) 55%);
+  --ink-70: color-mix(in srgb, var(--background), var(--foreground) 70%);
+  /* Secondary text on an inverted (foreground-filled) row. */
+  --ink-inverse-second: color-mix(in srgb, var(--background) 78%, var(--foreground));
+
   /* Opaque equivalents of the translucent fills, composited over the page. */
   --card: var(--background);
   --popover: var(--background);
   --sidebar: var(--background);
-  --muted: color-mix(in srgb, var(--background), var(--foreground) 8%);
+  --muted: var(--ink-10);
   --secondary: var(--muted);
   --accent: var(--muted);
   --sidebar-accent: var(--muted);
   --field: var(--muted);
   --field-edge: var(--input);
-  --field-focus: color-mix(in srgb, var(--background), var(--foreground) 14%);
+  --field-focus: var(--ink-17);
   --muted-solid: var(--muted);
-  --muted-foreground: color-mix(in srgb, var(--background), var(--foreground) 78%);
-  --muted-subtle: color-mix(in srgb, var(--background), var(--foreground) 62%);
+  --muted-foreground: var(--ink-70);
+  --muted-subtle: var(--ink-70);
 
   /* Boundaries at 3:1 or better; the colour themes' 8% hairlines vanish on a dithered panel. */
-  --border: color-mix(in srgb, var(--background), var(--foreground) 45%);
+  --border: var(--ink-55);
   --sidebar-border: var(--border);
-  --input: color-mix(in srgb, var(--background), var(--foreground) 58%);
+  --input: var(--ink-55);
   --ring: var(--foreground);
   --sidebar-ring: var(--foreground);
 
@@ -51,9 +63,9 @@
   /* Status as lightness steps of one grey; an icon or label carries the meaning. */
   --destructive: color-mix(in srgb, var(--background), var(--foreground) 92%);
   --destructive-foreground: var(--foreground);
-  --info: color-mix(in srgb, var(--background), var(--foreground) 70%);
+  --info: var(--ink-70);
   --info-foreground: var(--foreground);
-  --success: color-mix(in srgb, var(--background), var(--foreground) 55%);
+  --success: var(--ink-55);
   --success-foreground: var(--foreground);
   --warning: color-mix(in srgb, var(--background), var(--foreground) 35%);
   --warning-foreground: var(--foreground);
@@ -211,4 +223,93 @@
 [data-surface="ink"]
   :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked] {
   border-color: var(--foreground);
+}
+
+/* Rows, not cards. A list is full-bleed rows one --row-height tall, split by a decorative hairline at
+   the 22 step and drawn with no corners; the row you are on is inverted, never tinted or ringed. This
+   covers list items, menu rows, and select options. */
+[data-surface="ink"] {
+  --menu-item-height: var(--row-height);
+  --item-radius: 0px;
+  --item-padding: var(--inset);
+}
+
+[data-surface="ink"]
+  :is(
+    [data-slot="item"],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="select-item"]
+  ) {
+  min-height: var(--row-height);
+  border-radius: 0;
+  border-bottom: var(--stroke-width) solid var(--ink-22);
+  padding-inline: var(--inset);
+}
+
+[data-surface="ink"]
+  :is(
+    [data-slot="item"],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="select-item"]
+  ):last-child {
+  border-bottom-color: transparent;
+}
+
+[data-surface="ink"]
+  :is(
+    [data-slot="item"][data-selected],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="select-item"]
+  ):is([data-highlighted], [data-selected]) {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+[data-surface="ink"] [data-slot="item"][data-selected] [data-slot="item-description"] {
+  color: var(--ink-inverse-second);
+}
+
+/* A slider on ink is a row of dots, one per step, along the foot of the row: lit up to the value, dim after.
+   A press on any step sets it. There is no fill, no thumb and no end cap, so nothing draws an edge across
+   the label and value above, and the last step is a dot like the rest. The gradient is written out on each
+   element because a custom property holding var(--dot-color) would resolve at the row, not the indicator. */
+[data-surface="ink"] [data-slot="slider"][data-segmented] {
+  --slider-gutter: 0px;
+  --dot-color: var(--ink-55);
+  container-type: inline-size;
+  overflow: hidden;
+  background-image: radial-gradient(
+    circle at 50% calc(100% - var(--space-unit) * 2),
+    var(--dot-color) calc(var(--space-unit) * 0.75),
+    transparent calc(var(--space-unit) * 0.75 + 0.5px)
+  );
+  background-size: calc(100% / var(--slider-steps)) 100%;
+  background-repeat: repeat-x;
+}
+
+/* The indicator stops being a block: it is the lit dots, clipped to the value's width. */
+[data-surface="ink"] [data-slot="slider"][data-segmented] [data-slot="slider-indicator"] {
+  --dot-color: var(--foreground);
+  background-color: transparent;
+  background-image: radial-gradient(
+    circle at 50% calc(100% - var(--space-unit) * 2),
+    var(--dot-color) calc(var(--space-unit) * 0.75),
+    transparent calc(var(--space-unit) * 0.75 + 0.5px)
+  );
+  background-size: calc(100cqw / var(--slider-steps)) 100%;
+  background-repeat: repeat-x;
+  transition: none;
+}
+
+[data-surface="ink"] [data-slot="slider"][data-segmented] [data-slot="slider-thumb"] {
+  display: none;
 }

@@ -111,6 +111,9 @@ export function Slider({
   ...props
 }: SliderProps): React.ReactElement {
   const fraction = (value - min) / (max - min || 1);
+  // One block per step on ink (see ink.css), up to 20; finer scales stay a continuous fill.
+  const steps = Math.round((max - min) / step);
+  const segmented = steps > 1 && steps <= 20;
   const rootRef = useRef<HTMLDivElement>(null);
   const resistance = useEdgeResistance(rootRef);
 
@@ -120,6 +123,7 @@ export function Slider({
         "group/slider relative isolate flex h-(--control-md) w-full cursor-ew-resize select-none touch-none items-center rounded-lg bg-field text-base border border-(--field-edge) transition-[background-color] duration-(--duration-control) ease-out-quint [--slider-gutter:calc(var(--space-unit)*2)] [--slider-thumb-width:0.125rem] has-focus-visible:ring-(length:--focus-ring-width) has-focus-visible:ring-ring has-focus-visible:ring-offset-(length:--focus-ring-offset) has-focus-visible:ring-offset-background pointer-coarse:h-(--touch-target-min) data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled) sm:text-sm",
         className,
       )}
+      data-segmented={segmented ? "" : undefined}
       data-slot="slider"
       disabled={disabled}
       ref={rootRef}
@@ -130,6 +134,11 @@ export function Slider({
       value={value}
       onValueChange={(next) => onChange(next as number)}
       {...props}
+      style={
+        segmented
+          ? ({ ...props.style, "--slider-steps": steps } as React.CSSProperties)
+          : props.style
+      }
       onPointerDown={(event) => {
         resistance.onPointerDown();
         props.onPointerDown?.(event);
