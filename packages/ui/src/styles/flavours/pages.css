@@ -106,6 +106,20 @@
   --color-mizu-foreground: var(--mizu-foreground);
 }
 
+/* Shape: 4, 8, 12, 16, 24 and 32, drawn as continuous corners, and full capsules. */
+[data-flavour~="pages"] {
+  --corner-xs: 0.25rem;
+  --corner-sm: 0.25rem;
+  --corner-md: 0.5rem;
+  --corner-lg: 0.5rem;
+  --corner-xl: 0.75rem;
+  --corner-2xl: 1rem;
+  --corner-3xl: 1.5rem;
+  --corner-4xl: 2rem;
+  --corner-pill: 9999px;
+  --corner-full: 9999px;
+}
+
 /* Light, and any element of this flavour that is not itself dark. */
 [data-flavour~="pages"]:not(.dark) {
   --warmth: 1;

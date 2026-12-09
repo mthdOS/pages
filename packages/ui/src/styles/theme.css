@@ -12,7 +12,7 @@
   --radius-3xl: var(--corner-3xl);
   --radius-4xl: var(--corner-4xl);
   /* Concentric inner radius for content inside a 1px-bordered rounded-2xl surface. */
-  --radius-2xl-inner: calc(var(--corner-2xl) - var(--stroke-width));
+  --radius-2xl-inner: max(0px, calc(var(--corner-2xl) - var(--stroke-width)));
 }
 
 /* Keep these in sync with BREAKPOINTS in packages/ui/src/hooks/use-media.ts. */

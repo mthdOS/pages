@@ -7,8 +7,9 @@ import type { ElementEntry } from "./elements";
 
 // Shared with components/meter.tsx so both paths carry identical classes.
 const ROOT = "flex w-full flex-col gap-2";
-const TRACK = "block h-2 w-full overflow-hidden rounded-full bg-input";
-const INDICATOR = "rounded-full bg-primary transition-[width] duration-(--duration-layer-exit)";
+const TRACK = "block h-2 w-full overflow-hidden rounded-(--corner-full) bg-input";
+const INDICATOR =
+  "rounded-(--corner-full) bg-primary transition-[width] duration-(--duration-layer-exit)";
 
 export const rootClass = (className?: ClassValue): string => cn(ROOT, className);
 export const trackClass = (className?: ClassValue): string => cn(TRACK, className);

@@ -15,7 +15,7 @@
 
 *::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
-  border-radius: 9999px;
+  border-radius: var(--corner-full);
   background-color: var(--scrollbar-thumb);
   background-clip: padding-box;
 }
@@ -138,7 +138,7 @@
 }
 
 [data-slot="scroll-area-thumb"] {
-  border-radius: 9999px;
+  border-radius: var(--corner-full);
   background-color: var(--scrollbar-thumb);
   transition: background-color var(--duration-control) var(--ease-out-quint);
 }

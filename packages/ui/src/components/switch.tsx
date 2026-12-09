@@ -13,7 +13,7 @@ function SwitchReact({ className, ...props }: SwitchProps): React.ReactElement {
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "relative inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) transition-colors duration-(--duration-overlay) [--thumb-size:--spacing(5)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-disabled:cursor-not-allowed data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(4)]",
+        "relative inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-(--corner-full) p-px outline-none pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) transition-colors duration-(--duration-overlay) [--thumb-size:--spacing(5)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-disabled:cursor-not-allowed data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(4)]",
         className,
       )}
       data-slot="switch"
@@ -21,7 +21,7 @@ function SwitchReact({ className, ...props }: SwitchProps): React.ReactElement {
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none block h-full w-[calc(var(--thumb-size)+var(--thumb-grow,0px))] pointer-fine:in-[[role=switch]:hover,[data-slot=label]:hover,[data-slot=field-label]:hover]:not-data-disabled:[--thumb-grow:2px] in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:not-data-disabled:[--thumb-grow:4px]! rounded-(--thumb-size) bg-(--thumb) [transition:margin_.15s,width_.15s] motion-reduce:transition-none data-checked:ms-[calc(var(--thumb-size)-4px-var(--thumb-grow,0px))]",
+          "pointer-events-none block h-full w-[calc(var(--thumb-size)+var(--thumb-grow,0px))] pointer-fine:in-[[role=switch]:hover,[data-slot=label]:hover,[data-slot=field-label]:hover]:not-data-disabled:[--thumb-grow:2px] in-[[role=switch]:active,[data-slot=label]:active,[data-slot=field-label]:active]:not-data-disabled:[--thumb-grow:4px]! rounded-[min(var(--thumb-size),var(--corner-full))] bg-(--thumb) [transition:margin_.15s,width_.15s] motion-reduce:transition-none data-checked:ms-[calc(var(--thumb-size)-4px-var(--thumb-grow,0px))]",
         )}
         data-slot="switch-thumb"
       />

@@ -47,7 +47,7 @@ export const menuPopupVariants = cva("", {
     shape: {
       default: "[--menu-item-radius:var(--popup-item-radius)] [--menu-radius:var(--radius-lg)]",
       /** Fully rounded items, with the popup radius derived from the item height. */
-      pill: "[--menu-item-radius:min(calc(var(--menu-item-height)/2),var(--corner-pill))] [--menu-radius:calc(var(--menu-item-radius)+--spacing(1)+1px)]",
+      pill: "[--menu-item-radius:min(calc(var(--menu-item-height)/2),var(--corner-pill))] [--menu-radius:calc(var(--menu-item-radius)+(--spacing(1)+1px)*sign(var(--menu-item-radius)))]",
     },
     size: {
       /** 32px items, 28px from `sm`, and 44px on a coarse pointer at any width. */
@@ -201,10 +201,10 @@ export function MenuCheckboxItem({
         <>
           <span className="col-start-1">{children}</span>
           <MenuPrimitive.CheckboxItemIndicator
-            className="inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-colors duration-(--duration-control) [--thumb-size:--spacing(4)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(3)]"
+            className="inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-(--corner-full) p-px outline-none transition-colors duration-(--duration-control) [--thumb-size:--spacing(4)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-(--opacity-disabled) sm:[--thumb-size:--spacing(3)]"
             keepMounted
           >
-            <span className="pointer-events-none block aspect-square h-full in-[[data-slot=menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)] rounded-(--thumb-size) bg-(--thumb) [transition:translate_var(--duration-control),border-radius_var(--duration-control),scale_.1s_.1s,transform-origin_var(--duration-control)]" />
+            <span className="pointer-events-none block aspect-square h-full in-[[data-slot=menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=menu-checkbox-item]:active]:rounded-[min(var(--thumb-size),var(--corner-full))/min(calc(var(--thumb-size)*1.10),var(--corner-full))] rounded-[min(var(--thumb-size),var(--corner-full))] bg-(--thumb) [transition:translate_var(--duration-control),border-radius_var(--duration-control),scale_.1s_.1s,transform-origin_var(--duration-control)]" />
           </MenuPrimitive.CheckboxItemIndicator>
         </>
       ) : (

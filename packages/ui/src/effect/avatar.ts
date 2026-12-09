@@ -6,9 +6,9 @@ import { cn } from "../lib/utils";
 
 // Shared with components/avatar.tsx so both paths carry identical classes.
 const ROOT =
-  "inline-flex size-8 shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-background align-middle font-medium text-xs";
+  "inline-flex size-8 shrink-0 select-none items-center justify-center overflow-hidden rounded-(--corner-full) bg-background align-middle font-medium text-xs";
 const IMAGE = "size-full object-cover";
-const FALLBACK = "flex size-full items-center justify-center rounded-full bg-muted";
+const FALLBACK = "flex size-full items-center justify-center rounded-(--corner-full) bg-muted";
 
 export const rootClass = (className?: string): string => cn(ROOT, className);
 export const imageClass = (className?: string): string => cn(IMAGE, className);

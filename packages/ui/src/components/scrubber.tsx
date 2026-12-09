@@ -326,7 +326,7 @@ export function Scrubber({
         <div aria-hidden className="absolute inset-0" data-slot="scrubber-field" ref={fieldRef}>
           {Array.from({ length: slots }, (_, slot) => (
             <span
-              className="pointer-events-none absolute top-1/2 h-2 w-[calc(var(--stroke-width)*3)] rounded-full bg-foreground opacity-16 data-preview:bg-highlight"
+              className="pointer-events-none absolute top-1/2 h-2 w-[calc(var(--stroke-width)*3)] rounded-(--corner-full) bg-foreground opacity-16 data-preview:bg-highlight"
               data-slot="scrubber-tick"
               // oxlint-disable-next-line react/no-array-index-key -- a slot is a position, stable for a given width
               key={slot}
@@ -338,7 +338,7 @@ export function Scrubber({
           ))}
           {separators.map((index, position) => (
             <span
-              className="pointer-events-none absolute top-1/2 -mt-1.5 h-3 w-px rounded-full bg-foreground opacity-32"
+              className="pointer-events-none absolute top-1/2 -mt-1.5 h-3 w-px rounded-(--corner-full) bg-foreground opacity-32"
               data-slot="scrubber-separator"
               key={index}
               ref={(node) => {

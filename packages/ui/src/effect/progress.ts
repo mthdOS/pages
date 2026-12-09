@@ -7,7 +7,7 @@ import type { ElementEntry } from "./elements";
 
 // Shared with components/progress.tsx so both paths carry identical classes.
 const ROOT = "flex w-full flex-col gap-2";
-const TRACK = "block h-1.5 w-full overflow-hidden rounded-full bg-input";
+const TRACK = "block h-1.5 w-full overflow-hidden rounded-(--corner-full) bg-input";
 const INDICATOR = "bg-primary transition-[width] duration-(--duration-layer-exit)";
 
 export const rootClass = (className?: ClassValue): string => cn(ROOT, className);

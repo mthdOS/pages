@@ -29,7 +29,7 @@ body {
 
 :root {
   /* Item radius inside a rounded-lg popup: popup radius - p-1 padding - 1px border (3px). */
-  --popup-item-radius: calc(var(--corner-lg) - 0.25rem - var(--stroke-width));
+  --popup-item-radius: max(0px, calc(var(--corner-lg) - 0.25rem - var(--stroke-width)));
 }
 
 /* Reduced motion: Base UI popups slide and scale through `scale` and `translate` on their

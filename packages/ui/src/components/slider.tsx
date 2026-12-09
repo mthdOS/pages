@@ -178,7 +178,7 @@ export function Slider({
           <SliderPrimitive.Thumb
             aria-label={ariaLabel ?? label}
             getAriaValueText={(formatted, current) => formatValue(current ?? Number(formatted))}
-            className="h-[calc(100%-var(--slider-gutter)*2)] w-(--slider-thumb-width) rounded-full bg-foreground/30 outline-none transition-[inset-inline-start,background-color] duration-(--duration-overlay) ease-out-quint group-has-focus-visible/slider:bg-foreground group-data-dragging/slider:bg-foreground group-data-dragging/slider:transition-[background-color] motion-reduce:transition-none pointer-fine:group-hover/slider:bg-foreground/50"
+            className="h-[calc(100%-var(--slider-gutter)*2)] w-(--slider-thumb-width) rounded-(--corner-full) bg-foreground/30 outline-none transition-[inset-inline-start,background-color] duration-(--duration-overlay) ease-out-quint group-has-focus-visible/slider:bg-foreground group-data-dragging/slider:bg-foreground group-data-dragging/slider:transition-[background-color] motion-reduce:transition-none pointer-fine:group-hover/slider:bg-foreground/50"
             data-slot="slider-thumb"
             index={0}
           />

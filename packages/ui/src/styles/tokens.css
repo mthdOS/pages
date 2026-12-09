@@ -20,20 +20,23 @@
   /* 48: meets Material's 48dp and exceeds Apple's 44pt, so one value serves both. */
   --touch-target-min: 3rem;
 
-  /* Radius ramp: 4, 8, 12, 16, 24, 32 and full. The same steps exist in Material 3 Expressive's
-     shape tokens (4, 8, 12, 16, 28/32) and sit on SwiftUI's 4pt grid, drawn as continuous corners.
-     xs and md alias the nearest step rather than adding 2px and 6px values no platform has. */
-  --corner-xs: 0.25rem;
-  --corner-sm: 0.25rem;
-  --corner-md: 0.5rem;
-  --corner-lg: 0.5rem;
-  --corner-xl: 0.75rem;
-  --corner-2xl: 1rem;
-  --corner-3xl: 1.5rem;
-  --corner-4xl: 2rem;
-  /* The capsule role: buttons, pill tabs and toolbars, pill menus. Huge is a full capsule; a flavour sets a
-     real radius to square them off. */
-  --corner-pill: 9999px;
+  /* Radius ramp. The base is square: every corner is 0. A flavour sets the ramp it wants (pages uses 4, 8,
+     12, 16, 24 and 32, the steps Material 3 Expressive and SwiftUI share). Concentric maths elsewhere
+     (popup radius = item radius + padding + border) stays valid at 0. */
+  --corner-xs: 0;
+  --corner-sm: 0;
+  --corner-md: 0;
+  --corner-lg: 0;
+  --corner-xl: 0;
+  --corner-2xl: 0;
+  --corner-3xl: 0;
+  --corner-4xl: 0;
+  /* The capsule role: buttons, pill tabs and toolbars, pill menus. A flavour sets a huge value for a full
+     capsule, or a real radius to soften them. */
+  --corner-pill: 0;
+  /* Circles and tracks: avatars, radios, switch thumbs, meters, scrollbar thumbs. 0 squares them; a flavour
+     sets a huge value for true circles. */
+  --corner-full: 0;
 
   --control-2xs: calc(var(--space-unit) * 6);
   --control-xs: calc(var(--space-unit) * 7);
@@ -124,21 +127,21 @@
   /* Opaque equivalent of --muted composited over the page (sRGB, like alpha blending). */
   --muted-solid: var(--shade-10);
   /* Current-position indicators: scrubber preview tick, selection dots. */
-  --highlight: oklch(0.73 0.123 76);
+  --highlight: oklch(0.73 0 0);
   --accent: var(--shade-10);
   --accent-foreground: var(--foreground);
-  /* Status roles: red stops, blue informs, green confirms, amber cautions. A flavour may re-point them at
-     its own palette. */
-  --destructive: oklch(0.65 0.189 27);
-  --destructive-foreground: oklch(0.49 0.16 27);
+  /* Status roles, achromatic in the base: they differ by lightness and by the icon and label beside them,
+     never by hue alone. A flavour gives them colour (pages and studio do). */
+  --destructive: oklch(0.25 0 0);
+  --destructive-foreground: oklch(0.25 0 0);
   /* Text on a saturated solid fill (destructive button, badge): white in both themes. */
   --solid-foreground: var(--paper);
-  --info: oklch(0.65 0.11 255);
-  --info-foreground: oklch(0.49 0.094 255);
-  --success: oklch(0.65 0.096 131.1);
-  --success-foreground: oklch(0.49 0.073 131.1);
-  --warning: oklch(0.73 0.123 76);
-  --warning-foreground: oklch(0.49 0.083 76);
+  --info: oklch(0.45 0 0);
+  --info-foreground: oklch(0.4 0 0);
+  --success: oklch(0.55 0 0);
+  --success-foreground: oklch(0.4 0 0);
+  --warning: oklch(0.65 0 0);
+  --warning-foreground: oklch(0.4 0 0);
   /* Reader ink: sumi with a trace of warmth, a step softer than --foreground so long reads sit
      on the page instead of glaring. Headings take the stronger ink. */
   --reader-ink: oklch(0.285 0.011 72);
@@ -211,17 +214,17 @@
   --muted-foreground: color-mix(in srgb, var(--neutral-500) 90%, var(--paper));
   --muted-subtle: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
   --muted-solid: var(--shade-10);
-  --highlight: oklch(0.819 0.13 76);
+  --highlight: oklch(0.82 0 0);
   --accent: var(--shade-10);
   --accent-foreground: var(--neutral-100);
-  --destructive: color-mix(in srgb, oklch(0.65 0.189 27) 90%, var(--paper));
-  --destructive-foreground: oklch(0.73 0.133 27);
-  --info: oklch(0.65 0.11 255);
-  --info-foreground: oklch(0.73 0.083 255);
-  --success: oklch(0.65 0.096 131.1);
-  --success-foreground: oklch(0.73 0.108 131.1);
-  --warning: oklch(0.73 0.123 76);
-  --warning-foreground: oklch(0.819 0.13 76);
+  --destructive: oklch(0.4 0 0);
+  --destructive-foreground: oklch(0.85 0 0);
+  --info: oklch(0.6 0 0);
+  --info-foreground: oklch(0.85 0 0);
+  --success: oklch(0.7 0 0);
+  --success-foreground: oklch(0.85 0 0);
+  --warning: oklch(0.75 0 0);
+  --warning-foreground: oklch(0.85 0 0);
   --reader-ink: oklch(0.885 0.009 80);
   --reader-ink-strong: oklch(0.935 0.007 80);
   --bar-blur-dim: 0.84;
