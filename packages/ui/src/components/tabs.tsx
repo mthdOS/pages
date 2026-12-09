@@ -58,7 +58,7 @@ export function TabsList({
           "relative z-0 flex w-fit items-center justify-center text-muted-foreground",
           "data-[orientation=vertical]:flex-col",
           variant === "pill"
-            ? "inline-flex gap-0 rounded-full border border-(--field-edge) bg-muted p-1"
+            ? "inline-flex gap-0 rounded-(--corner-pill) border border-(--field-edge) bg-muted p-1"
             : variant === "default"
               ? "gap-x-0.5 rounded-lg border border-(--field-edge) bg-muted p-0.5 text-muted-subtle"
               : "data-[orientation=vertical]:px-1 data-[orientation=horizontal]:py-1 *:data-[slot=tabs-tab]:hover:bg-accent",
@@ -76,7 +76,7 @@ export function TabsList({
             variant === "underline"
               ? "z-10 bg-primary data-[orientation=horizontal]:h-0.5 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:-translate-x-px data-[orientation=horizontal]:translate-y-px"
               : variant === "pill"
-                ? "-z-1 rounded-full bg-background shadow-sm/8 dark:bg-input"
+                ? "-z-1 rounded-[max(0px,calc(var(--corner-pill)-0.25rem-var(--stroke-width)))] bg-background shadow-sm/8 dark:bg-input"
                 : "-z-1 rounded-md bg-background shadow-sm/5 dark:bg-input",
           )}
           data-slot="tab-indicator"
@@ -103,7 +103,7 @@ export function TabsTab({
       className={cn(
         "relative flex cursor-pointer items-center justify-center whitespace-nowrap font-medium outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
         variant === "pill"
-          ? "z-[1] h-(--control-md) select-none sm:h-(--control-sm) rounded-full px-4 text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled)"
+          ? "z-[1] h-(--control-md) select-none sm:h-(--control-sm) rounded-[max(0px,calc(var(--corner-pill)-0.25rem-var(--stroke-width)))] px-4 text-base text-muted-foreground hover:text-foreground/70 data-active:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-(length:--focus-ring-offset) focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-(--opacity-disabled)"
           : cn(
               "shrink-0 grow rounded-md border border-transparent text-base hover:text-muted-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-active:text-foreground sm:text-sm",
               segmentedControlItemLayoutClassName,

@@ -36,7 +36,7 @@ export const buttonVariants = cva(
       shape: {
         default: "",
         /** Capsule ends. */
-        pill: "rounded-full",
+        pill: "rounded-(--corner-pill)",
       },
       variant: {
         default:

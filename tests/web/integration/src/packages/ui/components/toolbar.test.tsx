@@ -9,7 +9,7 @@ describe("Toolbar", () => {
     expect(toolbarVariants({ variant: "default" })).toContain("bg-raised");
     expect(toolbarVariants({ variant: "ghost" })).not.toContain("bg-");
     expect(toolbarVariants({ variant: "pill" })).toContain("bg-muted-solid");
-    expect(toolbarVariants({ variant: "pill" })).toContain("rounded-full");
+    expect(toolbarVariants({ variant: "pill" })).toContain("rounded-(--corner-pill)");
   });
 
   test("renders a labelled toolbar with an inset separator", () => {

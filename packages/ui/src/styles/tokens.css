@@ -1,5 +1,3 @@
-@import "./palette.css";
-
 /*
  * Design values: deliberate deviations from the tactile-design rules, kept on purpose.
  * - --corner-3xl and --corner-4xl stay as the ends of the radius ramp (rounded-3xl, rounded-4xl)
@@ -8,19 +6,19 @@
  *   concentric radius maths (outer radius = inner radius + stroke), so changing it moves every corner.
  */
 
-:root {
+:root,
+[data-flavour] {
   --space-unit: 0.25rem;
   --stroke-width: 1px;
   --focus-ring-width: 2px;
   --field-ring-width: 3px;
-  /* Field outline: none; a field is a tile, set apart by its fill. */
-  --field-edge: transparent;
+  /* Field outline. A flavour may set it to transparent so a field is a tile, set apart by its fill. */
+  --field-edge: var(--input);
   --focus-ring-offset: var(--stroke-width);
   --opacity-disabled: 0.64;
   --opacity-icon: 0.8;
   /* 48: meets Material's 48dp and exceeds Apple's 44pt, so one value serves both. */
   --touch-target-min: 3rem;
-
 
   /* Radius ramp: 4, 8, 12, 16, 24, 32 and full. The same steps exist in Material 3 Expressive's
      shape tokens (4, 8, 12, 16, 28/32) and sit on SwiftUI's 4pt grid, drawn as continuous corners.
@@ -33,6 +31,9 @@
   --corner-2xl: 1rem;
   --corner-3xl: 1.5rem;
   --corner-4xl: 2rem;
+  /* The capsule role: buttons, pill tabs and toolbars, pill menus. Huge is a full capsule; a flavour sets a
+     real radius to square them off. */
+  --corner-pill: 9999px;
 
   --control-2xs: calc(var(--space-unit) * 6);
   --control-xs: calc(var(--space-unit) * 7);
@@ -76,24 +77,24 @@
   --layer-raised: 1;
   --layer-float: 10;
 
-  /* Paper warmth: neutrals carry a brown-black (sumi ink) hue instead of pure grey. --warmth scales
-     the chroma, 0 for neutral grey and 1 as designed, so a reader can tune it like Berry's Warmth. */
-  --warmth: 1;
+  /* Neutral ramp. --warmth scales the chroma of every neutral: 0 is pure grey (the default) and a flavour
+     raises it to tint paper and ink toward --ink-hue and --paper-hue. Everything below, from borders to
+     shadows, is mixed from --ink and --paper, so one knob retunes the whole system. */
+  --warmth: 0;
   --ink-hue: 62;
-  --sumi-neutral-50: oklch(98.5% calc(0.004 * var(--warmth)) var(--ink-hue));
-  --sumi-neutral-100: oklch(97% calc(0.005 * var(--warmth)) var(--ink-hue));
-  --sumi-neutral-400: oklch(70.8% calc(0.01 * var(--warmth)) var(--ink-hue));
-  --sumi-neutral-500: oklch(55.6% calc(0.012 * var(--warmth)) var(--ink-hue));
-  --sumi-neutral-800: oklch(26.9% calc(0.012 * var(--warmth)) var(--ink-hue));
-  --sumi-neutral-950: oklch(14.5% calc(0.01 * var(--warmth)) var(--ink-hue));
-  /* Ink and paper stand in for black and white in every tint and shadow, so borders, fills and
-     drops pick up the same warmth. */
-  --sumi-black: oklch(16% calc(0.012 * var(--warmth)) var(--ink-hue));
-  --sumi-white: oklch(99% calc(0.006 * var(--warmth)) 85);
+  --paper-hue: 85;
+  --neutral-50: oklch(98.5% calc(0.004 * var(--warmth)) var(--ink-hue));
+  --neutral-100: oklch(97% calc(0.005 * var(--warmth)) var(--ink-hue));
+  --neutral-400: oklch(70.8% calc(0.01 * var(--warmth)) var(--ink-hue));
+  --neutral-500: oklch(55.6% calc(0.012 * var(--warmth)) var(--ink-hue));
+  --neutral-800: oklch(26.9% calc(0.012 * var(--warmth)) var(--ink-hue));
+  --neutral-950: oklch(14.5% calc(0.01 * var(--warmth)) var(--ink-hue));
+  --ink: oklch(16% calc(0.012 * var(--warmth)) var(--ink-hue));
+  --paper: oklch(99% calc(0.006 * var(--warmth)) var(--paper-hue));
   /* Paper grain, 0 to 1: opacity of the noise laid over the page (see base.css). Off by default. */
   --grain: 0;
 
-  --modal-scrim: color-mix(in oklab, var(--sumi-black) 32%, transparent);
+  --modal-scrim: color-mix(in oklab, var(--ink) 32%, transparent);
 
   /* One stroke weight for icons beside text (2.5 of 24 reads as 1.7px at 16px): matches medium and
      semibold UI text, so a plus beside "Import" is as heavy as the word. */
@@ -106,14 +107,14 @@
     "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     monospace;
   --font-code: var(--font-mono);
-  --background: oklch(0.971 0.005 78.298);
-  --foreground: color-mix(in oklab, var(--sumi-neutral-800) 92%, var(--background));
-  --card: color-mix(in oklab, var(--background) 78%, var(--sumi-white));
+  --background: oklch(0.971 calc(0.005 * var(--warmth)) var(--paper-hue));
+  --foreground: color-mix(in oklab, var(--neutral-800) 92%, var(--background));
+  --card: color-mix(in oklab, var(--background) 78%, var(--paper));
   --card-foreground: var(--foreground);
-  --popover: color-mix(in oklab, var(--background) 72%, var(--sumi-white));
+  --popover: color-mix(in oklab, var(--background) 72%, var(--paper));
   --popover-foreground: var(--foreground);
-  --primary: color-mix(in oklab, var(--sumi-neutral-800) 96%, var(--background));
-  --primary-foreground: var(--sumi-neutral-50);
+  --primary: color-mix(in oklab, var(--neutral-800) 96%, var(--background));
+  --primary-foreground: var(--neutral-50);
   --secondary: var(--shade-10);
   --secondary-foreground: var(--foreground);
   --muted: var(--shade-10);
@@ -123,25 +124,21 @@
   /* Opaque equivalent of --muted composited over the page (sRGB, like alpha blending). */
   --muted-solid: var(--shade-10);
   /* Current-position indicators: scrubber preview tick, selection dots. */
-  --highlight: var(--color-yamabuki-400);
+  --highlight: oklch(0.73 0.123 76);
   --accent: var(--shade-10);
   --accent-foreground: var(--foreground);
-  /* Roles follow the palette in palette.css: madder red stops, indigo informs, young leaf confirms,
-     kerria gold cautions. */
-  --destructive: var(--color-akane-500);
-  --destructive-foreground: var(--color-akane-700);
+  /* Status roles: red stops, blue informs, green confirms, amber cautions. A flavour may re-point them at
+     its own palette. */
+  --destructive: oklch(0.65 0.189 27);
+  --destructive-foreground: oklch(0.49 0.16 27);
   /* Text on a saturated solid fill (destructive button, badge): white in both themes. */
-  --solid-foreground: var(--sumi-white);
-  --info: var(--color-ai-500);
-  --info-foreground: var(--color-ai-700);
-  --success: var(--color-matcha-500);
-  --success-foreground: var(--color-matcha-700);
-  --matcha: oklch(0.819 0.121 131.147);
-  --matcha-foreground: oklch(0.24 0.045 132);
-  --mizu: oklch(0.788 0.073 210.53);
-  --mizu-foreground: oklch(0.47 0.073 210.53);
-  --warning: var(--color-yamabuki-400);
-  --warning-foreground: var(--color-yamabuki-700);
+  --solid-foreground: var(--paper);
+  --info: oklch(0.65 0.11 255);
+  --info-foreground: oklch(0.49 0.094 255);
+  --success: oklch(0.65 0.096 131.1);
+  --success-foreground: oklch(0.49 0.073 131.1);
+  --warning: oklch(0.73 0.123 76);
+  --warning-foreground: oklch(0.49 0.083 76);
   /* Reader ink: sumi with a trace of warmth, a step softer than --foreground so long reads sit
      on the page instead of glaring. Headings take the stronger ink. */
   --reader-ink: oklch(0.285 0.011 72);
@@ -154,44 +151,44 @@
      sheen from the top, a 1px edge that catches light along its top, and a soft lift. The blur
      frosts what scrolls behind it; saturation stays near 1 so colour never reads as tint. */
   --glass: color-mix(in srgb, var(--popover) 62%, transparent);
-  --glass-sheen: color-mix(in srgb, var(--sumi-white) 40%, transparent);
+  --glass-sheen: color-mix(in srgb, var(--paper) 40%, transparent);
   --glass-edge: var(--border);
-  --glass-highlight: color-mix(in srgb, var(--sumi-white) 70%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--paper) 70%, transparent);
   --glass-blur: 24px;
   --glass-saturate: 1.25;
   --glass-shadow:
-    0 1px 2px color-mix(in srgb, var(--sumi-black) 6%, transparent),
-    0 8px 24px -8px color-mix(in srgb, var(--sumi-black) 18%, transparent);
+    0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 8px 24px -8px color-mix(in srgb, var(--ink) 18%, transparent);
   /* Floating popups (popover, tooltip): a faint ring for the edge, then one crisp drop, never a glow. */
   --elevation-popup:
-    0 1px 2px color-mix(in srgb, var(--sumi-black) 12%, transparent),
-    0 6px 16px -6px color-mix(in srgb, var(--sumi-black) 14%, transparent);
+    0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 6px 16px -6px color-mix(in srgb, var(--ink) 14%, transparent);
   --press-scale: 0.97;
-  /* Flat: a raised control or card is a tile (its fill is the whole edge), so no drop shadows. The
-     zero shadow keeps the ring in a `shadow-*` list valid. Only objects that float (popups) cast one. */
-  --elevation-raised: 0 0 #0000;
-  --elevation-card: 0 0 #0000;
-  --shadow-drop-1: color-mix(in srgb, var(--sumi-black) 8%, transparent);
-  --shadow-drop-2: color-mix(in srgb, var(--sumi-black) 6%, transparent);
-  --shadow-drop-3: color-mix(in srgb, var(--sumi-black) 5%, transparent);
-  --shadow-inner-1: color-mix(in srgb, var(--sumi-black) 4%, transparent);
-  --input: color-mix(in oklab, var(--sumi-black) 10%, transparent);
-  --border: color-mix(in oklab, var(--sumi-black) 8%, transparent);
+  /* Raised controls and cards cast a faint contact drop. A flavour may flatten them to a tile (set the
+     zero shadow `0 0 #0000`, which keeps the ring in a `shadow-*` list valid). */
+  --elevation-raised: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent);
+  --elevation-card: 0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent);
+  --shadow-drop-1: color-mix(in srgb, var(--ink) 8%, transparent);
+  --shadow-drop-2: color-mix(in srgb, var(--ink) 6%, transparent);
+  --shadow-drop-3: color-mix(in srgb, var(--ink) 5%, transparent);
+  --shadow-inner-1: color-mix(in srgb, var(--ink) 4%, transparent);
+  --input: color-mix(in oklab, var(--ink) 10%, transparent);
+  --border: color-mix(in oklab, var(--ink) 8%, transparent);
   /* Switch thumb fill: the page colour in light; dark overrides it. */
   --thumb: var(--background);
-  --ring: var(--sumi-neutral-400);
-  --sidebar: color-mix(in oklab, var(--background) 84%, var(--sumi-white));
+  --ring: var(--neutral-400);
+  --sidebar: color-mix(in oklab, var(--background) 84%, var(--paper));
   --sidebar-foreground: color-mix(in oklab, var(--foreground) 68%, var(--sidebar));
   --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--sumi-neutral-50);
+  --sidebar-primary-foreground: var(--neutral-50);
   --sidebar-accent: var(--shade-10);
   --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: color-mix(in oklab, var(--sumi-black) 6%, transparent);
-  --sidebar-ring: var(--sumi-neutral-400);
-  --scrollbar-thumb: color-mix(in oklab, var(--sumi-black) 36%, transparent);
-  --scrollbar-thumb-hover: color-mix(in oklab, var(--sumi-black) 56%, transparent);
-  --scrollbar-track: color-mix(in oklab, var(--sumi-black) 3%, transparent);
-  --scrollbar-track-edge: color-mix(in oklab, var(--sumi-black) 8%, transparent);
+  --sidebar-border: color-mix(in oklab, var(--ink) 6%, transparent);
+  --sidebar-ring: var(--neutral-400);
+  --scrollbar-thumb: color-mix(in oklab, var(--ink) 36%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--ink) 56%, transparent);
+  --scrollbar-track: color-mix(in oklab, var(--ink) 3%, transparent);
+  --scrollbar-track-edge: color-mix(in oklab, var(--ink) 8%, transparent);
   color-scheme: light;
 
   /* Elevation drops: always darker than the surface, crisp, never a glow. The 1px ring is the
@@ -200,68 +197,67 @@
 
 .dark {
   color-scheme: dark;
-  --background: color-mix(in srgb, var(--sumi-neutral-950) 95%, var(--sumi-white));
-  --foreground: var(--sumi-neutral-100);
-  --card: color-mix(in srgb, var(--background) 94%, var(--sumi-white));
-  --card-foreground: var(--sumi-neutral-100);
-  --popover: color-mix(in srgb, var(--background) 94%, var(--sumi-white));
-  --popover-foreground: var(--sumi-neutral-100);
-  --primary: var(--sumi-neutral-100);
-  --primary-foreground: var(--sumi-neutral-800);
+  --background: color-mix(in srgb, var(--neutral-950) 95%, var(--paper));
+  --foreground: var(--neutral-100);
+  --card: color-mix(in srgb, var(--background) 94%, var(--paper));
+  --card-foreground: var(--neutral-100);
+  --popover: color-mix(in srgb, var(--background) 94%, var(--paper));
+  --popover-foreground: var(--neutral-100);
+  --primary: var(--neutral-100);
+  --primary-foreground: var(--neutral-800);
   --secondary: var(--shade-10);
-  --secondary-foreground: var(--sumi-neutral-100);
+  --secondary-foreground: var(--neutral-100);
   --muted: var(--shade-10);
-  --muted-foreground: color-mix(in srgb, var(--sumi-neutral-500) 90%, var(--sumi-white));
+  --muted-foreground: color-mix(in srgb, var(--neutral-500) 90%, var(--paper));
   --muted-subtle: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
   --muted-solid: var(--shade-10);
-  --highlight: var(--color-yamabuki-300);
+  --highlight: oklch(0.819 0.13 76);
   --accent: var(--shade-10);
-  --accent-foreground: var(--sumi-neutral-100);
-  --destructive: color-mix(in srgb, var(--color-akane-500) 90%, var(--sumi-white));
-  --destructive-foreground: var(--color-akane-400);
-  --info: var(--color-ai-500);
-  --info-foreground: var(--color-ai-400);
-  --success: var(--color-matcha-500);
-  --success-foreground: var(--color-matcha-400);
-  --mizu-foreground: var(--color-mizu);
-  --warning: var(--color-yamabuki-400);
-  --warning-foreground: var(--color-yamabuki-300);
+  --accent-foreground: var(--neutral-100);
+  --destructive: color-mix(in srgb, oklch(0.65 0.189 27) 90%, var(--paper));
+  --destructive-foreground: oklch(0.73 0.133 27);
+  --info: oklch(0.65 0.11 255);
+  --info-foreground: oklch(0.73 0.083 255);
+  --success: oklch(0.65 0.096 131.1);
+  --success-foreground: oklch(0.73 0.108 131.1);
+  --warning: oklch(0.73 0.123 76);
+  --warning-foreground: oklch(0.819 0.13 76);
   --reader-ink: oklch(0.885 0.009 80);
   --reader-ink-strong: oklch(0.935 0.007 80);
   --bar-blur-dim: 0.84;
   --glass: color-mix(in srgb, var(--popover) 56%, transparent);
-  --glass-sheen: color-mix(in srgb, var(--sumi-white) 8%, transparent);
+  --glass-sheen: color-mix(in srgb, var(--paper) 8%, transparent);
   --glass-edge: var(--border);
   /* No lit top edge in dark: the gradient's top stop is the plain edge colour. */
   --glass-highlight: var(--glass-edge);
   --glass-shadow:
-    0 1px 2px color-mix(in srgb, var(--sumi-black) 24%, transparent),
-    0 8px 24px -8px color-mix(in srgb, var(--sumi-black) 56%, transparent);
+    0 1px 2px color-mix(in srgb, var(--ink) 24%, transparent),
+    0 8px 24px -8px color-mix(in srgb, var(--ink) 56%, transparent);
   /* Dark: one solid 0.5px outline lighter than the fill, and a tight black drop. */
   --elevation-popup:
-    0 1px 2px 0 color-mix(in srgb, var(--sumi-black) 50%, transparent),
-    0 6px 16px -6px color-mix(in srgb, var(--sumi-black) 56%, transparent);
-  --shadow-drop-1: color-mix(in srgb, var(--sumi-white) 10%, transparent);
-  --shadow-drop-2: color-mix(in srgb, var(--sumi-black) 40%, transparent);
-  --shadow-drop-3: color-mix(in srgb, var(--sumi-black) 30%, transparent);
-  --shadow-inner-1: color-mix(in srgb, var(--sumi-white) 5%, transparent);
-  --input: color-mix(in oklab, var(--sumi-white) 10%, transparent);
-  --border: color-mix(in oklab, var(--sumi-white) 8%, transparent);
+    0 1px 2px 0 color-mix(in srgb, var(--ink) 50%, transparent),
+    0 6px 16px -6px color-mix(in srgb, var(--ink) 56%, transparent);
+  --shadow-drop-1: color-mix(in srgb, var(--paper) 10%, transparent);
+  --shadow-drop-2: color-mix(in srgb, var(--ink) 40%, transparent);
+  --shadow-drop-3: color-mix(in srgb, var(--ink) 30%, transparent);
+  --shadow-inner-1: color-mix(in srgb, var(--paper) 5%, transparent);
+  --input: color-mix(in oklab, var(--paper) 10%, transparent);
+  --border: color-mix(in oklab, var(--paper) 8%, transparent);
   /* Mid grey: at least 3:1 against both the 10% white unchecked track and the near-white checked track. */
   --thumb: var(--muted-foreground);
-  --ring: var(--sumi-neutral-500);
-  --sidebar: color-mix(in srgb, var(--sumi-neutral-950) 97%, var(--sumi-white));
-  --sidebar-foreground: color-mix(in srgb, var(--sumi-neutral-100) 64%, var(--sidebar));
-  --sidebar-primary: var(--sumi-neutral-100);
-  --sidebar-primary-foreground: var(--sumi-neutral-800);
+  --ring: var(--neutral-500);
+  --sidebar: color-mix(in srgb, var(--neutral-950) 97%, var(--paper));
+  --sidebar-foreground: color-mix(in srgb, var(--neutral-100) 64%, var(--sidebar));
+  --sidebar-primary: var(--neutral-100);
+  --sidebar-primary-foreground: var(--neutral-800);
   --sidebar-accent: var(--shade-10);
-  --sidebar-accent-foreground: var(--sumi-neutral-100);
+  --sidebar-accent-foreground: var(--neutral-100);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--sumi-neutral-400);
-  --scrollbar-thumb: color-mix(in oklab, var(--sumi-white) 36%, transparent);
-  --scrollbar-thumb-hover: color-mix(in oklab, var(--sumi-white) 56%, transparent);
-  --scrollbar-track: color-mix(in oklab, var(--sumi-white) 4%, transparent);
-  --scrollbar-track-edge: color-mix(in oklab, var(--sumi-white) 8%, transparent);
+  --sidebar-ring: var(--neutral-400);
+  --scrollbar-thumb: color-mix(in oklab, var(--paper) 36%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--paper) 56%, transparent);
+  --scrollbar-track: color-mix(in oklab, var(--paper) 4%, transparent);
+  --scrollbar-track-edge: color-mix(in oklab, var(--paper) 8%, transparent);
 }
 
 /* Glass stays legible without its blur: reduced transparency asks for solid surfaces, and engines
@@ -307,6 +303,7 @@
    focused tile, 22 a hairline between rows, 55 a drawn edge, 70 secondary text (4.5:1 on both themes).
    Declared on :root and .dark so a nested .dark subtree re-resolves them against its own colours. */
 :root,
+[data-flavour],
 .dark {
   --shade-5: color-mix(in srgb, var(--background), var(--foreground) 5%);
   --shade-10: color-mix(in srgb, var(--background), var(--foreground) 10%);

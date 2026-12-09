@@ -47,7 +47,7 @@ export const menuPopupVariants = cva("", {
     shape: {
       default: "[--menu-item-radius:var(--popup-item-radius)] [--menu-radius:var(--radius-lg)]",
       /** Fully rounded items, with the popup radius derived from the item height. */
-      pill: "[--menu-item-radius:calc(var(--menu-item-height)/2)] [--menu-radius:calc(var(--menu-item-height)/2+--spacing(1)+1px)]",
+      pill: "[--menu-item-radius:min(calc(var(--menu-item-height)/2),var(--corner-pill))] [--menu-radius:calc(var(--menu-item-radius)+--spacing(1)+1px)]",
     },
     size: {
       /** 32px items, 28px from `sm`, and 44px on a coarse pointer at any width. */

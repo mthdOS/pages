@@ -170,7 +170,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="dark" data-flavour="pages" suppressHydrationWarning>
       <head>
         {/* Inline shell init must be its own script: if `src` is set, browsers ignore inline body. */}
         {/* eslint-disable-next-line react-doctor/no-danger */}

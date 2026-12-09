@@ -1,0 +1,223 @@
+/*
+ * The pages flavour: a paper-and-ink reading app. Warm neutrals, the Iro palette, flat tiles and list rows,
+ * selection drawn by inverting. It sets knobs and role tokens declared in tokens.css and scopes its
+ * structural rules under [data-flavour~="pages"], so it changes no component markup and touches nothing
+ * outside an element that opts in with the attribute.
+ *
+ * - Rows, not cards: a list of Items is full-bleed rows one --row-height tall, split by a hairline (--rule).
+ * - Selected means inverted: the row, tab or toggle you are on is a solid foreground fill under
+ *   background-coloured text, never a tint or a ring.
+ */
+@import "../palette.css";
+
+/* The Iro ramps as Tailwind colours (bg-akane-500), and the two extra tag roles. */
+@theme inline {
+  --color-sakura-50: var(--color-sakura-50);
+  --color-sakura-100: var(--color-sakura-100);
+  --color-sakura-200: var(--color-sakura-200);
+  --color-sakura-300: var(--color-sakura-300);
+  --color-sakura-400: var(--color-sakura-400);
+  --color-sakura-500: var(--color-sakura-500);
+  --color-sakura-600: var(--color-sakura-600);
+  --color-sakura-700: var(--color-sakura-700);
+  --color-sakura-800: var(--color-sakura-800);
+  --color-sakura-900: var(--color-sakura-900);
+  --color-sakura-950: var(--color-sakura-950);
+  --color-akane-50: var(--color-akane-50);
+  --color-akane-100: var(--color-akane-100);
+  --color-akane-200: var(--color-akane-200);
+  --color-akane-300: var(--color-akane-300);
+  --color-akane-400: var(--color-akane-400);
+  --color-akane-500: var(--color-akane-500);
+  --color-akane-600: var(--color-akane-600);
+  --color-akane-700: var(--color-akane-700);
+  --color-akane-800: var(--color-akane-800);
+  --color-akane-900: var(--color-akane-900);
+  --color-akane-950: var(--color-akane-950);
+  --color-kaki-50: var(--color-kaki-50);
+  --color-kaki-100: var(--color-kaki-100);
+  --color-kaki-200: var(--color-kaki-200);
+  --color-kaki-300: var(--color-kaki-300);
+  --color-kaki-400: var(--color-kaki-400);
+  --color-kaki-500: var(--color-kaki-500);
+  --color-kaki-600: var(--color-kaki-600);
+  --color-kaki-700: var(--color-kaki-700);
+  --color-kaki-800: var(--color-kaki-800);
+  --color-kaki-900: var(--color-kaki-900);
+  --color-kaki-950: var(--color-kaki-950);
+  --color-yamabuki-50: var(--color-yamabuki-50);
+  --color-yamabuki-100: var(--color-yamabuki-100);
+  --color-yamabuki-200: var(--color-yamabuki-200);
+  --color-yamabuki-300: var(--color-yamabuki-300);
+  --color-yamabuki-400: var(--color-yamabuki-400);
+  --color-yamabuki-500: var(--color-yamabuki-500);
+  --color-yamabuki-600: var(--color-yamabuki-600);
+  --color-yamabuki-700: var(--color-yamabuki-700);
+  --color-yamabuki-800: var(--color-yamabuki-800);
+  --color-yamabuki-900: var(--color-yamabuki-900);
+  --color-yamabuki-950: var(--color-yamabuki-950);
+  --color-matcha-50: var(--color-matcha-50);
+  --color-matcha-100: var(--color-matcha-100);
+  --color-matcha-200: var(--color-matcha-200);
+  --color-matcha-300: var(--color-matcha-300);
+  --color-matcha-400: var(--color-matcha-400);
+  --color-matcha-500: var(--color-matcha-500);
+  --color-matcha-600: var(--color-matcha-600);
+  --color-matcha-700: var(--color-matcha-700);
+  --color-matcha-800: var(--color-matcha-800);
+  --color-matcha-900: var(--color-matcha-900);
+  --color-matcha-950: var(--color-matcha-950);
+  --color-mizu-50: var(--color-mizu-50);
+  --color-mizu-100: var(--color-mizu-100);
+  --color-mizu-200: var(--color-mizu-200);
+  --color-mizu-300: var(--color-mizu-300);
+  --color-mizu-400: var(--color-mizu-400);
+  --color-mizu-500: var(--color-mizu-500);
+  --color-mizu-600: var(--color-mizu-600);
+  --color-mizu-700: var(--color-mizu-700);
+  --color-mizu-800: var(--color-mizu-800);
+  --color-mizu-900: var(--color-mizu-900);
+  --color-mizu-950: var(--color-mizu-950);
+  --color-ai-50: var(--color-ai-50);
+  --color-ai-100: var(--color-ai-100);
+  --color-ai-200: var(--color-ai-200);
+  --color-ai-300: var(--color-ai-300);
+  --color-ai-400: var(--color-ai-400);
+  --color-ai-500: var(--color-ai-500);
+  --color-ai-600: var(--color-ai-600);
+  --color-ai-700: var(--color-ai-700);
+  --color-ai-800: var(--color-ai-800);
+  --color-ai-900: var(--color-ai-900);
+  --color-ai-950: var(--color-ai-950);
+  --color-fuji-50: var(--color-fuji-50);
+  --color-fuji-100: var(--color-fuji-100);
+  --color-fuji-200: var(--color-fuji-200);
+  --color-fuji-300: var(--color-fuji-300);
+  --color-fuji-400: var(--color-fuji-400);
+  --color-fuji-500: var(--color-fuji-500);
+  --color-fuji-600: var(--color-fuji-600);
+  --color-fuji-700: var(--color-fuji-700);
+  --color-fuji-800: var(--color-fuji-800);
+  --color-fuji-900: var(--color-fuji-900);
+  --color-fuji-950: var(--color-fuji-950);
+  --color-matcha: var(--matcha);
+  --color-matcha-foreground: var(--matcha-foreground);
+  --color-mizu: var(--mizu);
+  --color-mizu-foreground: var(--mizu-foreground);
+}
+
+/* Light, and any element of this flavour that is not itself dark. */
+[data-flavour~="pages"]:not(.dark) {
+  --warmth: 1;
+  --field-edge: transparent;
+  /* Flat: a raised control or card is a tile, its fill the whole edge. Only floating popups cast a shadow. */
+  --elevation-raised: 0 0 #0000;
+  --elevation-card: 0 0 #0000;
+  --highlight: var(--color-yamabuki-400);
+  --destructive: var(--color-akane-500);
+  --destructive-foreground: var(--color-akane-700);
+  --info: var(--color-ai-500);
+  --info-foreground: var(--color-ai-700);
+  --success: var(--color-matcha-500);
+  --success-foreground: var(--color-matcha-700);
+  --warning: var(--color-yamabuki-400);
+  --warning-foreground: var(--color-yamabuki-700);
+  --matcha: oklch(0.819 0.121 131.147);
+  --matcha-foreground: oklch(0.24 0.045 132);
+  --mizu: oklch(0.788 0.073 210.53);
+  --mizu-foreground: oklch(0.47 0.073 210.53);
+}
+
+/* Dark: the element itself, or a dark subtree inside it. */
+[data-flavour~="pages"].dark,
+[data-flavour~="pages"] .dark {
+  --warmth: 1;
+  --field-edge: transparent;
+  --elevation-raised: 0 0 #0000;
+  --elevation-card: 0 0 #0000;
+  --highlight: var(--color-yamabuki-300);
+  --destructive: color-mix(in srgb, var(--color-akane-500) 90%, var(--paper));
+  --destructive-foreground: var(--color-akane-400);
+  --info: var(--color-ai-500);
+  --info-foreground: var(--color-ai-400);
+  --success: var(--color-matcha-500);
+  --success-foreground: var(--color-matcha-400);
+  --warning: var(--color-yamabuki-400);
+  --warning-foreground: var(--color-yamabuki-300);
+  --matcha: oklch(0.819 0.121 131.147);
+  --matcha-foreground: oklch(0.24 0.045 132);
+  --mizu: oklch(0.788 0.073 210.53);
+  --mizu-foreground: var(--color-mizu-300);
+}
+
+/* List rows. An Item is a full-bleed row one --row-height tall with square corners and a hairline under it
+   (the last draws none); the selected row is inverted, with its description on the inverse secondary step.
+   Popup rows (menu, select, combobox) are not list rows: they keep their own concentric geometry and
+   single separators, and their highlight stays a tile fill. The doubled attribute selector outranks the
+   Item's own --item-radius, which the squircle clip reads. */
+[data-flavour~="pages"] [data-slot="item"][data-item-size] {
+  --item-radius: 0px;
+  min-height: var(--row-height);
+  border-radius: 0;
+  border-bottom: var(--stroke-width) solid var(--rule);
+  padding-inline: var(--inset);
+}
+
+[data-flavour~="pages"] [data-slot="item"][data-item-size]:last-child {
+  border-bottom-color: transparent;
+}
+
+[data-flavour~="pages"] [data-slot="item"][data-selected] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+[data-flavour~="pages"] [data-slot="item"][data-selected] [data-slot="item-description"] {
+  color: var(--shade-inverse-second);
+}
+
+[data-flavour~="pages"] [data-slot="toggle"][data-pressed] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+[data-flavour~="pages"]
+  [data-slot="tabs-list"]:not([data-variant="underline"])
+  [data-slot="tab-indicator"] {
+  background: var(--foreground);
+  box-shadow: none;
+}
+
+[data-flavour~="pages"]
+  [data-slot="tabs-list"]:not([data-variant="underline"])
+  [data-slot="tabs-tab"][data-active] {
+  color: var(--background);
+}
+
+/* Checked and unchecked have to read apart without hue: the unchecked row steps back to the secondary text
+   step while its box keeps full strength. On a touch screen the wrapping label is the whole target, a
+   full row tall. */
+[data-flavour~="pages"]
+  :is(label, [data-slot="label"]):has(
+    :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked]
+  ) {
+  color: var(--muted-foreground);
+}
+
+@media (pointer: coarse) {
+  [data-flavour~="pages"]
+    :is(label, [data-slot="label"]):has(
+      :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
+    ) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+  }
+}
+
+/* An unchecked box is a flat tile, which alone is too faint to find: it keeps a drawn edge at the 55 step
+   (4:1 on both themes) until it is checked, when the solid fill takes over. */
+[data-flavour~="pages"]
+  :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])[data-unchecked] {
+  border-color: var(--shade-55);
+}

@@ -53,7 +53,7 @@ describe("Button", () => {
   test("makes pill buttons capsule-shaped at every size", () => {
     const classes = buttonVariants({ shape: "pill", size: "xs" });
 
-    expect(classes).toContain("rounded-full");
+    expect(classes).toContain("rounded-(--corner-pill)");
     expect(classes).not.toContain("before:");
   });
 
