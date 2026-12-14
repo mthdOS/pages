@@ -1,11 +1,19 @@
+import { Platform } from "nitro-ui-core";
+
 type EdgeInsets = { top: number; right: number; bottom: number; left: number };
 
 export const SEPARATE_ACTION_WIDTH = 56;
 const FLOATING_BAR_SAFE_AREA_TAIL_OVERLAP = 12;
-const FLOATING_BAR_CONTENT_GUTTER = 12;
+/** Room between a list's last row and the tab window's rounded lower edge. */
+const TAB_WINDOW_CONTENT_GUTTER = 12;
 
 export const TAB_BAR_HEIGHT = 56;
 const FLOATING_BAR_RADIUS = TAB_BAR_HEIGHT / 2;
+/**
+ * The tab window's lower corners take the bar's capsule radius, so the two curves stacked above
+ * each other read as one family. 28 is also Material 3's extra-large shape.
+ */
+export const TAB_WINDOW_RADIUS = FLOATING_BAR_RADIUS;
 const FALLBACK_SCREEN_CORNER_RADIUS = TAB_BAR_HEIGHT;
 /** Standard glyph size for the root tab bar, including the add action. */
 export const TAB_BAR_ICON_SIZE = 24;
@@ -51,14 +59,28 @@ export function getFloatingBarPosition(
   };
 }
 
-function getFloatingBarOcclusionHeight(insets: FloatingBarInsets, barHeight: number) {
-  return getFloatingBarPosition(insets).bottom + barHeight + FLOATING_BAR_CONTENT_GUTTER;
+/** Where the bar's lower edge rests. iOS mirrors the native `TabsBarRoot.bottomPadding`. */
+function getBarRest(insets: FloatingBarInsets) {
+  return Platform.OS === "ios"
+    ? Math.max(insets.bottom - 10, 8)
+    : getFloatingBarPosition(insets).bottom;
 }
 
+/**
+ * Height of the tray under the tab window: the bar, with the space it rests above the screen's
+ * edge repeated above it, so it sits centred between the window and the edge.
+ */
+export function getTabTrayHeight(insets: FloatingBarInsets) {
+  return getBarRest(insets) * 2 + TAB_BAR_HEIGHT;
+}
+
+/**
+ * Bottom room a scrolling screen keeps. Tab screens live in the window above the tray, where
+ * nothing covers them, so this only clears the window's rounded corners, or the home indicator
+ * on a screen that reaches the edge.
+ */
 export function getTabBarOcclusionHeight(insets: FloatingBarInsets) {
-  return getFloatingBarOcclusionHeight(insets, TAB_BAR_HEIGHT);
+  return Math.max(insets.bottom, TAB_WINDOW_CONTENT_GUTTER);
 }
 
-export function getReaderTabBarOcclusionHeight(insets: FloatingBarInsets) {
-  return getFloatingBarOcclusionHeight(insets, READER_TAB_BAR_HEIGHT);
-}
+export const getReaderTabBarOcclusionHeight = getTabBarOcclusionHeight;
