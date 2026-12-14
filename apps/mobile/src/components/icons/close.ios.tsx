@@ -1,4 +1,4 @@
-import { SymbolView } from "../ui/symbol";
+import { SymbolView } from "../symbol";
 import type { BlodeIconProps } from "./blode";
 export type CloseIconProps = Omit<BlodeIconProps, "icon">;
 export function CloseIcon({ color, size = 20, layout, style, ...props }: CloseIconProps) {

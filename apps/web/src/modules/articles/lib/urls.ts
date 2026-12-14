@@ -94,7 +94,7 @@ export function buildInboxListUrl({
 
   if (normalizedFilter === "explore") {
     setTrimmedQueryParam(params, "search", search);
-    return `/api/v1/articles/views/all?${params.toString()}`;
+    return `/api/v1/articles/views/explore?${params.toString()}`;
   }
 
   if (normalizedFilter === "recent") {

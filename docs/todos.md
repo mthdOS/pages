@@ -27,7 +27,7 @@ Deferred work captured with enough context to pick up later. Add new entries at 
   "Track B" (Tasks 2–3, the shell max-width ladder and recap rail) and Task 5 (the current, necessarily
   partial regression coverage: class-presence Vitest tests + a build-output CSS grep for the
   `--breakpoint-*` tokens added in Task 1). The breakpoint values live in
-  `packages/ui/src/hooks/use-media-query.ts` (`BREAKPOINTS`) and `packages/ui/src/styles/theme.css`
+  `packages/ui/src/hooks/use-media.ts` (`BREAKPOINTS`) and `packages/ui/src/styles/theme.css`
   (`@theme inline` `--breakpoint-*` tokens) — a visual-regression suite should assert against those
   same values so it can't silently drift from the JS/CSS breakpoint contract.
 - **Depends on / blocked by:** Nothing blocking; can start any time after the 2026-08-26 plan lands.

@@ -1,25 +1,18 @@
 "use client";
 
-import { createSquircleStyle } from "@pages/ui/lib/squircle";
+import { useSquircle } from "@pages/ui/lib/squircle";
 import { FolderFilledIcon } from "@pages/ui/icons/blode";
 
-// Matches the rendered `size-9` box; a path built for another size distorts the corners.
-const FOLDER_ICON_BADGE_SIZE_PX = 36;
-
-const folderIconSquircleStyle = createSquircleStyle({
-  width: FOLDER_ICON_BADGE_SIZE_PX,
-  height: FOLDER_ICON_BADGE_SIZE_PX,
-  cornerRadius: 8,
-  cornerSmoothing: 1,
-});
-
 export function FolderIconBadge() {
+  // The squircle is measured from the rendered `size-9` box at the `rounded-lg` radius.
+  const squircle = useSquircle<HTMLSpanElement>();
+
   return (
     <span
       aria-hidden="true"
-      className="grid size-9 shrink-0 place-items-center bg-muted text-muted-foreground"
-      data-squircle="8"
-      style={folderIconSquircleStyle}
+      className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
+      ref={squircle.ref}
+      style={squircle.style}
     >
       <FolderFilledIcon className="block size-4 shrink-0" />
     </span>

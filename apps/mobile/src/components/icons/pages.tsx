@@ -1,4 +1,4 @@
-import { IconImage, type IconImageProps } from "./image";
+import { IconImage, type IconImageProps } from "./base";
 import { mobileColors } from "@/theme/colors";
 import image from "./assets/brand/pages.svg";
 export type PagesIconProps = Omit<IconImageProps, "image"> & { size?: number; fill?: string };

@@ -1,3 +1,51 @@
+diff --git a/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt b/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt
+index 99a236c1df127d3f52e18185a4848705465d6077..18984549c839dc237528f6112e7740ceed155324 100644
+--- a/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt
++++ b/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt
+@@ -110,7 +110,7 @@ class NitroUIAppPlugin : Plugin<Project> {
+         val appSources = project.fileTree(applicationRoot) { tree ->
+           tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
+           tree.include(fontSource)
+-          tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
++          tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", "native/**", "**/node_modules/**", "**/.nitro/**", "**/build/**", ".git/**")
+         }
+         task.inputs.files(appSources)
+         for (directory in sourceDirectories) {
+diff --git a/src/appConfig.ts b/src/appConfig.ts
+index da04d0a5d4b1e5ec60323e0e276f4d63cced354c..210736356e4be71dc0e80c4587e3ba8916e81d64 100644
+--- a/src/appConfig.ts
++++ b/src/appConfig.ts
+@@ -12,6 +12,8 @@ export const appConfigSchema = z.object({
+     project: z.string().min(1).default('ios/NitroUI.xcodeproj'),
+     scheme: z.string().min(1).default('NitroUI'),
+     target: z.string().min(1).optional(),
++    /** The app target's minimum iOS version, used for the generated app package. */
++    deploymentTarget: z.string().regex(/^\d+(\.\d+)?$/).default('16.0'),
+   }).prefault({}),
+   android: z.object({
+     project: z.string().min(1).default('android'),
+diff --git a/src/appPackage.ts b/src/appPackage.ts
+index f21f5d27de007479a52215c20628428458bcfed6..5198ac0456dd32df4f459e82ff1f9d79c694aa8e 100644
+--- a/src/appPackage.ts
++++ b/src/appPackage.ts
+@@ -2,7 +2,7 @@ import { join } from 'node:path'
+ import { writeChanged } from './files'
+ import type { NativeModule } from './nativeModules'
+ 
+-export async function writeAppPackage(root: string, modules: NativeModule[]): Promise<void> {
++export async function writeAppPackage(root: string, modules: NativeModule[], deploymentTarget: string): Promise<void> {
+   const packages = [
+     { wrapper: 'layout-provider', product: 'NitroLayoutProvider' },
+     { wrapper: 'nitro-ui-runtime', product: 'NitroUIRuntime' },
+@@ -19,7 +19,7 @@ import PackageDescription
+ 
+ let package = Package(
+   name: "NitroUIApp",
+-  platforms: [.iOS(.v16)],
++  platforms: [.iOS("${deploymentTarget}")],
+   products: [.library(name: "NitroUIApp", targets: ["NitroUIApp"])],
+   dependencies: [
+ ${dependencies.join(',\n')}
 diff --git a/src/buildIOS.ts b/src/buildIOS.ts
 index 2d37d07c0b42f1660a6a93b60f752af390e4926b..8084fe0d69f6e26bd0ddd65ef3e2527e99ce77a6 100644
 --- a/src/buildIOS.ts
@@ -11,6 +59,19 @@ index 2d37d07c0b42f1660a6a93b60f752af390e4926b..8084fe0d69f6e26bd0ddd65ef3e2527e
    ]
  }
  
+diff --git a/src/prepare.ts b/src/prepare.ts
+index f3039bc97a8a83f242fcd4cd8d62f4679f139475..a4d44e7d048892591dd80afba43fab20cc20e4dc 100644
+--- a/src/prepare.ts
++++ b/src/prepare.ts
+@@ -31,7 +31,7 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
+     const linkedProvider = join(nativeDirectory, 'layout-provider')
+     await linkSwiftPackage(linkedProvider, provider, true)
+     await linkIOSModules(root, iosModules)
+-    await writeAppPackage(root, iosModules)
++    await writeAppPackage(root, iosModules, config.ios.deploymentTarget)
+     const cli = join(frameworkDirectory, 'src/cli.ts')
+     const settings = [
+       `NITRO_PROJECT_ROOT = ${root}`,
 diff --git a/src/upgrade.ts b/src/upgrade.ts
 index 509908474e2f3a9ccbcfde6932fef4bd56cf6c5c..547ef60c94a851c868b48118c616d1c88cb92d89 100644
 --- a/src/upgrade.ts
@@ -30,15 +91,3 @@ index 509908474e2f3a9ccbcfde6932fef4bd56cf6c5c..547ef60c94a851c868b48118c616d1c8
      const directory = resolve(root, project)
      const present = await directoryExists(directory)
      const baselinePath = join(directory, 'nitro-ui.json')
-diff --git a/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt b/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt
---- a/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt
-+++ b/android/gradle-plugin/src/main/kotlin/com/margelo/nitroui/gradle/NitroUIAppPlugin.kt
-@@ -110,7 +110,7 @@
-         val appSources = project.fileTree(applicationRoot) { tree ->
-           tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
-           tree.include(fontSource)
--          tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
-+          tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", "native/**", "**/node_modules/**", "**/.nitro/**", "**/build/**", ".git/**")
-         }
-         task.inputs.files(appSources)
-         for (directory in sourceDirectories) {

@@ -236,8 +236,9 @@ async function handleTranslate(body: unknown, env: Env): Promise<Response> {
       source_language: parsed.sourceLanguage,
       target_language: parsed.targetLanguage,
     });
-  } catch {
-    console.error("Workers AI translation failed");
+  } catch (error) {
+    // The message comes from the binding or the checks above, never from the request text.
+    console.error("Workers AI translation failed", error instanceof Error ? error.message : error);
     return Response.json({ error: "Translation provider failed" }, { status: 502 });
   }
 }

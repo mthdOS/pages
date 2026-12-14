@@ -74,12 +74,12 @@ describe("eval production provider", () => {
     expect(seen[0]?.body.text).toBe(paragraph);
   });
 
-  test("m2m100-chunked sends sentence-sized requests and keeps paragraph breaks", async () => {
+  test("m2m100 sends sentence-sized requests and keeps paragraph breaks", async () => {
     seen.length = 0;
     const sentence = "This is a sentence of moderate length that fills space. ";
     const paragraph = sentence.repeat(20).trim();
     const run = await runCase(evalCase({ text: `${paragraph}\n\n${paragraph}` }), {
-      model: "m2m100-chunked",
+      model: "m2m100",
     });
     expect(seen.length).toBeGreaterThan(2);
     expect(seen.every((request) => request.body.text.length <= 400)).toBe(true);

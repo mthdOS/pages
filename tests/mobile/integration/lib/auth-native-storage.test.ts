@@ -1,6 +1,6 @@
 // Protects upgrades from both Better Auth chunk formats and interruption before the atomic base write.
 import { describe, expect, test } from "bun:test";
-import { createCredentialStorage } from "../../../../apps/mobile/src/lib/auth-storage";
+import { createCredentialStorage } from "../../../../apps/mobile/src/lib/auth/storage";
 function fixture(values: Record<string, string>) {
   const records = new Map(Object.entries(values));
   const native = {

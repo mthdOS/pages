@@ -12,7 +12,8 @@ import { getUserSafeErrorMessage } from "@pages/reader/lib/errors";
 import type { RouteRecoveryAction } from "@lib/recovery";
 import { getErrorStatus } from "@lib/status";
 import { NotFoundPage } from "./not-found";
-import { RecoveryButton, RecoverySurface, useRecoveryContext } from "./recovery";
+import { useRecoveryContext } from "@hooks/use-recovery";
+import { RecoveryButton, RecoverySurface } from "./recovery";
 
 const FALLBACK_TITLE = "We lost the plot";
 const FALLBACK_MESSAGE = "The page lost its place for a moment.";

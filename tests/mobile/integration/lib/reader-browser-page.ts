@@ -5,8 +5,8 @@ import { join, resolve } from "node:path";
 import type {
   ReaderDocument,
   ReaderSettings,
-} from "../../../../apps/mobile/src/modules/reader/browser/document";
-import { parseReaderMessage } from "../../../../apps/mobile/src/modules/reader/browser/protocol";
+} from "../../../../apps/mobile/src/features/reader/browser/document";
+import { parseReaderMessage } from "../../../../apps/mobile/src/features/reader/browser/protocol";
 let compiled: Promise<string> | undefined;
 /** Run the actual producer in an isolated mobile directory; never write production dist/.nitro. */
 function readerHTML() {
@@ -15,14 +15,11 @@ function readerHTML() {
     const mobile = resolve(import.meta.dir, "../../../../apps/mobile");
     try {
       await mkdir(join(temporary, "scripts"));
-      await copyFile(
-        join(mobile, "scripts/build-reader.ts"),
-        join(temporary, "scripts/build-reader.ts"),
-      );
+      await copyFile(join(mobile, "scripts/reader.ts"), join(temporary, "scripts/reader.ts"));
       await symlink(join(mobile, "src"), join(temporary, "src"), "dir");
       await symlink(join(mobile, "node_modules"), join(temporary, "node_modules"), "dir");
       await copyFile(join(mobile, "package.json"), join(temporary, "package.json"));
-      const process = Bun.spawn([Bun.which("bun")!, join(temporary, "scripts/build-reader.ts")], {
+      const process = Bun.spawn([Bun.which("bun")!, join(temporary, "scripts/reader.ts")], {
         cwd: temporary,
         env: {},
         stdout: "pipe",

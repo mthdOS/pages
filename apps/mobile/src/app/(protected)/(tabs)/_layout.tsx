@@ -14,13 +14,13 @@ import {
   type TabRouterOptions,
 } from "@react-navigation/routers";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { View, type ViewRef } from "nitro-ui-renderer";
-import { TabBar } from "@ui/tab-bar";
-import type { TabBarProps } from "@ui/tab-bar/lib/types";
-import { TabBarMinimizeProvider } from "@ui/tab-bar/hooks/use-minimize";
+import { View, useColorScheme, useSafeAreaInsets, type ViewRef } from "nitro-ui-renderer";
+import { TabBar } from "@ui/tabs";
+import { TAB_WINDOW_RADIUS, getTabTrayHeight } from "@ui/tabs/styles";
+import type { TabBarProps } from "@ui/tabs/types";
+import { TabBarMinimizeProvider } from "@ui/tabs/use-minimize";
 import { router } from "@lib/navigation";
-import { useComposer } from "@modules/feeds/hooks/use-composer";
-import { useSources } from "@modules/feeds/hooks/use-sources";
+import { getMobileSurfaceTheme } from "@/theme/surfaces";
 import InboxLayout from "./(inbox)/_layout";
 import ExploreLayout from "./explore/_layout";
 type Options = { title?: string };
@@ -66,6 +66,8 @@ function TabsNavigator(props: Props) {
     Events
   >(TabRouter, props);
   const parent = navigation.getParent<NavigationProp<ParamListBase>>();
+  const theme = getMobileSurfaceTheme(useColorScheme());
+  const tray = getTabTrayHeight(useSafeAreaInsets());
   // A fresh Explore stack has no native Back of its own; let core return to the first tab.
   // At Inbox index leave Back unhandled so Android retains its normal Activity exit behavior.
   useLayoutEffect(() => {
@@ -75,23 +77,38 @@ function TabsNavigator(props: Props) {
   const [loaded, setLoaded] = useState([state.routes[state.index]!.key]);
   const focusedKey = state.routes[state.index]!.key;
   if (!loaded.includes(focusedKey)) setLoaded([...loaded, focusedKey]);
-  const composer = useComposer(),
-    sources = useSources();
   return render(
-    <View layout={{ flex: 1 }}>
-      {state.routes.map((route) =>
-        loaded.includes(route.key) || route.key === focusedKey ? (
-          <Scene key={route.key} focused={route.key === focusedKey}>
-            {descriptors[route.key]!.render()}
-          </Scene>
-        ) : null,
-      )}
+    <View layout={{ flex: 1 }} style={{ background: theme.secondary }}>
+      {/* Tab screens sit in a window that ends above the bar's tray, its lower corners rounded out
+          over the bar. Each stack screen reads its own insets, so lists inside need no bar room. */}
+      <View
+        layout={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: tray,
+          overflow: "hidden",
+        }}
+        style={{
+          background: theme.background,
+          cornerRadius: TAB_WINDOW_RADIUS,
+          cornerCurve: "continuous",
+          maskedCorners: ["bottomLeft", "bottomRight"],
+        }}
+      >
+        {state.routes.map((route) =>
+          loaded.includes(route.key) || route.key === focusedKey ? (
+            <Scene key={route.key} focused={route.key === focusedKey}>
+              {descriptors[route.key]!.render()}
+            </Scene>
+          ) : null,
+        )}
+      </View>
       <TabBar
         state={state}
         descriptors={descriptors}
         navigation={navigation as unknown as NonNullable<TabBarProps["navigation"]>}
-        composer={composer}
-        sources={sources}
       />
     </View>,
   );

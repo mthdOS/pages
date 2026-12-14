@@ -57,7 +57,7 @@ export function PaginationLink({
       : cn(
           buttonVariants({
             size,
-            variant: isActive ? "outline" : "ghost",
+            variant: isActive ? "raised" : "ghost",
           }),
           className,
         ),

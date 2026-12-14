@@ -38,7 +38,7 @@ describe("articles.routes", () => {
 
     expect(returned as unknown).toBe(app);
     expect(routes.map((route) => `${route.method} ${route.path}`)).toEqual([
-      "get /articles/views/all",
+      "get /articles/views/explore",
       "get /articles/views/today",
       "get /articles/views/recently-read",
       "get /articles/views/read-later",

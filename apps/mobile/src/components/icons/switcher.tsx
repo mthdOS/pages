@@ -1,4 +1,4 @@
-import { ChevronsUpDownNativeIcon } from "@pages/ui/icons/blode-native";
+import { ChevronsUpDownNativeIcon } from "@pages/ui/native/icons";
 import { BlodeIcon, type BlodeIconProps } from "./blode";
 
 export type SwitcherIconProps = Omit<BlodeIconProps, "icon">;

@@ -8,7 +8,8 @@ import {
 } from "@pages/ui/components/empty";
 import { PagesLogo } from "@pages/ui/icons";
 import type { RouteRecoveryAction } from "@lib/recovery";
-import { RecoveryButton, RecoverySurface, useRecoveryContext } from "./recovery";
+import { useRecoveryContext } from "@hooks/use-recovery";
+import { RecoveryButton, RecoverySurface } from "./recovery";
 
 export function NotFoundPage({ recoveryAction }: { recoveryAction: RouteRecoveryAction }) {
   return (

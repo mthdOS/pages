@@ -17,8 +17,12 @@ describe("MenuPopup geometry", () => {
     const pill = menuPopupVariants({ shape: "pill", size: "lg" });
 
     expect(pill).toContain("[--menu-item-height:--spacing(9)]");
-    expect(pill).toContain("[--menu-item-radius:calc(var(--menu-item-height)/2)]");
-    expect(pill).toContain("[--menu-radius:calc(var(--menu-item-height)/2+--spacing(1)+1px)]");
+    expect(pill).toContain(
+      "[--menu-item-radius:min(calc(var(--menu-item-height)/2),var(--corner-pill))]",
+    );
+    expect(pill).toContain(
+      "[--menu-radius:calc(var(--menu-item-radius)+(--spacing(1)+1px)*sign(var(--menu-item-radius)))]",
+    );
   });
 
   test("keeps the default menu at the coss radii and responsive item height", () => {

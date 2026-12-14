@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fail, section } from "./log";
 
 // Guards against `packages/ui/src/styles/theme.css`'s `--breakpoint-*` tokens drifting from
-// `BREAKPOINTS` in `packages/ui/src/hooks/use-media-query.ts` again. This is a generated-CSS
+// `BREAKPOINTS` in `packages/ui/src/hooks/use-media.ts` again. This is a generated-CSS
 // property, not component behavior, so it's a build-output grep rather than a Vitest test —
 // JSDOM never evaluates CSS media queries, so it can't verify this at all.
 //
@@ -52,7 +52,7 @@ if (missing.length > 0) {
   fail(
     `Built CSS is missing expected breakpoint(s): ${missing.map((b) => b.name).join(", ")}. ` +
       "Check the --breakpoint-* tokens in packages/ui/src/styles/theme.css against BREAKPOINTS in " +
-      "packages/ui/src/hooks/use-media-query.ts — they must stay in sync.",
+      "packages/ui/src/hooks/use-media.ts — they must stay in sync.",
   );
 }
 

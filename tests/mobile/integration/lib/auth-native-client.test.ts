@@ -1,7 +1,7 @@
 // Exercises the actual Better Auth client with the native plugin and a protected-store boundary.
 import { expect, test } from "bun:test";
 import { createAuthClient } from "better-auth/client";
-import { nativeAuthClient, cookieHeader } from "../../../../apps/mobile/src/lib/auth-client";
+import { nativeAuthClient, cookieHeader } from "../../../../apps/mobile/src/lib/auth/client";
 test("native sign-in, cookie replay and sign-out work through real Better Auth hooks", async () => {
   const records = new Map<string, string>();
   const seen: Headers[] = [];

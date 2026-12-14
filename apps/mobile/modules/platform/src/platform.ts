@@ -1,10 +1,10 @@
 // App-owned native capabilities; each method is backed by a generated Nitro binding.
-import { AuthServices } from "./AuthServices.nitro";
-import { NavigationTraits } from "./NavigationTraits.nitro";
-import { PagesViewTraits } from "./PagesViewTraits.nitro";
-import { PagesPlatform } from "./PagesPlatform.nitro";
-import { PagesServices, type NativeAction } from "./PagesServices.nitro";
-import { ScrollTraits } from "./ScrollTraits.nitro";
+import { AuthServices } from "./auth/services.nitro";
+import { NavigationTraits } from "./traits/navigation.nitro";
+import { PagesViewTraits } from "./traits/view.nitro";
+import { PagesPlatform } from "./platform.nitro";
+import { PagesServices, type NativeAction } from "./services.nitro";
+import { ScrollTraits } from "./traits/scroll.nitro";
 import type { View } from "nitro-ui-renderer/hybrids";
 const credentials = new PagesPlatform();
 const services = new PagesServices();

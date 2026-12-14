@@ -19,7 +19,7 @@ import { getAuthBootstrapState } from "@lib/auth/api";
 import type { AuthCapabilities } from "@lib/auth/capabilities";
 import type { AvailableAuthSessionState } from "@lib/auth/session";
 import { HttpStatusError } from "@lib/status";
-import { SHELL_INIT_SCRIPT } from "@/app/shell-init";
+import { SHELL_INIT_SCRIPT } from "@/app/shell/init";
 import appCss from "../styles.css?url";
 
 interface MyRouterContext {
@@ -170,7 +170,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="dark" data-flavour="pages" suppressHydrationWarning>
       <head>
         {/* Inline shell init must be its own script: if `src` is set, browsers ignore inline body. */}
         {/* eslint-disable-next-line react-doctor/no-danger */}
