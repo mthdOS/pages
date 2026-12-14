@@ -205,7 +205,8 @@ function featureViolations(
     }
     const allowed = [...layout.featureFolders, ...(layout.featureExtras?.[feature.name] ?? [])];
     const stray = readdirSync(join(features, feature.name), { withFileTypes: true }).filter(
-      (entry) => entry.isDirectory() && !allowed.includes(entry.name),
+      (entry) =>
+        entry.isDirectory() && !entry.name.startsWith(".") && !allowed.includes(entry.name),
     );
     for (const entry of stray) {
       violations.push({
@@ -226,7 +227,8 @@ function checkLayout(workspace: Workspace, root: string): LayoutViolation[] {
   if (!existsSync(src)) return violations;
   const rel = (path: string) => relative(root, path);
 
-  for (const entry of readdirSync(src)) {
+  // Dot-entries are tooling state, not source, as in the file walk.
+  for (const entry of readdirSync(src).filter((name) => !name.startsWith("."))) {
     if (!layout.sourceEntries.includes(entry)) {
       violations.push({
         path: rel(join(src, entry)),

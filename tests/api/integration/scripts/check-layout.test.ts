@@ -160,6 +160,16 @@ describe("check-layout: mobile structure", () => {
     expect(rules(root)).toEqual(["layout: apps/mobile/src/features/inbox/progress"]);
   });
 
+  test("ignores hidden tooling folders", async () => {
+    const root = await createFixture([
+      "apps/mobile/src/.claude/state.json",
+      "apps/mobile/src/features/inbox/.cache/index.json",
+      "apps/mobile/src/lib/storage.ts",
+    ]);
+
+    expect(rules(root)).toEqual([]);
+  });
+
   test("applies no structure rules to web", async () => {
     const root = await createFixture(["apps/web/src/modules/inbox/page.tsx"]);
 
