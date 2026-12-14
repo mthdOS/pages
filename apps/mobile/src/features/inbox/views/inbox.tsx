@@ -52,12 +52,14 @@ function IosHeaderActions({ filter, onFilterChange, foreground }: HeaderActionsP
         label="Settings"
         onPress={() => router.push("/(protected)/settings")}
         icon={
+          // The filter beside it draws its symbol at 18pt medium (IconMenuView.triggerGlyphSize),
+          // where the gear's ink is 20pt square. SymbolView aspect-fits into `size`, so 20 matches.
           <SymbolView
             accessibilityElementsHidden
             name={{ android: "settings", ios: "gearshape", web: "settings" }}
-            size={18}
+            size={20}
             tintColor={foreground}
-            weight="regular"
+            weight="medium"
           />
         }
       />
