@@ -7,6 +7,7 @@
     "start": "bunx --no-install dotenvx run -f .env.local -fk .env.keys --ignore=MISSING_ENV_FILE -- sh ./scripts/nitro.sh start",
     "android": "bunx --no-install dotenvx run -f .env.local -fk .env.keys --ignore=MISSING_ENV_FILE -- sh ./scripts/nitro.sh android",
     "ios": "bunx --no-install dotenvx run -f .env.local -fk .env.keys --ignore=MISSING_ENV_FILE -- sh ./scripts/nitro.sh ios",
+    "dev:device": "bunx --no-install dotenvx run -f .env.local -fk .env.keys --ignore=MISSING_ENV_FILE -- bun scripts/dev.ts",
     "ios:device": "bunx --no-install dotenvx run -f .env.local -fk .env.keys --ignore=MISSING_ENV_FILE -- bun scripts/device.ts",
     "build": "bunx --no-install dotenvx run -f .env.local -fk .env.keys --ignore=MISSING_ENV_FILE -- sh ./scripts/build.sh",
     "prepare:source": "bun scripts/configure.ts && bun scripts/reader.ts",

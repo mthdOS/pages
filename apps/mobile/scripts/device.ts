@@ -14,9 +14,12 @@ const { values } = parseArgs({
   options: {
     device: { type: "string" },
     "build-only": { type: "boolean" },
+    /** Skip the build and install: start the app that is already on the phone. */
+    "launch-only": { type: "boolean" },
     release: { type: "boolean" },
   },
 });
+const launchOnly = values["launch-only"] === true;
 if (!values.device && !values["build-only"]) {
   throw new Error(
     "Pass --device <iPhone UDID>, or --build-only. List devices with xcrun devicectl list devices.",
@@ -35,7 +38,7 @@ async function run(command: string[]) {
   });
   if ((await child.exited) !== 0) throw new Error(`${command[0]} failed`);
 }
-await run([process.execPath, "run", "prepare:native"]);
+if (!launchOnly) await run([process.execPath, "run", "prepare:native"]);
 const arguments_ = [
   "xcodebuild",
   "-project",
@@ -50,7 +53,7 @@ const arguments_ = [
   join(root, ".nitro/build-device"),
 ];
 // Automatic signing registers the bundle identifier and creates its provisioning profile on first use.
-await run([...arguments_, "-allowProvisioningUpdates", "build"]);
+if (!launchOnly) await run([...arguments_, "-allowProvisioningUpdates", "build"]);
 if (!values["build-only"] && values.device) {
   const query = Bun.spawn([...arguments_, "-showBuildSettings", "-json", "-quiet"], {
     cwd: root,
@@ -79,16 +82,18 @@ if (!values["build-only"] && values.device) {
   const app = apps[0]?.buildSettings;
   if (apps.length !== 1 || !app?.PRODUCT_BUNDLE_IDENTIFIER)
     throw new Error("Could not identify the Pages application target");
-  await run([
-    "xcrun",
-    "devicectl",
-    "device",
-    "install",
-    "app",
-    "--device",
-    values.device,
-    join(app.TARGET_BUILD_DIR, app.FULL_PRODUCT_NAME),
-  ]);
+  if (!launchOnly) {
+    await run([
+      "xcrun",
+      "devicectl",
+      "device",
+      "install",
+      "app",
+      "--device",
+      values.device,
+      join(app.TARGET_BUILD_DIR, app.FULL_PRODUCT_NAME),
+    ]);
+  }
   const launch = [
     "xcrun",
     "devicectl",

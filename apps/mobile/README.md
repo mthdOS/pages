@@ -6,18 +6,19 @@ Pages for iOS and Android, using NitroUI 0.2.1 and React 19.3. Domain hooks, API
 
 Install the monorepo dependencies with Bun. Native builds require Xcode 27 on Apple Silicon for iOS, or JDK 17, Android SDK 36, NDK 29.0.14206865 and CMake 3.22.1 for Android. The app targets iOS 26+ and Android 26+ (API level). Set `ANDROID_HOME` for Android builds. See [NitroUI build instructions](https://nitro-ui.com/docs/builds).
 
-| Command, from this directory                   | Purpose                                                                                        |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `bun run start`                                | Start the Nitro development server.                                                            |
-| `bun run ios --device <simulator-UDID>`        | Build and launch on the selected simulator.                                                    |
-| `bun run ios:device --device <iPhone-UDID>`    | Build, install and launch on a connected iPhone with the existing Xcode signing configuration. |
-| `bun run android --device <serial>`            | Build and launch on the selected Android device/emulator.                                      |
-| `bun run ios --build-only`                     | Compile the iOS app.                                                                           |
-| `bun run android --build-only --abi arm64-v8a` | Compile an Android arm64 APK.                                                                  |
-| `bun run build`                                | Bundle both native platforms and their assets.                                                 |
-| `bun run typecheck`                            | Generate bindings/public reader assets, then check TypeScript.                                 |
-| `bun run lint` / `bun run fmt:check`           | Check source quality.                                                                          |
-| `bun run --cwd ../../tests test:mobile`        | Run mobile integration tests.                                                                  |
+| Command, from this directory                     | Purpose                                                                                                                                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run start`                                  | Start the Nitro development server.                                                                                                                                                                                   |
+| `bun run ios --device <simulator-UDID>`          | Build and launch on the selected simulator.                                                                                                                                                                           |
+| `bun run ios:device --device <iPhone-UDID>`      | Build, install and launch on a connected iPhone with the existing Xcode signing configuration.                                                                                                                        |
+| `bun run dev:device [--device <UDID>] [--build]` | Start (or reuse) the dev server, check the phone can reach it over Tailscale, and launch the installed app on the phone, so JavaScript hot-reloads. Add `--build` after a native change to rebuild and install first. |
+| `bun run android --device <serial>`              | Build and launch on the selected Android device/emulator.                                                                                                                                                             |
+| `bun run ios --build-only`                       | Compile the iOS app.                                                                                                                                                                                                  |
+| `bun run android --build-only --abi arm64-v8a`   | Compile an Android arm64 APK.                                                                                                                                                                                         |
+| `bun run build`                                  | Bundle both native platforms and their assets.                                                                                                                                                                        |
+| `bun run typecheck`                              | Generate bindings/public reader assets, then check TypeScript.                                                                                                                                                        |
+| `bun run lint` / `bun run fmt:check`             | Check source quality.                                                                                                                                                                                                 |
+| `bun run --cwd ../../tests test:mobile`          | Run mobile integration tests.                                                                                                                                                                                         |
 
 Scripts keep the existing encrypted dotenvx loading. `EXPO_PUBLIC_AUTH_ORIGIN` keeps its existing name and is compiled into the public configuration allowlist; no private environment values enter the bundle. Release builds require HTTPS. Development defaults remain `localhost:8000` on iOS and `10.0.2.2:8000` on Android; set the origin to a reachable LAN/tailnet host for a physical device.
 
