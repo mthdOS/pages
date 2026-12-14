@@ -118,7 +118,7 @@ packages/ui
     └─ matcha values only; no React, DOM, CSS, or native runtime import
   src/native/motion.ts
     └─ intent → exact normal/reduced visual outcome; no timing or physics
-  src/icons/blode-native.ts
+  src/native/icons.ts
     └─ renderer-neutral 24×24 RSS path objects with fill-rule support
 
 apps/mobile
@@ -147,7 +147,7 @@ Dependency direction:
 
 ```text
 apps/mobile → @pages/ui/native/*
-apps/mobile → @pages/ui/icons/blode-native
+apps/mobile → @pages/ui/native/icons
 packages/ui native contracts → no app, React, DOM, CSS, or native runtime
 ```
 
@@ -306,7 +306,7 @@ Acceptance:
 
 - Create: `packages/ui/src/native/theme.ts`
 - Create: `packages/ui/src/native/motion.ts`
-- Create: `packages/ui/src/icons/blode-native.ts`
+- Create: `packages/ui/src/native/icons.ts`
 - Modify: `packages/ui/src/icons/README.md`
 - Modify: `packages/ui/package.json`
 - Create: `tests/web/integration/src/packages/ui/native-contracts.test.ts`
@@ -323,7 +323,7 @@ export const pagesNativeBrand: {
   };
 };
 
-// @pages/ui/icons/blode-native
+// @pages/ui/native/icons
 export type BlodeNativePath = {
   readonly d: string;
   readonly fillRule?: "evenodd" | "nonzero";
@@ -367,7 +367,7 @@ export function resolveNativeMotionEffect(
 
   ```json
   {
-    "./icons/blode-native": "./src/icons/blode-native.ts",
+    "./native/icons": "./src/native/icons.ts",
     "./native/motion": "./src/native/motion.ts",
     "./native/theme": "./src/native/theme.ts"
   }
@@ -381,7 +381,7 @@ export function resolveNativeMotionEffect(
 
   ```bash
   bun -e 'await Promise.all([
-    import("@pages/ui/icons/blode-native"),
+    import("@pages/ui/native/icons"),
     import("@pages/ui/native/motion"),
     import("@pages/ui/native/theme"),
   ])'

@@ -10,7 +10,6 @@ The layout follows the shadcn monorepo template.
 components.json            shadcn CLI config (registry installs land in src/components)
 src/
   components/<name>.tsx    Flat primitives, imported as `@pages/ui/components/<name>`
-  components/<name>/       Multi-file primitive: `index.tsx` plus its parts, hooks, and state
   hooks/use-*.ts           Shared presentation hooks (`@pages/ui/hooks/*`)
   icons/                   Pages artwork and the Blode export (`@pages/ui/icons/*`)
   lib/                     Utilities and the Lazy Motion boundary (`@pages/ui/lib/motion`)
