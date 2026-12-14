@@ -20,14 +20,34 @@ import { getTabBarOcclusionHeight } from "@ui/tabs/styles";
 import { useTabBarMinimizeScroll } from "@ui/tabs/use-minimize";
 import { type ArticleScope, useArticles } from "@features/inbox/hooks/use-articles";
 import type { ArticleListItemDto } from "@pages/reader/schemas/article";
+import { useArticleRowActions } from "@features/inbox/hooks/use-actions";
 import { useEmptyPage } from "@features/inbox/hooks/use-empty";
 import { usePullToRefresh } from "@features/inbox/hooks/use-refresh";
 import { prefetchReaderArticle } from "@features/articles/lib/requests";
-import { Item } from "./item";
+import { planRows } from "../lib/plan";
+import { Card } from "./card";
+import { Plain } from "./plain";
+import { Row } from "./row";
 import { ESTIMATED_ROW_SIZE, ListSkeleton } from "./skeleton";
 const NEAR_END_THRESHOLD = 0.5;
+/** Phones this narrow show the continue-reading badge at its small size. */
+const COMPACT_WIDTH = 360;
+const openArticle = (article: ArticleListItemDto) =>
+  router.push({
+    pathname: "/(protected)/(tabs)/(inbox)/[article]",
+    params: { article: article.id },
+  });
+const prefetchArticle = (article: ArticleListItemDto) => prefetchReaderArticle(article.id);
+const sameArticle = (a: { data: ArticleRow }, b: { data: ArticleRow }) =>
+  a.data.article === b.data.article && a.data.separated === b.data.separated;
+type ArticleRow = { article: ArticleListItemDto; separated: boolean };
 type Rows = {
-  article: { article: ArticleListItemDto; first: boolean };
+  /** A feature card: an article with an image, every few rows. */
+  card: ArticleRow;
+  /** An article with an image: text with a trailing thumbnail. */
+  row: ArticleRow;
+  /** An article without one, set as text. */
+  plain: ArticleRow;
   header: ReactElement;
   empty: ReactElement;
 };
@@ -48,7 +68,8 @@ export function List({
   topContentInset = 0,
 }: ListProps) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const compact = width <= COMPACT_WIDTH;
   const bottom = getTabBarOcclusionHeight(insets);
   const headerHeight = insets.top + COMPACT_NAV_HEIGHT;
   const contentTopInset = Math.max(0, topContentInset - headerHeight);
@@ -74,6 +95,7 @@ export function List({
           : items,
     [items, filter],
   );
+  const onAction = useArticleRowActions(visibleItems);
   const onScroll = useTabBarMinimizeScroll(scrollY);
   const host = useRef<ViewRef | null>(null);
   const pendingPage = useRef(false);
@@ -81,7 +103,9 @@ export function List({
     () =>
       createListDataSource<Rows>({
         isContentEqualByType: {
-          article: (a, b) => a.data.article === b.data.article && a.data.first === b.data.first,
+          card: sameArticle,
+          row: sameArticle,
+          plain: sameArticle,
           header: (a, b) => a.data === b.data,
           empty: (a, b) => a.data === b.data,
         },
@@ -102,13 +126,21 @@ export function List({
     if (ListHeaderComponent)
       rows.push({ type: "header", key: "header", data: ListHeaderComponent });
     if (visibleItems.length === 0)
-      rows.push({ type: "empty", key: "empty", data: ListEmptyComponent });
+      rows.push({
+        type: "empty",
+        key: "empty",
+        // The height belongs to this row's data, so resizing never rebinds the article rows.
+        data: <View layout={{ minHeight: emptyMinimumHeight }}>{ListEmptyComponent}</View>,
+      });
     else
-      visibleItems.forEach((article, index) =>
-        rows.push({ type: "article", key: article.id, data: { article, first: index === 0 } }),
-      );
+      for (const planned of planRows(visibleItems))
+        rows.push({
+          type: planned.type,
+          key: planned.key,
+          data: { article: planned.article, separated: planned.separated },
+        });
     source.replaceData(rows);
-  }, [source, visibleItems, ListHeaderComponent, ListEmptyComponent]);
+  }, [source, visibleItems, ListHeaderComponent, ListEmptyComponent, emptyMinimumHeight]);
   useEffect(() => {
     if (isLoading || !host.current) return;
     nativePlatform.configureScroll(host.current, {
@@ -135,22 +167,37 @@ export function List({
   const renderers = useMemo<ListRenderers<Rows>>(
     () => ({
       header: ({ item }) => item.data,
-      empty: ({ item }) => <View layout={{ minHeight: emptyMinimumHeight }}>{item.data}</View>,
-      article: ({ item }) => (
-        <Item
-          isFirst={item.data.first}
+      empty: ({ item }) => item.data,
+      card: ({ item }) => (
+        <Card
           item={item.data.article}
-          onPress={(article) =>
-            router.push({
-              pathname: "/(protected)/(tabs)/(inbox)/[article]",
-              params: { article: article.id },
-            })
-          }
-          onPressIn={(article) => prefetchReaderArticle(article.id)}
+          onAction={onAction}
+          onPress={openArticle}
+          onPressIn={prefetchArticle}
+        />
+      ),
+      row: ({ item }) => (
+        <Row
+          compact={compact}
+          item={item.data.article}
+          onAction={onAction}
+          onPress={openArticle}
+          onPressIn={prefetchArticle}
+          separated={item.data.separated}
+        />
+      ),
+      plain: ({ item }) => (
+        <Plain
+          compact={compact}
+          item={item.data.article}
+          onAction={onAction}
+          onPress={openArticle}
+          onPressIn={prefetchArticle}
+          separated={item.data.separated}
         />
       ),
     }),
-    [emptyMinimumHeight],
+    [compact, onAction],
   );
   if (isLoading)
     return (

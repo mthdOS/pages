@@ -2,13 +2,20 @@ import { type ReactElement } from "react";
 import { useColorScheme, View } from "nitro-ui-renderer";
 import { useWindowDimensions } from "@hooks/use-window";
 import { Skeleton } from "@ui/skeleton";
-import { feedItemTypography } from "@features/articles/lib/layout";
+import {
+  feedItemTypography,
+  ROW_INSET,
+  THUMB_GAP,
+  THUMB_RADIUS,
+  THUMB_SIZE,
+} from "@features/articles/lib/layout";
 
-export const ESTIMATED_ROW_SIZE = 252;
+/** A row: 16 above, the 88 thumbnail, and the 44 action row under it. */
+export const ESTIMATED_ROW_SIZE = 150;
+const ACTIONS_HEIGHT = 50;
 const MIN_SKELETON_ROWS = 3;
 const MAX_SKELETON_ROWS = 12;
-const TITLE_LINE_WIDTHS = ["100%", "70%"] as const;
-const SUMMARY_LINE_WIDTHS = ["100%", "100%"] as const;
+const TITLE_LINE_WIDTHS = ["100%", "100%", "60%"] as const;
 
 type ListSkeletonProps = {
   ListHeaderComponent?: ReactElement | null;
@@ -27,7 +34,7 @@ export function ListSkeleton({
   // Existing --border8% multiplied by the border/70 utility; paint alpha only.
   const separator = dark ? "rgba(255,255,255,0.056)" : "rgba(0,0,0,0.056)";
 
-  const { titleLineHeightPx, summaryLineHeightPx, metaFontSizePx } = feedItemTypography;
+  const { titleLineHeightPx, metaFontSizePx } = feedItemTypography;
   const rowCount = height
     ? Math.max(
         MIN_SKELETON_ROWS,
@@ -43,54 +50,36 @@ export function ListSkeleton({
           <View layout={{ position: "relative" }}>
             {index > 0 ? (
               <View
-                layout={{ position: "absolute", top: 0, right: 20, left: 20, height: 1 }}
+                layout={{
+                  position: "absolute",
+                  top: 0,
+                  right: ROW_INSET,
+                  left: ROW_INSET,
+                  height: 1,
+                }}
                 style={{ background: separator }}
               />
             ) : null}
 
-            <View layout={{ gap: 16, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10 }}>
-              <View
-                layout={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 16,
-                }}
-              >
-                <View
-                  layout={{
-                    minWidth: 0,
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 12,
-                  }}
-                >
-                  {/* A squircle like the favicon it stands in for. */}
-                  <Skeleton height={22} radius={5.5} width={22} />
-                  <Skeleton height={Math.max(13, metaFontSizePx)} radius={4} width={112} />
-                </View>
-                <Skeleton height={Math.max(13, metaFontSizePx)} radius={4} width={64} />
-              </View>
-              <Skeleton.Lines lineHeight={titleLineHeightPx} widths={TITLE_LINE_WIDTHS} />
-            </View>
-
-            <View layout={{ paddingHorizontal: 20 }}>
-              <Skeleton.Lines lineHeight={summaryLineHeightPx} widths={SUMMARY_LINE_WIDTHS} />
-            </View>
-
             <View
               layout={{
-                marginTop: 12,
                 flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-                paddingHorizontal: 20,
-                paddingBottom: 16,
+                alignItems: "flex-start",
+                gap: THUMB_GAP,
+                paddingHorizontal: ROW_INSET,
+                paddingTop: 16,
+                paddingBottom: ACTIONS_HEIGHT,
               }}
             >
-              <Skeleton height={20} radius="round" width={64} />
-              <Skeleton height={20} radius="round" width={96} />
+              <View layout={{ minWidth: 0, flex: 1, gap: 6 }}>
+                <View layout={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  {/* A squircle like the favicon it stands in for. */}
+                  <Skeleton height={16} radius={4} width={16} />
+                  <Skeleton height={Math.max(13, metaFontSizePx)} radius={4} width={112} />
+                </View>
+                <Skeleton.Lines lineHeight={titleLineHeightPx} widths={TITLE_LINE_WIDTHS} />
+              </View>
+              <Skeleton height={THUMB_SIZE} radius={THUMB_RADIUS} width={THUMB_SIZE} />
             </View>
           </View>
         )}

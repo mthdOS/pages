@@ -14,6 +14,7 @@ const openURL = nativePlatform.openURL,
   share = nativePlatform.share,
   selectionAsync = nativePlatform.haptic;
 const mutateAsync = mock(async (_input: unknown) => ({ message: "ok" }));
+const mutation: { isPending: boolean; variables?: { itemId: string } } = { isPending: false };
 const fetchMock = mock(
   async (_url: string, _init: RequestInit) =>
     new Response(JSON.stringify({ message: "ok" }), { status: 200 }),
@@ -32,7 +33,7 @@ mockMobileAuth();
 const USE_STATE = "../../../../../../apps/mobile/src/features/inbox/hooks/use-state";
 const realUseState = { ...(await import(USE_STATE)) };
 mock.module(USE_STATE, () => ({
-  useArticleStateMutation: () => ({ isPending: false, mutateAsync }),
+  useArticleStateMutation: () => ({ ...mutation, mutateAsync }),
 }));
 afterAll(() => {
   mock.module(USE_STATE, () => realUseState);
@@ -92,6 +93,8 @@ let toastError: ReturnType<typeof spyOn>;
 let toastSuccess: ReturnType<typeof spyOn>;
 
 beforeEach(() => {
+  mutation.isPending = false;
+  mutation.variables = undefined;
   consoleError = spyOn(console, "error").mockImplementation(() => {});
   toastError = spyOn(toast, "error").mockImplementation(() => ({}) as never);
   toastSuccess = spyOn(toast, "success").mockImplementation(() => ({}) as never);
@@ -127,6 +130,32 @@ describe("useArticleRowActions routing", () => {
       [{ itemId: "article-3", patch: { isSaved: false } }],
     ]);
     expect(selectionAsync).toHaveBeenCalledTimes(2);
+  });
+
+  test("ignores a second change to an article whose update is still running", async () => {
+    mutation.isPending = true;
+    mutation.variables = { itemId: FIRST.id };
+    const dispatch = mountRowActions([FIRST, SECOND]);
+
+    dispatch(FIRST.id, "toggleSaved");
+    dispatch(FIRST.id, "hide");
+    dispatch(SECOND.id, "toggleSaved");
+    await settle();
+
+    expect(mutateAsync.mock.calls).toEqual([[{ itemId: "article-2", patch: { isSaved: true } }]]);
+  });
+
+  test("a running update does not block opening or sharing the article", async () => {
+    mutation.isPending = true;
+    mutation.variables = { itemId: FIRST.id };
+    const dispatch = mountRowActions([FIRST]);
+
+    dispatch(FIRST.id, "share");
+    dispatch(FIRST.id, "openSource");
+    await settle();
+
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(openURL).toHaveBeenCalledTimes(1);
   });
 
   test("hide hides the article and removes it from the list", async () => {

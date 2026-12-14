@@ -72,12 +72,6 @@ export function createArticleActions(item: ArticleListItemDto, updateItem: Artic
   return { hideArticle, openSource, reportBrokenArticle, shareArticle, toggleSaved };
 }
 
-export function useArticleActions(item: ArticleListItemDto) {
-  const updateItem = useArticleStateMutation();
-
-  return { ...createArticleActions(item, updateItem), isUpdating: updateItem.isPending };
-}
-
 export type ArticleRowAction = "hide" | "openSource" | "report" | "share" | "toggleSaved";
 
 /**
@@ -97,6 +91,10 @@ export function useArticleRowActions(items: readonly ArticleListItemDto[]) {
   return useCallback((id: string, action: ArticleRowAction) => {
     const item = itemsRef.current.find((candidate) => candidate.id === id);
     if (!item) return;
+    // One update per article at a time, as the row's own buttons were disabled while it ran.
+    const pending = mutationRef.current;
+    const changesState = action === "toggleSaved" || action === "hide";
+    if (changesState && pending.isPending && pending.variables?.itemId === id) return;
 
     const actions = createArticleActions(item, mutationRef.current);
     switch (action) {
