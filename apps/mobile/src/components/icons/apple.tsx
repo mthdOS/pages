@@ -1,4 +1,4 @@
-import { IconImage, type IconImageProps } from "./image";
+import { IconImage, type IconImageProps } from "./base";
 import image from "./assets/brand/apple.svg";
 export type AppleIconProps = Omit<IconImageProps, "image"> & { size?: number; fill?: string };
 export function AppleIcon({

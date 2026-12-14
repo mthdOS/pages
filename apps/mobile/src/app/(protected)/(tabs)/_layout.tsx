@@ -15,12 +15,10 @@ import {
 } from "@react-navigation/routers";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { View, type ViewRef } from "nitro-ui-renderer";
-import { TabBar } from "@ui/tab-bar";
-import type { TabBarProps } from "@ui/tab-bar/lib/types";
-import { TabBarMinimizeProvider } from "@ui/tab-bar/hooks/use-minimize";
+import { TabBar } from "@ui/tabs";
+import type { TabBarProps } from "@ui/tabs/types";
+import { TabBarMinimizeProvider } from "@ui/tabs/use-minimize";
 import { router } from "@lib/navigation";
-import { useComposer } from "@modules/feeds/hooks/use-composer";
-import { useSources } from "@modules/feeds/hooks/use-sources";
 import InboxLayout from "./(inbox)/_layout";
 import ExploreLayout from "./explore/_layout";
 type Options = { title?: string };
@@ -75,8 +73,6 @@ function TabsNavigator(props: Props) {
   const [loaded, setLoaded] = useState([state.routes[state.index]!.key]);
   const focusedKey = state.routes[state.index]!.key;
   if (!loaded.includes(focusedKey)) setLoaded([...loaded, focusedKey]);
-  const composer = useComposer(),
-    sources = useSources();
   return render(
     <View layout={{ flex: 1 }}>
       {state.routes.map((route) =>
@@ -90,8 +86,6 @@ function TabsNavigator(props: Props) {
         state={state}
         descriptors={descriptors}
         navigation={navigation as unknown as NonNullable<TabBarProps["navigation"]>}
-        composer={composer}
-        sources={sources}
       />
     </View>,
   );

@@ -23,14 +23,15 @@ Scripts keep the existing encrypted dotenvx loading. `EXPO_PUBLIC_AUTH_ORIGIN` k
 
 For a physical iPhone, use the existing development team in Xcode (or select your own team as a contributor). Set `NITRO_DEV_SERVER_URL` to the Mac’s reachable HTTP dev-server origin to launch directly into it; the app otherwise shows Nitro’s server picker.
 
-`native/ios` and `native/android` are permanent app projects. `app.json` selects their targets, entry and modules. `.nitro` and `dist` are generated. Run `bun run prepare:native` before a direct Xcode/Android Studio build, including after changing public configuration. The app identifier remains `com.anonymous.mobile` so an upgrade can retain the existing container; use the same signing identity when installing an upgrade.
+`ios` and `android` are permanent app projects. `app.json` selects their targets, entry and modules. `.nitro` and `dist` are generated. Run `bun run prepare:native` before a direct Xcode/Android Studio build, including after changing public configuration. The iOS bundle identifier and the Android application id are both `com.method.pages`; the iOS app is signed with the team in `native/ios/Pages.xcodeproj`. The first install on an iPhone also needs that developer certificate trusted under Settings → General → VPN & Device Management.
 
 ## Source layout
 
-- `src/app` composes guarded native navigation; `src/modules` retains product behavior.
-- `src/components/ui` maps existing UI to documented Nitro props; shared text, interaction and accessibility primitives live in `@pages/ui/native/*`.
+- `src/app` holds routes only and composes guarded native navigation. `src/features/<domain>` holds product behavior as `components`, `hooks`, `lib` and `views`.
+- `src/components` maps shared UI to documented Nitro props; shared text, interaction and accessibility primitives live in `@pages/ui/native/*`. `src/lib`, `src/hooks` and `src/theme` are shared and must not import from `src/features`.
+- `ios` and `android` are the native app projects; `assets` holds bundled images; `scripts` holds build tooling.
 - `modules/platform` supplies native capabilities missing from the stock renderer, including protected credentials, input traits, native auth, images, menus and presentation.
-- `modules/tab-bar` reuses the existing SwiftUI bar through generated bindings.
+- `modules/tab-bar` draws the tab bar from the `Tabs` source through generated bindings.
 - `modules/reader` hosts the existing browser reader in WKWebView/Android WebView. The iOS document renderer remains in `@pages/reader/native`.
 
 Auth cookies stay in Keychain/Android Keystore protected storage. Ordinary app stores use `nitro-mmkv`; an integrity-checked migration copies the six existing raw-ID MMKV stores into Nitro's hashed paths before the first read. Separate migration markers prevent sign-out/clear operations from resurrecting old data.
@@ -41,6 +42,6 @@ The iOS document renderer remains the default when a valid supported document is
 
 The existing reader measurement switches remain `EXPO_PUBLIC_PAGES_READER_METRICS=1` and `EXPO_PUBLIC_PAGES_READER_FIXTURE=long`. Fixture measurements do not establish production-device performance.
 
-Blode and brand geometry is bundled as SVG. Empty-state authoring remains in `assets/empty-state-sources`; shipped PNGs include 1×/2×/3× variants. After editing geometry, run `bun scripts/generate-blode-assets.ts` or `bun scripts/generate-empty-assets.tsx` (the latter requires ImageMagick), then review `bun scripts/empty-state-gallery.tsx <output-directory>`.
+Blode and brand geometry is bundled as SVG. Empty-state authoring remains in `assets/empty-state-sources`; shipped PNGs include 1×/2×/3× variants. After editing geometry, run `bun scripts/assets/blode.ts` or `bun scripts/assets/empty.tsx` (the latter requires ImageMagick), then review `bun scripts/assets/gallery.tsx <output-directory>`.
 
 [Migration mappings, source citations and verification](../../docs/mobile-nitro-ui-migration.md) document the exact SDK contracts and native extensions.

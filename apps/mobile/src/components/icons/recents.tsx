@@ -1,4 +1,4 @@
-import { HistoryFilledNativeIcon, HistoryNativeIcon } from "@pages/ui/icons/blode-native";
+import { HistoryFilledNativeIcon, HistoryNativeIcon } from "@pages/ui/native/icons";
 import { BlodeIcon, type BlodeIconProps } from "./blode";
 
 export type RecentsIconProps = Omit<BlodeIconProps, "icon"> & {

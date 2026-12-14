@@ -1,5 +1,5 @@
 import { Platform } from "nitro-ui-core";
-import { XNativeIcon } from "@pages/ui/icons/blode-native";
+import { XNativeIcon } from "@pages/ui/native/icons";
 import { BlodeIcon, type BlodeIconProps } from "./blode";
 import { CloseIcon as IOSCloseIcon } from "./close.ios";
 export type CloseIconProps = Omit<BlodeIconProps, "icon">;

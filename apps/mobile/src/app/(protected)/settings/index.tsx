@@ -2,8 +2,8 @@ import { router, Stack } from "@lib/navigation";
 import { View } from "nitro-ui-renderer";
 import { Text } from "@ui/text";
 import { FONT_STYLES } from "@/theme/fonts";
-import { useTheme } from "@ui/liquid-glass/hooks/use-theme";
-import { SettingsScreen } from "@modules/settings/screen";
+import { useTheme } from "@ui/glass/use-theme";
+import { SettingsScreen } from "@features/settings/views/settings";
 
 const TOOLBAR_TITLE_WIDTH = 200;
 const TOOLBAR_TITLE_HEIGHT = 36;

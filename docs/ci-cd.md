@@ -18,7 +18,7 @@ The setup job maps changed paths to areas. Docs, Markdown, `.agents/`, `.pi/` an
 | --------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `app`     | Anything outside `packages/catalog/` (and the excluded paths above)                              | `static-quality`, `web-tests`, `api-tests`, `build-web`, `build-mobile`, `build-ios` |
 | `mobile`  | `apps/mobile/`, any shared package outside `packages/catalog/`, lockfile, manifest, `turbo.json`, `.bun-version` | `build-mobile` on PRs (always runs on `main`)                   |
-| `ios`     | `apps/mobile/native/ios/`, native module sources and Nitro specs, `apps/mobile/{app,package}.json`, `apps/mobile/scripts/`, `packages/reader/native/`, `patches/`, lockfile, `.bun-version`, `.circleci/continue.yml` | `build-ios` compiles on a Mac |
+| `ios`     | `apps/mobile/ios/`, native module sources and Nitro specs, `apps/mobile/{app,package}.json`, `apps/mobile/scripts/`, `packages/reader/native/`, `patches/`, lockfile, `.bun-version`, `.circleci/continue.yml` | `build-ios` compiles on a Mac |
 | `docker`  | Dockerfiles, `.dockerignore`, `.bun-version`, `bun.lock`, `package.json` manifests, `turbo.json` | `docker-build` (on `main`, any `app` change also builds images) |
 | `catalog` | `packages/catalog/**`, `.circleci/**`                                                            | `catalog-typecheck`                                             |
 
@@ -58,7 +58,7 @@ A commit message containing `[ci skip]` or `[skip ci]` starts no pipeline.
 
 ## iOS builds
 
-`build-ios` runs `apps/mobile/scripts/ci-ios.sh` with Xcode 27.2 on `m4pro.medium`: a Debug build for the arm64 Simulator without signing, so it needs no Apple credentials. It does not produce an installable device build or upload to TestFlight.
+`build-ios` runs `apps/mobile/scripts/ci.sh` with Xcode 27.2 on `m4pro.medium`: a Debug build for the arm64 Simulator without signing, so it needs no Apple credentials. It does not produce an installable device build or upload to TestFlight.
 
 - **Not covered: Release.** With Xcode 27.2 the Swift optimizer crashes compiling `HybridInputTraits.bind` (`apps/mobile/modules/platform/ios/`). Add a Release build on `main` once that compiles.
 - **Minimum iOS version:** 26.0, set in three places that must agree: the Xcode project, each native package's `Package.swift`, and `ios.deploymentTarget` in `apps/mobile/app.json` (read by our patch to `nitro-ui-cli`, which otherwise generates the app package at iOS 16).
@@ -77,7 +77,7 @@ A commit message containing `[ci skip]` or `[skip ci]` starts no pipeline.
 | `api-tests`         | API integration tests with Postgres, Redis, and Meilisearch.                                       | `bun run ci:test:api`                                                              |
 | `build-web`         | Web and www builds, breakpoint CSS check, bundle budget.                                           | `bun run ci:build:web`                                                             |
 | `build-mobile`      | iOS and Android JavaScript bundles and the mobile integration tests.                               | `bun run ci:build:mobile && bun run --cwd tests test:mobile`                       |
-| `build-ios`         | Native iOS compile for the Simulator.                                                              | `bash apps/mobile/scripts/ci-ios.sh`                                               |
+| `build-ios`         | Native iOS compile for the Simulator.                                                              | `bash apps/mobile/scripts/ci.sh`                                               |
 | `docker-build`      | Local API and Web image build smoke.                                                               | `bun run ci:docker:build`                                                          |
 | `catalog-typecheck` | Catalog dependency sync and `ty` typecheck.                                                        | `bun run --cwd packages/catalog setup && bun run --cwd packages/catalog typecheck` |
 

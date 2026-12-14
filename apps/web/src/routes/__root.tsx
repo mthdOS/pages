@@ -19,7 +19,7 @@ import { getAuthBootstrapState } from "@lib/auth/api";
 import type { AuthCapabilities } from "@lib/auth/capabilities";
 import type { AvailableAuthSessionState } from "@lib/auth/session";
 import { HttpStatusError } from "@lib/status";
-import { SHELL_INIT_SCRIPT } from "@/app/shell-init";
+import { SHELL_INIT_SCRIPT } from "@/app/shell/init";
 import appCss from "../styles.css?url";
 
 interface MyRouterContext {

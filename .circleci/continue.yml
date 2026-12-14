@@ -330,7 +330,7 @@ jobs:
                         format() { if command -v xcbeautify >/dev/null; then xcbeautify; else cat; fi; }
                         # macOS has no `timeout`; this ends the whole process group after 40 minutes.
                         perl -e 'setpgrp; $SIG{ALRM} = sub { kill "KILL", 0 }; alarm shift; system @ARGV; exit($? & 127 ? 1 : $? >> 8)' \
-                          2400 bash apps/mobile/scripts/ci-ios.sh 2>&1 | tee xcodebuild.log | format
+                          2400 bash apps/mobile/scripts/ci.sh 2>&1 | tee xcodebuild.log | format
             - save_cache:
                 key: swift-packages-v1-{{ checksum "/tmp/swift-packages.key" }}
                 paths:
