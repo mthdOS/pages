@@ -24,6 +24,9 @@ final class AuthNativeModel: ObservableObject {
   @Published var apple: UIImage?
   @Published var lock: UIImage?
   @Published var focusVersion = 0
+  /// The device's safe-area insets at the hosting view, read from UIKit. SwiftUI's own copy lags the
+  /// first layout of a sheet by half a second, so the layout applies these instead.
+  @Published var safeInsets = UIEdgeInsets.zero
   var focusTarget: AuthFocus = .email
   var action: ((String) -> Void)?
   var emailChange: ((String) -> Void)?
@@ -72,10 +75,17 @@ private struct AuthStepVisibility: ViewModifier {
 struct AuthNativeContent: View {
   @ObservedObject var model: AuthNativeModel
   @FocusState private var focus: AuthFocus?
+  @StateObject private var keyboard = AuthKeyboard()
+  /// Bottom edge of the sheet's content in screen coordinates; with the keyboard's top it gives the lift.
+  @State private var contentBottom: CGFloat = 0
+  private var keyboardLift: CGFloat { max(0, contentBottom - keyboard.top) }
   private var s: AuthStateData { model.state }
   private var labelFont: Font { Font.custom(s.semiboldFont, size: s.buttonSize).weight(.semibold) }
   var body: some View {
     Group { if s.kind == "init" { initial } else { emailSheet } }
+      .padding(.top, model.safeInsets.top).padding(.bottom, model.safeInsets.bottom)
+      // Behind the padding, so the colour still runs under the status bar and the home indicator.
+      .background { if s.kind == "init" { s.background } }
       .onChange(of: model.focusVersion) { _ in focus = model.focusTarget }
   }
   private func icon(_ image: UIImage?, size: CGFloat, template: Bool = false) -> some View {
@@ -112,7 +122,7 @@ struct AuthNativeContent: View {
       }
     }.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.horizontal, 24).padding(
       .vertical, 40
-    ).background(s.background)
+    )
   }
   private func initialProvider(_ label: String, action: String, image: UIImage?, size: CGFloat)
     -> some View
@@ -131,55 +141,56 @@ struct AuthNativeContent: View {
   }
   private var emailSheet: some View {
     ZStack(alignment: .topTrailing) {
-      VStack {
-        ScrollView {
-          VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-              if s.emailStep {
-                Image(systemName: "envelope").font(
-                  .custom(s.semiboldFont, size: s.titleSize).weight(.semibold)
-                ).foregroundStyle(s.foreground)
-              } else {
-                icon(model.lock, size: s.titleSize, template: true).foregroundStyle(s.foreground)
-              }
-            }.frame(width: 64, height: 64).background(s.input).clipShape(Circle())
-            VStack(spacing: 0) {
-              ZStack(alignment: .topLeading) {
-                emailStep
-                otpStep
-              }.frame(maxWidth: .infinity)
-              if !s.emailStep {
-                Button {
-                  model.action?("different-email")
-                } label: {
-                  ZStack {
-                    Text("Use a different email").frame(maxWidth: .infinity, alignment: .center)
-                      .font(labelFont).foregroundStyle(s.foreground)
-                  }
-                  .frame(maxWidth: .infinity).padding(.vertical, 12)
-                }.buttonStyle(.plain).padding(.top, 12).frame(maxWidth: .infinity)
-              }
-            }.frame(maxWidth: .infinity).animation(
-              .easeOut(duration: s.reduceMotion ? 0.16 : 0.24), value: s.emailStep)
-          }.frame(maxWidth: .infinity).padding(.top, 36)
-        }.frame(maxWidth: .infinity, maxHeight: .infinity).scrollDismissesKeyboard(.automatic)
-          .padding(.bottom, 12)
-        Button {
-          model.action?("submit")
-        } label: {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
           ZStack {
-            if s.submitting {
-              ProgressView().tint(s.background).controlSize(.regular).frame(width: 20, height: 20)
+            if s.emailStep {
+              Image(systemName: "envelope").font(
+                .custom(s.semiboldFont, size: s.titleSize).weight(.semibold)
+              ).foregroundStyle(s.foreground)
             } else {
-              Text(s.emailStep || s.otpValue.count == 6 ? "Continue" : "Resend email").frame(
-                maxWidth: .infinity, alignment: .center
-              ).font(labelFont).foregroundStyle(s.background)
+              icon(model.lock, size: s.titleSize, template: true).foregroundStyle(s.foreground)
             }
-          }.frame(maxWidth: .infinity).frame(height: 22)
-        }.modifier(AuthGlassStyle(prominent: true)).buttonBorderShape(.capsule).tint(s.matcha)
-          .padding(.top, 18).padding(.bottom, 8).modifier(AuthControlSize()).frame(
-            maxWidth: .infinity)
-      }.frame(maxWidth: .infinity, maxHeight: .infinity)
+          }.frame(width: 64, height: 64).background(s.input).clipShape(Circle())
+          VStack(spacing: 0) {
+            ZStack(alignment: .topLeading) {
+              emailStep
+              otpStep
+            }.frame(maxWidth: .infinity)
+            if !s.emailStep {
+              Button {
+                model.action?("different-email")
+              } label: {
+                ZStack {
+                  Text("Use a different email").frame(maxWidth: .infinity, alignment: .center)
+                    .font(labelFont).foregroundStyle(s.foreground)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 12)
+              }.buttonStyle(.plain).padding(.top, 12).frame(maxWidth: .infinity)
+            }
+          }.frame(maxWidth: .infinity).animation(
+            .easeOut(duration: s.reduceMotion ? 0.16 : 0.24), value: s.emailStep)
+        }.frame(maxWidth: .infinity).padding(.top, 36)
+      }.frame(maxWidth: .infinity, maxHeight: .infinity).scrollDismissesKeyboard(.automatic)
+        .safeAreaInset(edge: .bottom, spacing: 12) {
+          Button {
+            model.action?("submit")
+          } label: {
+            ZStack {
+              if s.submitting {
+                ProgressView().tint(s.background).controlSize(.regular).frame(width: 20, height: 20)
+              } else {
+                Text(s.emailStep || s.otpValue.count == 6 ? "Continue" : "Resend email").frame(
+                  maxWidth: .infinity, alignment: .center
+                ).font(labelFont).foregroundStyle(s.background)
+              }
+            }.frame(maxWidth: .infinity).frame(height: 22)
+          }.modifier(AuthGlassStyle(prominent: true)).buttonBorderShape(.capsule).tint(s.matcha)
+            .padding(.top, 18).padding(.bottom, 8).modifier(AuthControlSize()).frame(
+              maxWidth: .infinity)
+          .padding(.bottom, keyboardLift)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
       Button("Close", systemImage: "xmark") { model.action?("dismiss") }
         .buttonStyle(.bordered).modifier(AuthCircleBorder()).controlSize(.regular).labelStyle(
           .iconOnly
@@ -187,6 +198,7 @@ struct AuthNativeContent: View {
         .accessibilityLabel("Close").foregroundStyle(s.foreground).font(
           .system(size: 17, weight: .semibold))
     }.frame(maxWidth: .infinity).padding(.top, 20).padding(.horizontal, 20)
+      .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { contentBottom = $0 }
   }
   private func header(_ title: String, _ subtitle: String, size: Double) -> some View {
     VStack(alignment: .leading, spacing: 0) {
