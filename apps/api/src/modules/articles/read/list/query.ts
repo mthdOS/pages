@@ -8,6 +8,7 @@ import { AppConfig } from "@config/env/service";
 import { attachReadingProgress } from "@modules/articles/progress/read";
 import type { ArticleSort } from "@modules/articles/params";
 import type { ArticleListItemDto, ArticlesCursorListResponseDto } from "@modules/articles/types";
+import { normalizeSafeHttpUrl } from "@pages/reader/core";
 import { decodeNullableText, decodeText } from "@shared/text/entities";
 import {
   collapseObviousDuplicates,
@@ -100,6 +101,12 @@ function paginateRows(rows: ArticleListRawRow[], limit: number, sort: ArticleSor
   };
 }
 
+/** Thumbnails load over https only, as the reader's images do. */
+function httpsImageUrl(raw: string | null | undefined): string | null {
+  const url = raw ? normalizeSafeHttpUrl(raw) : null;
+  return url?.startsWith("https:") ? url : null;
+}
+
 export function toArticleListItems(page: ArticleListRawRow[]): ArticleListItemDto[] {
   return page.map((r) => ({
     id: r.id,
@@ -112,6 +119,7 @@ export function toArticleListItems(page: ArticleListRawRow[]): ArticleListItemDt
     feedSiteUrl: r.feedSiteUrl,
     feedTitle: decodeText(r.feedTitle),
     feedFaviconUrl: r.feedFaviconUrl,
+    imageUrl: httpsImageUrl(r.imageUrl),
     isRead: r.isRead,
     isSaved: r.isSaved,
     lastViewedAt: r.lastViewedAt?.toISOString() ?? null,
@@ -225,6 +233,7 @@ const listRows = Effect.fn("articles.list.rows")(function* (
         feedSiteUrl: feeds.link,
         feedTitle: feeds.title,
         feedFaviconUrl: feeds.faviconUrl,
+        imageUrl: feedItems.imageUrl,
         isRead: readSql,
         isSaved: sql<boolean>`COALESCE(${feedItemUserState.isSaved}, false)`,
         lastViewedAt: feedItemUserState.lastViewedAt,
