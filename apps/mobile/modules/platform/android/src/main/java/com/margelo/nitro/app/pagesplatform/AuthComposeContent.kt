@@ -104,7 +104,7 @@ private fun titleStyle(m:AuthComposeModel,s:AuthViewState)=TextStyle(fontFamily=
 }
 @Composable private fun AuthInitial(m:AuthComposeModel,s:AuthViewState){
  Column(Modifier.fillMaxSize().background(color(s.background)).padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally){
-  Spacer(Modifier.weight(1f));AuthImage(m.logo,64)
+  Spacer(Modifier.weight(1f));AuthImage(m.logo,64,tint=color(s.matcha))
   Text("Your reading inbox.\nAll your feeds, one place.",color=color(s.foreground),style=TextStyle(fontFamily=m.semibold?.let(::FontFamily),fontSize=s.heroSize.toFloat().sp,fontWeight=FontWeight.SemiBold,lineHeight=34.sp,textAlign=TextAlign.Center))
   Spacer(Modifier.weight(1f))
   Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(12.dp)){

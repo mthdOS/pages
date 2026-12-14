@@ -1,5 +1,5 @@
 import type { NativeAuthImages } from "@features/auth/native";
-import logo from "@/components/icons/assets/brand/icon.png";
+import logo from "@/components/icons/assets/brand/pages.svg";
 import google from "@/components/icons/assets/brand/google.svg";
 import apple from "@/components/icons/assets/brand/apple.svg";
 import lock from "@/components/icons/assets/blode/LockNativeIcon.svg";

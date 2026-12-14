@@ -90,7 +90,7 @@ struct AuthNativeContent: View {
   private var initial: some View {
     VStack(spacing: 0) {
       Spacer()
-      icon(model.logo, size: 48)
+      icon(model.logo, size: 48, template: true).foregroundStyle(s.matcha)
       Text("Find your interests.\nAll your feeds, one spot.")
         .padding(.top, 24).multilineTextAlignment(.center).lineLimit(2).allowsTightening(true)
         .minimumScaleFactor(0.85)
