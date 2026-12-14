@@ -37,6 +37,9 @@ final class AuthNativeModel: ObservableObject {
   }
 }
 enum AuthFocus: Hashable { case email, otp }
+/// Label and spinner on the matcha buttons: `pagesNativeBrand.matcha.onColor`. The page background
+/// was used before, which is 1.6:1 against matcha in light mode.
+private let matchaOnColor = Color(red: 0x17 / 255, green: 0x24 / 255, blue: 0x0C / 255)
 private struct AuthControlSize: ViewModifier {
   @ViewBuilder func body(content: Content) -> some View {
     if #available(iOS 17, *) {
@@ -112,7 +115,7 @@ struct AuthNativeContent: View {
           model.action?("email")
         } label: {
           Text("Continue with email").frame(maxWidth: .infinity, alignment: .center).font(labelFont)
-            .foregroundStyle(s.background)
+            .foregroundStyle(matchaOnColor)
         }
         .modifier(AuthGlassStyle(prominent: true)).buttonBorderShape(.capsule).tint(s.matcha)
         .padding(.vertical, 2).modifier(AuthControlSize()).frame(maxWidth: .infinity)
@@ -178,11 +181,11 @@ struct AuthNativeContent: View {
           } label: {
             ZStack {
               if s.submitting {
-                ProgressView().tint(s.background).controlSize(.regular).frame(width: 20, height: 20)
+                ProgressView().tint(matchaOnColor).controlSize(.regular).frame(width: 20, height: 20)
               } else {
                 Text(s.emailStep || s.otpValue.count == 6 ? "Continue" : "Resend email").frame(
                   maxWidth: .infinity, alignment: .center
-                ).font(labelFont).foregroundStyle(s.background)
+                ).font(labelFont).foregroundStyle(matchaOnColor)
               }
             }.frame(maxWidth: .infinity).frame(height: 22)
           }.modifier(AuthGlassStyle(prominent: true)).buttonBorderShape(.capsule).tint(s.matcha)

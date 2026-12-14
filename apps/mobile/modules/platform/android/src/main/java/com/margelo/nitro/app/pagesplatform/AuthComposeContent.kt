@@ -68,6 +68,9 @@ internal class AuthComposeModel {
  private fun clamp(selection:TextRange,length:Int)=TextRange(selection.start.coerceAtMost(length),selection.end.coerceAtMost(length))
 }
 private fun color(value:Double)=Color(ViewState.colorToArgb(value))
+/** Label and spinner on the matcha button: pagesNativeBrand.matcha.onColor, 9.6:1 on matcha. */
+private val MATCHA_ON = androidx.compose.ui.graphics.Color(0xFF17240C)
+
 @Composable internal fun AuthComposeContent(model:AuthComposeModel) {
  val s=model.state ?: return
  val context=LocalContext.current
@@ -172,8 +175,8 @@ private fun titleStyle(m:AuthComposeModel,s:AuthViewState)=TextStyle(fontFamily=
      }
     }
    }
-   Button(onClick={m.action?.invoke("submit")},shape=RoundedCornerShape(50),colors=ButtonDefaults.buttonColors(containerColor=color(s.matcha),contentColor=color(s.background)),contentPadding=PaddingValues(top=14.dp,bottom=14.dp),modifier=Modifier.fillMaxWidth().padding(top=24.dp,end=8.dp)){
-    Box(Modifier.fillMaxWidth().height(22.dp),contentAlignment=Alignment.Center){if(s.submitting)CircularProgressIndicator(color=color(s.background),strokeWidth=2.dp,modifier=Modifier.size(20.dp))else Text(if(s.emailStep || s.otpValue.length==6)"Continue"else"Resend email",style=buttonStyle(m,s),modifier=Modifier.align(Alignment.Center))}
+   Button(onClick={m.action?.invoke("submit")},shape=RoundedCornerShape(50),colors=ButtonDefaults.buttonColors(containerColor=color(s.matcha),contentColor=MATCHA_ON),contentPadding=PaddingValues(top=14.dp,bottom=14.dp),modifier=Modifier.fillMaxWidth().padding(top=24.dp,end=8.dp)){
+    Box(Modifier.fillMaxWidth().height(22.dp),contentAlignment=Alignment.Center){if(s.submitting)CircularProgressIndicator(color=MATCHA_ON,strokeWidth=2.dp,modifier=Modifier.size(20.dp))else Text(if(s.emailStep || s.otpValue.length==6)"Continue"else"Resend email",style=buttonStyle(m,s),modifier=Modifier.align(Alignment.Center))}
    }
   }
  }

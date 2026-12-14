@@ -4,8 +4,9 @@ import {
   LayoutAlignBottomFilledNativeIcon,
   LayoutAlignBottomNativeIcon,
 } from "@pages/ui/native/icons";
+import { useColorScheme } from "nitro-ui-renderer";
 import { toTabBarIcon } from "./icon";
-import { mobileColors } from "@/theme/colors";
+import { getMobileSurfaceTheme } from "@/theme/surfaces";
 import { TabBarView, type TabBarItem } from "../../../modules/tab-bar";
 import type { TabBarProps } from "./types";
 
@@ -29,6 +30,7 @@ const TABS: readonly TabBarItem[] = [
 
 /** Tab bar drawn natively in SwiftUI by the local `tab-bar` module, from the `Tabs` source. */
 export function TabBar({ navigation, onTabChange, state }: TabBarProps) {
+  const scheme = useColorScheme();
   const selectedIndex = Math.min(Math.max(state?.index ?? 0, 0), TABS.length - 1);
 
   function handleTabPress({ nativeEvent: { index } }: { nativeEvent: { index: number } }) {
@@ -44,7 +46,7 @@ export function TabBar({ navigation, onTabChange, state }: TabBarProps) {
 
   return (
     <TabBarView
-      activeTintColor={mobileColors.matcha}
+      activeTintColor={getMobileSurfaceTheme(scheme).matchaText}
       onTabPress={handleTabPress}
       selectedIndex={selectedIndex}
       // Spans the screen so the long-press menu can open above the bar; touches outside the bar
