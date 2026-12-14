@@ -41,6 +41,8 @@ const ICONS = [
   "Inbox",
   "InboxChecked",
   "InboxFilled",
+  "LayoutAlignBottom",
+  "LayoutAlignBottomFilled",
   "Lock",
   "MagnifyingGlass",
   "MessageCircle",
@@ -75,8 +77,6 @@ const ICONS = [
 const SVG_FILES = {
   CompassPointer: "svg/compass-pointer.svg",
   CompassPointerFilled: "svg/compass-pointer-filled.svg",
-  LayoutAlignBottom: "svg/layout-align-bottom.svg",
-  LayoutAlignBottomFilled: "svg/layout-align-bottom-filled.svg",
 } as const;
 
 type GeneratedPath = {
