@@ -141,19 +141,24 @@ final class HybridNavigationTraits: HybridNavigationTraitsSpec {
     var active = true
     var constraints: [NSLayoutConstraint] = []
     DispatchQueue.main.async {
-      guard active, let bar = controller.viewController.navigationController?.navigationBar else {
-        return
-      }
+      guard active, let screen = controller.viewController.view,
+        let bar = controller.viewController.navigationController?.navigationBar
+      else { return }
       let native = host
       native.removeFromSuperview()
       native.isUserInteractionEnabled = false
       native.translatesAutoresizingMaskIntoConstraints = false
-      bar.insertSubview(native, at: 0)
+      // Inside the bar, UIKit 26 draws the blur over the bar's own items, washing out the title and
+      // buttons. The screen's view sits under the navigation bar, so the blur covers the scrolled
+      // content and stays behind the items. zPosition keeps it above content mounted after it.
+      screen.addSubview(native)
+      native.layer.zPosition = 1
       constraints = [
-        native.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
-        native.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
-        native.topAnchor.constraint(equalTo: bar.topAnchor, constant: -topInset),
-        native.heightAnchor.constraint(equalTo: bar.heightAnchor, constant: topInset + bleed),
+        native.leadingAnchor.constraint(equalTo: screen.leadingAnchor),
+        native.trailingAnchor.constraint(equalTo: screen.trailingAnchor),
+        // From the screen's top rather than `topInset` above the bar: a sheet has no status bar.
+        native.topAnchor.constraint(equalTo: screen.topAnchor),
+        native.bottomAnchor.constraint(equalTo: bar.bottomAnchor, constant: bleed),
       ]
       NSLayoutConstraint.activate(constraints)
     }
