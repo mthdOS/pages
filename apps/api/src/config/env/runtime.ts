@@ -76,6 +76,10 @@ const FEATURE_CREDENTIAL_RULES: readonly FeatureCredentialRule[] = [
   { flag: "FEATURE_SOURCE_REDDIT", credentials: ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"] },
   { flag: "FEATURE_SOURCE_X", credentials: ["X_CLIENT_ID", "X_CLIENT_SECRET"] },
   { flag: "FEATURE_AI_ARTICLE_INTELLIGENCE", credentials: ["AI_PROVIDER", "AI_API_KEY"] },
+  {
+    flag: "FEATURE_BILLING",
+    credentials: ["POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET", "POLAR_PRO_PRODUCT_ID"],
+  },
 ];
 
 function isFlagEnabled(flag: unknown): boolean {
@@ -310,6 +314,7 @@ export function loadEnv(source: RawEnv = process.env) {
       FEATURE_READER_DOCUMENT: booleanFromEnv.default(false),
       FEATURE_PUBLIC_API: booleanFromEnv.default(false),
       FEATURE_SELF_HOSTING_SETUP: booleanFromEnv.default(false),
+      FEATURE_BILLING: booleanFromEnv.default(false),
 
       // Public developer API settings.
       PUBLIC_API_KEY_PREFIX: z.string().min(1).default("kyomi_pk_"),
@@ -326,6 +331,13 @@ export function loadEnv(source: RawEnv = process.env) {
       X_CLIENT_SECRET: z.string().min(1).optional(),
       AI_PROVIDER: z.string().min(1).optional(),
       AI_API_KEY: z.string().min(1).optional(),
+
+      // Billing through Polar (FEATURE_BILLING). Sandbox and production have separate tokens,
+      // products and webhook secrets, so POLAR_ENVIRONMENT must match the credentials.
+      POLAR_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),
+      POLAR_ACCESS_TOKEN: z.string().min(1).optional(),
+      POLAR_WEBHOOK_SECRET: z.string().min(1).optional(),
+      POLAR_PRO_PRODUCT_ID: z.string().min(1).optional(),
     },
     runtimeEnv: {
       ...source,
