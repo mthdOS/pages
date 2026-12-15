@@ -2,8 +2,10 @@ import { Context, Effect, FiberSet, Layer } from "effect";
 import type { HttpClient } from "effect/http";
 import { APIError } from "better-auth/api";
 import { Db } from "@adapters/db/service";
-import type { AppLogger } from "@adapters/logger/service";
+import { AppLogger } from "@adapters/logger/service";
 import { AppConfig } from "@config/env/service";
+import { Redis } from "@adapters/redis/service";
+import { forgetEntitlements } from "@modules/billing/service";
 import {
   ConfigError,
   Forbidden,
@@ -64,7 +66,9 @@ export class Auth extends Context.Service<Auth, AuthShape>()("kyomi/Auth") {
     Effect.gen(function* () {
       const config = yield* AppConfig;
       const db = yield* Db;
-      const deliver = yield* FiberSet.makeRuntime<AppConfig | AppLogger | HttpClient.HttpClient>();
+      const deliver = yield* FiberSet.makeRuntime<
+        AppConfig | AppLogger | HttpClient.HttpClient | Redis
+      >();
       const auth = yield* Effect.try({
         try: () =>
           createAuth({
@@ -72,6 +76,17 @@ export class Auth extends Context.Service<Auth, AuthShape>()("kyomi/Auth") {
             db: db.client,
             sendOtp: (message) => {
               deliver(queueEmailOTP(message));
+            },
+            onBillingEvent: (event) => {
+              deliver(
+                AppLogger.use((log) => log.info("billing.webhook.received", event)).pipe(
+                  Effect.andThen(
+                    event.customerExternalId
+                      ? forgetEntitlements(event.customerExternalId)
+                      : Effect.void,
+                  ),
+                ),
+              );
             },
           }),
         catch: (cause) => new ConfigError({ message: "Invalid auth configuration", cause }),

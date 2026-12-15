@@ -10,6 +10,7 @@ import { RateLimiter } from "@adapters/rate-limit/service";
 import { Redis } from "@adapters/redis/service";
 import { FeedSearch } from "@adapters/search/service";
 import { AppConfig } from "@config/env/service";
+import { Billing } from "@modules/billing/service";
 import { FaviconResolver } from "@modules/favicon/service";
 import { FeedBackground } from "@modules/feeds/service";
 import { OpmlFeedsLive } from "@modules/opml/live";
@@ -49,6 +50,7 @@ const Domains = Layer.mergeAll(
   FaviconResolver.layer,
   RateLimiter.layer,
   Auth.layer,
+  Billing.layer,
 );
 
 export const AppLive = Layer.provideMerge(OpmlFeedsLive, Domains).pipe(

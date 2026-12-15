@@ -33,6 +33,8 @@
     "@kyomi/ingest": "workspace:*",
     "@kyomi/reader": "workspace:*",
     "@mozilla/readability": "^0.6.0",
+    "@polar-sh/better-auth": "^3.0.1",
+    "@polar-sh/sdk": "^1.6.0",
     "@sinclair/typebox": "0.34.48",
     "@t3-oss/env-core": "^0.13.10",
     "@typescript/native-preview": "^7.0.0-dev.20260309.1",
