@@ -8,12 +8,13 @@ import {
   toCategorySlug,
 } from "@kyomi/db";
 import { canonicalWinsOnConflictSql } from "@kyomi/ingest";
+import { domainFromUrl } from "@kyomi/ingest/lib/domain";
 import { Db } from "@adapters/db/service";
 import { AppLogger } from "@adapters/logger/service";
 import { FeedSearch, type FeedSearchDocument } from "@adapters/search/service";
 import { serializeError } from "@shared/errors/serialize";
 import { currentDate } from "@shared/effect/clock";
-import { domainFromUrl, type NormalizedImportRecord } from "./records";
+import type { NormalizedImportRecord } from "./records";
 
 type BatchUpsertResult = {
   imported: number;

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { domainFromUrl } from "@kyomi/ingest/lib/domain";
 import { mapCategoryLabelToCanonical } from "@kyomi/db";
 import {
-  domainFromUrl,
   normalizeImportRecord,
   parseRecord,
   reportValidation,
