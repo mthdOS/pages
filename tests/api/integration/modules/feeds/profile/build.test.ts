@@ -70,6 +70,21 @@ describe("buildFeedProfile", () => {
     );
   });
 
+  test("a bare angle bracket is text, not markup", () => {
+    const description = "Startups with < 50 staff and revenue > 1M, <b>weekly</b>";
+
+    expect(buildFeedProfile({ ...base, description }).summary).toBe(
+      "Startups with < 50 staff and revenue > 1M, weekly",
+    );
+  });
+
+  test("the length cut never splits a character", () => {
+    const description = `${"a".repeat(SUMMARY_MAX_CHARS - 1)}\u{1F600}${"b".repeat(20)}`;
+    const { summary } = buildFeedProfile({ ...base, description });
+
+    expect(summary).toBe(`${"a".repeat(SUMMARY_MAX_CHARS - 1)}\u2026`);
+  });
+
   test("a description that only repeats the title is not a summary", () => {
     const profile = buildFeedProfile({
       ...base,

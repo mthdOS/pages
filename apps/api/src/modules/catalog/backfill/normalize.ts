@@ -9,12 +9,14 @@ import {
 } from "@kyomi/db";
 import { canonicalWinsOnConflictSql } from "@kyomi/ingest";
 import { Db, type DbShape } from "@adapters/db/service";
+import { markFeedProfilesStale } from "@modules/feeds/profile/stale";
 import type { DatabaseError } from "@shared/effect/errors";
 
 export type AssignmentRewritePlan = {
   scanned: number;
   rewritten: number;
   droppedUnmapped: number;
+  profilesMarkedStale: number;
 };
 
 type AssignmentRow = {
@@ -31,6 +33,10 @@ type AssignmentRow = {
  */
 type AssignmentStore = {
   readonly rows: Effect.Effect<AssignmentRow[], DatabaseError>;
+  /** Flags the profiles built from these subjects' labels; resolves to how many. */
+  readonly flagProfiles: (
+    subjectIds: readonly string[],
+  ) => Effect.Effect<number, DatabaseError, Db>;
   /** Points the row at `categoryId`, then removes the old row. */
   readonly retarget: (
     row: AssignmentRow,
@@ -56,6 +62,7 @@ const feedAssignmentStore = (db: DbShape): AssignmentStore => ({
       .from(feedCategoryAssignments)
       .innerJoin(categories, eq(categories.id, feedCategoryAssignments.categoryId)),
   ),
+  flagProfiles: markFeedProfilesStale,
   retarget: (row, categoryId, now) =>
     db.use("catalog.backfill.retargetFeedAssignment", async (client) => {
       await client
@@ -99,6 +106,8 @@ const itemAssignmentStore = (db: DbShape): AssignmentStore => ({
       .from(feedItemCategoryAssignments)
       .innerJoin(categories, eq(categories.id, feedItemCategoryAssignments.categoryId)),
   ),
+  // Profiles are built from feed labels only.
+  flagProfiles: () => Effect.succeed(0),
   retarget: (row, categoryId, now) =>
     db.use("catalog.backfill.retargetItemAssignment", async (client) => {
       await client
@@ -176,7 +185,21 @@ const normalizeAssignments = Effect.fn("catalog.backfill.normalizeAssignments")(
   cache: Map<string, string>,
 ) {
   const rows = yield* store.rows;
-  const plan: AssignmentRewritePlan = { scanned: rows.length, rewritten: 0, droppedUnmapped: 0 };
+  const plan: AssignmentRewritePlan = {
+    scanned: rows.length,
+    rewritten: 0,
+    droppedUnmapped: 0,
+    profilesMarkedStale: 0,
+  };
+  if (apply) {
+    // Before the rewrite: a rerun after an interruption no longer sees the rows already changed.
+    const changing = rows.filter(
+      (row) => mapCategoryLabelToCanonical(row.categoryLabel) !== row.categoryLabel,
+    );
+    plan.profilesMarkedStale = yield* store.flagProfiles([
+      ...new Set(changing.map((row) => row.subjectId)),
+    ]);
+  }
   const idsToDelete: string[] = [];
   for (const row of rows) {
     const canonical = mapCategoryLabelToCanonical(row.categoryLabel);
@@ -215,6 +238,7 @@ export const normalizeExistingAssignments = Effect.fn("catalog.backfill.normaliz
       scanned: feedPlan.scanned + itemPlan.scanned,
       rewritten: feedPlan.rewritten + itemPlan.rewritten,
       droppedUnmapped: feedPlan.droppedUnmapped + itemPlan.droppedUnmapped,
+      profilesMarkedStale: feedPlan.profilesMarkedStale + itemPlan.profilesMarkedStale,
     } satisfies AssignmentRewritePlan;
   },
 );

@@ -106,11 +106,3 @@ export function reportValidation(
     report.missingCategory += 1;
   }
 }
-
-export function domainFromUrl(raw: string): string | null {
-  try {
-    return new URL(raw).hostname.replace(/^www\./, "");
-  } catch {
-    return null;
-  }
-}

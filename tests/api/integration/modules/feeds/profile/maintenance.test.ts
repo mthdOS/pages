@@ -1,69 +1,134 @@
 import { describe, expect, test } from "bun:test";
 import { Effect, Exit } from "effect";
 import { sql } from "drizzle-orm";
+import { Db } from "@adapters/db/service";
+import { parseBackfillArgs } from "@modules/catalog/backfill/cli";
+import { runCategoryBackfill } from "@modules/catalog/backfill/operations";
 import { runProfileBackfill } from "@modules/feeds/profile/backfill";
+import { refreshFeedProfile } from "@modules/feeds/profile/refresh";
 import { markFeedProfilesStale } from "@modules/feeds/profile/stale";
+import { DatabaseError } from "@shared/effect/errors";
+import { fakeEmbeddings } from "../../catalog/fakes";
 import { url, withTables, type Helpers } from "./db-fixtures";
 
 /** Staleness flagging, the catalog backfill and the schema, against a real Postgres. See db-fixtures.ts to run it. */
 describe.skipIf(!url)("staleness and backfill (real Postgres)", () => {
-  const OLD = new Date("2020-01-01T00:00:00Z");
-  const SINCE = new Date("2026-01-01T00:00:00Z");
-
   /** Insert a profile row directly, so each status and source can be set up exactly. */
   const seedProfile = (t: Helpers, feedId: string, status: string, source = "feed_metadata") =>
     t.query(
       sql`INSERT INTO feed_profiles(feed_id,status,source,topics) VALUES (${feedId}, ${status}, ${source}, '{}')`,
     );
 
-  test("only ready, non-manual profiles whose labels were rewritten since the run started are flagged", async () => {
+  test("only the named feeds' ready, non-manual profiles are flagged, and only once", async () => {
     await withTables((t) =>
       Effect.gen(function* () {
-        for (const id of ["fresh", "old", "manual", "failed", "other-model"]) {
-          yield* t.feed(id);
-        }
-        yield* t.label("fresh", "Technology", { provenance: "classifier", modelId: "m1" });
-        yield* t.label("old", "Technology", {
-          provenance: "classifier",
-          modelId: "m1",
-          updatedAt: OLD,
-        });
-        yield* t.label("manual", "Technology", { provenance: "classifier", modelId: "m1" });
-        yield* t.label("failed", "Technology", { provenance: "classifier", modelId: "m1" });
-        yield* t.label("other-model", "Technology", { provenance: "classifier", modelId: "m2" });
-        yield* seedProfile(t, "fresh", "ready");
-        yield* seedProfile(t, "old", "ready");
+        yield* seedProfile(t, "named", "ready");
         yield* seedProfile(t, "manual", "ready", "manual");
         yield* seedProfile(t, "failed", "failed");
-        yield* seedProfile(t, "other-model", "ready");
+        yield* seedProfile(t, "other", "ready");
 
-        expect(yield* markFeedProfilesStale("m1", SINCE)).toBe(1);
+        const named = ["named", "manual", "failed", "no-profile"];
+        expect(yield* markFeedProfilesStale(named)).toBe(1);
+        expect(yield* markFeedProfilesStale(named)).toBe(0);
+        expect(yield* markFeedProfilesStale([])).toBe(0);
 
-        const states = yield* t.query(
-          sql`SELECT feed_id, status FROM feed_profiles ORDER BY feed_id`,
-        );
+        const states = yield* t.query(sql`SELECT feed_id, status FROM feed_profiles`);
         expect(Object.fromEntries(states.map((row) => [row.feed_id, row.status]))).toEqual({
           failed: "failed",
-          fresh: "stale",
           manual: "ready",
-          old: "ready",
-          "other-model": "ready",
+          named: "stale",
+          other: "ready",
         });
       }),
     );
   });
 
-  test("a second flagging run flags nothing new", async () => {
-    await withTables((t) =>
+  describe("a category backfill", () => {
+    const categoryBackfill = (...flags: string[]) =>
       Effect.gen(function* () {
-        yield* t.feed("f1");
-        yield* t.label("f1", "Technology", { provenance: "classifier", modelId: "m1" });
-        yield* seedProfile(t, "f1", "ready");
+        const args = yield* parseBackfillArgs(["bun", "backfill", "--all", "--apply", ...flags]);
+        return yield* runCategoryBackfill(args);
+      }).pipe(Effect.provide(fakeEmbeddings()));
 
-        expect(yield* markFeedProfilesStale("m1", SINCE)).toBe(1);
-        expect(yield* markFeedProfilesStale("m1", SINCE)).toBe(0);
-      }),
-    );
+    /** A feed the keyword classifier labels "Software Engineering". */
+    const softwareFeed = (t: Helpers, id: string) =>
+      t
+        .feed(id, "Software engineering and programming posts")
+        .pipe(
+          Effect.andThen(
+            t.query(sql`UPDATE feeds SET title = 'Software engineering' WHERE id = ${id}`),
+          ),
+        );
+
+    test("flags a feed it leaves with no labels", async () => {
+      await withTables((t) =>
+        Effect.gen(function* () {
+          yield* softwareFeed(t, "f1");
+          yield* categoryBackfill();
+          yield* refreshFeedProfile("f1");
+          expect((yield* t.profile("f1"))?.topics).toEqual(["Software Engineering"]);
+
+          // On a mixed host with no signal of its own, the classifier writes no feed label.
+          yield* t.query(
+            sql`UPDATE feeds SET title = 'zzz', description = NULL, url = 'https://www.reddit.com/r/x/.rss'`,
+          );
+          yield* t.query(sql`DELETE FROM feed_category_backfill_status`);
+          const stats = yield* categoryBackfill();
+
+          expect(yield* t.query(sql`SELECT 1 FROM feed_category_assignments`)).toEqual([]);
+          expect(stats.profilesMarkedStale).toBe(1);
+          expect((yield* t.profile("f1"))?.status).toBe("stale");
+        }),
+      );
+    });
+
+    test("--normalize-existing flags a feed whose publisher label it drops", async () => {
+      await withTables((t) =>
+        Effect.gen(function* () {
+          yield* t.feed("f1");
+          yield* categoryBackfill();
+          yield* t.label("f1", "Qwertyuiop");
+          yield* refreshFeedProfile("f1");
+
+          const stats = yield* categoryBackfill("--normalize-existing");
+
+          expect(stats).toMatchObject({ assignmentsDroppedUnmapped: 1, profilesMarkedStale: 1 });
+          expect((yield* t.profile("f1"))?.status).toBe("stale");
+        }),
+      );
+    });
+
+    test("interrupted between pages, has flagged every feed it relabelled", async () => {
+      await withTables((t) =>
+        Effect.gen(function* () {
+          for (const id of ["a", "b"]) {
+            yield* softwareFeed(t, id);
+            yield* refreshFeedProfile(id);
+          }
+          const db = yield* Db;
+          let pages = 0;
+          const failsOnSecondPage = Db.of({
+            ...db,
+            use: (operation, run) =>
+              operation === "catalog.backfill.loadFeeds" && ++pages === 2
+                ? Effect.fail(new DatabaseError({ operation, cause: new Error("connection lost") }))
+                : db.use(operation, run),
+          });
+
+          const interrupted = yield* Effect.exit(
+            categoryBackfill("--batch-size", "1").pipe(
+              Effect.provideService(Db, failsOnSecondPage),
+            ),
+          );
+          expect(Exit.isFailure(interrupted)).toBe(true);
+          expect((yield* t.profile("a"))?.status).toBe("stale");
+          expect((yield* t.profile("b"))?.status).toBe("ready");
+
+          yield* categoryBackfill("--batch-size", "1");
+          expect((yield* t.profile("b"))?.status).toBe("stale");
+        }),
+      );
+    });
   });
 
   const backfillArgs = {

@@ -218,6 +218,28 @@ describe.skipIf(!url)("manual override (real Postgres)", () => {
     );
   });
 
+  test("releasing clears the fields automation does not build, so no hand edit survives as automatic", async () => {
+    await withTables((t) =>
+      Effect.gen(function* () {
+        yield* t.feed("f1");
+        yield* setManualFeedProfile(ADMIN, HEADERS, "f1", {
+          publishingCadence: "weekly",
+          profileImageUrl: "https://example.com/hand-picked.png",
+        });
+
+        yield* releaseManualFeedProfile(ADMIN, HEADERS, "f1");
+        yield* refreshFeedProfile("f1");
+
+        expect(yield* t.profile("f1")).toMatchObject({
+          source: "feed_metadata",
+          status: "ready",
+          publishing_cadence: null,
+          profile_image_url: null,
+        });
+      }),
+    );
+  });
+
   test("releasing a profile that is not manual is a 404 and queues nothing", async () => {
     await withTables((t) =>
       Effect.gen(function* () {

@@ -62,7 +62,10 @@ function buildSummary(description: string | null, title: string): string | null 
     return null;
   }
   // Strip any markup, then collapse newlines and runs of spaces so the length cut is predictable.
-  const text = stripTags(description).replace(/\s+/g, " ").trim();
+  // A "<" that opens no tag ("< 50 staff") is text, so it is escaped before the strip.
+  const text = stripTags(description.replace(/<(?![a-z/!?])/gi, "&lt;"))
+    .replace(/\s+/g, " ")
+    .trim();
   if (!text) {
     return null;
   }
@@ -74,7 +77,8 @@ function buildSummary(description: string | null, title: string): string | null 
   if (text.length <= SUMMARY_MAX_CHARS) {
     return text;
   }
-  const cut = text.slice(0, SUMMARY_MAX_CHARS);
+  // Drop a trailing high surrogate: the cut may fall inside a character such as an emoji.
+  const cut = text.slice(0, SUMMARY_MAX_CHARS).replace(/[\uD800-\uDBFF]$/, "");
   const lastSpace = cut.lastIndexOf(" ");
   // Back up to a word boundary, unless the text has no usable space near the end.
   const atWord = lastSpace > SUMMARY_MAX_CHARS / 2 ? cut.slice(0, lastSpace) : cut;

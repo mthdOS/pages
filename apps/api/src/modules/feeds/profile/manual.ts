@@ -138,7 +138,15 @@ export const releaseManualFeedProfile = Effect.fn("feeds.profile.manual.release"
   const released = yield* db.use("feeds.profile.manual.release.update", (client) =>
     client
       .update(feedProfiles)
-      .set({ source: "feed_metadata", status: "stale", contentHash: null, updatedAt: new Date() })
+      .set({
+        source: "feed_metadata",
+        status: "stale",
+        contentHash: null,
+        // The builder never writes these two, so the rebuild would keep the admin's values.
+        publishingCadence: null,
+        profileImageUrl: null,
+        updatedAt: new Date(),
+      })
       .where(and(eq(feedProfiles.feedId, feedId), eq(feedProfiles.source, "manual")))
       .returning({ feedId: feedProfiles.feedId }),
   );

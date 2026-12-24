@@ -329,7 +329,7 @@ export const makeJobHandler = Effect.gen(function* () {
             Effect.provideContext(services),
           );
           // Search is best-effort: a Meilisearch outage must not fail (and retry) a profile that
-          // is already stored. The next refresh that changes the profile projects it again.
+          // is already stored. The next refresh of this feed projects it again.
           yield* projectFeedProfileToSearch(job.payload.feedId).pipe(
             Effect.provideContext(services),
             Effect.catch((error) =>

@@ -270,9 +270,12 @@ describe("runCategoryBackfill", () => {
     });
 
     test("an applied run for the active encoder flags them too", async () => {
-      const db = database();
+      const db = database({ feeds: [[feed("feed-1")]] });
+      const embeddings = fakeEmbeddings({
+        classifyFeed: () => Effect.succeed({ categories: [] }),
+      });
 
-      await run(["--apply", "--embedding"], db).result();
+      await run(["--apply", "--embedding"], db, embeddings).result();
 
       expect(updates(db)).toBe(1);
     });

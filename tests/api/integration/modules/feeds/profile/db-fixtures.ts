@@ -63,7 +63,15 @@ export function withTables<A>(
       db
         .use("profile.test", (client) => client.execute(sqlText))
         .pipe(Effect.map(rowsFromExecute<Row>));
-    for (const table of ["feeds", "categories", "feed_category_assignments", "feed_profiles"]) {
+    for (const table of [
+      "feeds",
+      "categories",
+      "feed_category_assignments",
+      "feed_category_backfill_status",
+      "feed_items",
+      "feed_item_category_assignments",
+      "feed_profiles",
+    ]) {
       yield* query(sql.raw(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING ALL)`));
     }
     // A failed statement run on the pool destroys the connection, and with it the TEMP tables:

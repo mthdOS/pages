@@ -4,7 +4,7 @@ import { categories, feedCategoryAssignments, feedProfiles, feeds } from "@kyomi
 import { Db } from "@adapters/db/service";
 import { activeEmbeddingModelId } from "@config/embeddings";
 import { AppConfig } from "@config/env/service";
-import { decodeNullableText } from "@shared/text/entities";
+import { decodeNullableText, decodeText } from "@shared/text/entities";
 import { feedNotFound } from "../errors";
 import { buildFeedProfile } from "./build";
 import { selectProfileLabels } from "./labels";
@@ -57,7 +57,7 @@ export const refreshFeedProfile = Effect.fn("feeds.profile.refresh")(function* (
   );
 
   const built = buildFeedProfile({
-    title: feed.title,
+    title: decodeText(feed.title),
     description: decodeNullableText(feed.description),
     siteUrl: feed.siteUrl,
     link: feed.link,
