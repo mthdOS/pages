@@ -56,7 +56,7 @@ final class HybridInputTraits: HybridInputTraitsSpec {
         if let selection { field.selectedTextRange = selection }
       }
       field.setNeedsLayout()
-      NLMarkDirty(input.layoutNode.ref)
+      markDirty(input)
     }
     if let accent = options.cursorColor ?? options.selectionColor {
       guard let packed = UInt32(exactly: accent) else {
@@ -106,4 +106,11 @@ final class HybridInputTraits: HybridInputTraitsSpec {
     }
     return ListenerSubscription(remove: remove)
   }
+}
+
+/// A separate function because Swift 6.4 crashes optimizing `bind` with this call inlined, which
+/// fails every Release build.
+@inline(never)
+private func markDirty(_ input: any HybridTextInputSpec) {
+  NLMarkDirty(input.layoutNode.ref)
 }

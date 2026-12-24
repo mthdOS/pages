@@ -5,7 +5,8 @@
   <queries><intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent></queries>
   <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="true" android:fullBackupContent="@xml/secure_store_backup_rules" android:dataExtractionRules="@xml/secure_store_data_extraction_rules" android:supportsRtl="true" android:enableOnBackInvokedCallback="false" android:label="@string/app_name" android:theme="@style/NitroUITheme">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|assetsPaths" android:windowSoftInputMode="adjustResize">
-      <intent-filter>
+      <!-- Below PagesAuthActivity, which must receive pages://oauth/callback without a chooser. -->
+      <intent-filter android:priority="-1">
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />

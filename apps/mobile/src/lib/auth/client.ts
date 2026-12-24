@@ -52,6 +52,7 @@ export function nativeAuthClient(native: CredentialStorage): BetterAuthClientPlu
   const storage = createCredentialStorage(native);
   let store: ClientStore | undefined;
   let hydrated = false;
+  let signOuts = 0;
   // @better-auth/expo 1.7.26 clearSessionCache: clear locally before the request,
   // while init retains the captured cookie for server-side session revocation.
   function clearSessionCache() {
@@ -100,11 +101,23 @@ export function nativeAuthClient(native: CredentialStorage): BetterAuthClientPlu
             hydrated = true;
           }
           const cookie = cookieHeader(storage.getItem(COOKIE_KEY));
-          if (path.endsWith("/sign-out")) clearSessionCache();
+          if (path.endsWith("/sign-out")) {
+            signOuts += 1;
+            clearSessionCache();
+          }
+          const sentAfter = signOuts;
+          const send = options?.customFetchImpl ?? fetch;
           return {
             url,
             options: {
               ...options,
+              // Better Auth stores a session response itself, so one that a sign-out overtook has
+              // to fail here: it would sign the user back in.
+              async customFetchImpl(input: string | URL | Request, init?: RequestInit) {
+                const response = await send(input, init);
+                if (sentAfter !== signOuts) throw new Error("Signed out during the request.");
+                return response;
+              },
               credentials: "omit",
               headers: {
                 ...options?.headers,

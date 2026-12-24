@@ -2,9 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
   MAX_CLOUDFLARE_TRANSLATION_CHARS,
   TRANSLATION_CHUNK_CHARS,
+  TRANSLATION_DEADLINE_MS,
   translateTextWithCloudflare,
 } from "@adapters/translation/cloudflare";
 import type { CloudflareTranslationConfig } from "@config/translations";
+import { TRANSLATION_LEASE_MS } from "@modules/articles/reader/translations/store";
 
 const config: CloudflareTranslationConfig = {
   apiUrl: "https://translations.test/translate",
@@ -117,6 +119,46 @@ describe("Cloudflare article translations", () => {
     ).rejects.toMatchObject({
       code: "TRANSLATION_PROVIDER_INVALID_RESPONSE",
       _tag: "BadGateway",
+    });
+  });
+
+  describe("when a chunk of a long article does not come back", () => {
+    const article = "This is a sentence of moderate length that fills space. ".repeat(100).trim();
+    const input = { text: article, sourceLanguage: "en", targetLanguage: "es" };
+    const until = (signal: AbortSignal | null | undefined) =>
+      new Promise<never>((_, reject) =>
+        signal?.addEventListener("abort", () => reject(signal.reason)),
+      );
+
+    test("the first failure is reported and no further chunk is sent", async () => {
+      let calls = 0;
+      let aborted = 0;
+
+      const failure = await translateTextWithCloudflare(input, config, {
+        fetchImpl: async (_url, init) => {
+          calls += 1;
+          if (calls === 1) {
+            return new Response("", { status: 429 });
+          }
+          return until(init.signal).finally(() => {
+            aborted += 1;
+          });
+        },
+      }).catch((error: unknown) => error);
+
+      expect(failure).toMatchObject({ code: "TRANSLATION_PROVIDER_RATE_LIMITED" });
+      await Bun.sleep(5);
+      expect({ calls, aborted }).toEqual({ calls: 4, aborted: 3 });
+    });
+
+    test("all chunks together stay within one deadline, shorter than the job's lease", async () => {
+      const failure = await translateTextWithCloudflare(input, config, {
+        deadlineMs: 20,
+        fetchImpl: async (_url, init) => until(init.signal),
+      }).catch((error: unknown) => error);
+
+      expect(failure).toMatchObject({ code: "TRANSLATION_PROVIDER_TIMEOUT" });
+      expect(TRANSLATION_DEADLINE_MS).toBeLessThan(TRANSLATION_LEASE_MS);
     });
   });
 });

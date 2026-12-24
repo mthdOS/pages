@@ -5,7 +5,10 @@ import {
   cleartextAdvice,
   isCleartextAllowed,
 } from "../../../../../apps/mobile/src/lib/auth/cleartext";
-import { parseAuthOrigin } from "../../../../../apps/mobile/src/lib/auth/origin";
+import "../native-boundaries";
+
+// origin.ts imports nitro-ui-core, which throws outside a device unless the boundary is mocked first.
+const { parseAuthOrigin } = await import("../../../../../apps/mobile/src/lib/auth/origin");
 
 describe("cleartext hosts", () => {
   test.each([

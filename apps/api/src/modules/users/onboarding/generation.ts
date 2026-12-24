@@ -12,7 +12,6 @@ import { Db } from "@adapters/db/service";
 
 /** Ids of generated bundles start with this; curated ids never do. */
 export const GENERATED_BUNDLE_PREFIX = "gen-";
-export const generatedBundleId = /^gen-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type OnboardingBundle = {
   id: string;
@@ -91,23 +90,23 @@ const interestFeeds = (interest: string) =>
     );
     cache.set(interest, { at: now, feeds: ranked });
     return ranked;
-  }).pipe(
-    // The catalog or encoder being unavailable must never block onboarding.
-    Effect.orElseSucceed(() => [] as BundleFeed[]),
-  );
+  });
 
 /**
  * Bundles for the chosen interests, best first: one generated from the catalog per interest that
  * has enough healthy feeds, then curated bundles ranked by the encoder to fill the list. A
  * curated bundle whose own interest already has a generated bundle is skipped.
  */
-export const generateBundles = (interests: readonly string[]) =>
+const bundlesFrom = <E, R>(
+  interests: readonly string[],
+  feedsFor: (interest: string) => Effect.Effect<BundleFeed[], E, R>,
+) =>
   Effect.gen(function* () {
     if (interests.length === 0) return [] as OnboardingBundle[];
 
     const generated: OnboardingBundle[] = [];
     for (const interest of interests) {
-      const picked = yield* interestFeeds(interest);
+      const picked = yield* feedsFor(interest);
       if (picked.length < MIN_FEEDS_PER_BUNDLE) continue;
       generated.push({
         id: generatedBundleIdFor(interest),
@@ -133,3 +132,13 @@ export const generateBundles = (interests: readonly string[]) =>
 
     return [...generated, ...curated].slice(0, starterBundleLimit) as OnboardingBundle[];
   });
+
+/** The bundles to offer. A catalog or encoder failure leaves the curated ones. */
+export const generateBundles = (interests: readonly string[]) =>
+  bundlesFrom(interests, (interest) =>
+    interestFeeds(interest).pipe(Effect.orElseSucceed(() => [] as BundleFeed[])),
+  );
+
+/** The bundles to subscribe to. Fails when the catalog or encoder does, so none goes missing. */
+export const generateChosenBundles = (interests: readonly string[]) =>
+  bundlesFrom(interests, interestFeeds);

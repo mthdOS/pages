@@ -15,6 +15,11 @@ export const MAX_CLOUDFLARE_TRANSLATION_CHARS = 6_000;
  */
 export const TRANSLATION_CHUNK_CHARS = 400;
 const TRANSLATION_CHUNK_CONCURRENCY = 4;
+/**
+ * Limit for all chunks of one article together. It must stay below the translation job's lease
+ * (`TRANSLATION_LEASE_MS`): past that, another worker claims the job and pays for it again.
+ */
+export const TRANSLATION_DEADLINE_MS = 40_000;
 
 /** Languages written without spaces between sentences. */
 const UNSPACED_LANGUAGES = new Set(["ja", "zh", "zh-Hans", "zh-Hant"]);
@@ -51,6 +56,7 @@ export type TranslateTextInput = {
 };
 
 type TranslateTextOptions = {
+  deadlineMs?: number;
   fetchImpl?: (url: string, init: RequestInit) => Promise<Response>;
 };
 
@@ -92,12 +98,28 @@ export async function translateTextWithCloudflare(
   const paragraphs = chunkParagraphs(text);
   const chunks = paragraphs.flat();
   const translated: string[] = new Array(chunks.length);
+  const failed = new AbortController();
+  const signal = AbortSignal.any([
+    failed.signal,
+    AbortSignal.timeout(options.deadlineMs ?? TRANSLATION_DEADLINE_MS),
+  ]);
   let next = 0;
   await Promise.all(
     Array.from({ length: Math.min(TRANSLATION_CHUNK_CONCURRENCY, chunks.length) }, async () => {
-      while (next < chunks.length) {
+      while (next < chunks.length && !failed.signal.aborted) {
         const index = next++;
-        translated[index] = await translateChunk(chunks[index]!, input, config, options);
+        translated[index] = await translateChunk(
+          chunks[index]!,
+          input,
+          config,
+          options,
+          signal,
+        ).catch((error: unknown) => {
+          // One missing chunk loses the article, so stop paying for the rest. The first failure is
+          // the abort reason, and the one reported: later ones are only its aborted siblings.
+          failed.abort(error);
+          throw failed.signal.reason;
+        });
       }
     }),
   );
@@ -114,6 +136,7 @@ async function translateChunk(
   input: TranslateTextInput,
   config: CloudflareTranslationConfig,
   options: TranslateTextOptions,
+  signal: AbortSignal,
 ): Promise<string> {
   let response: Response;
   try {
@@ -129,7 +152,7 @@ async function translateChunk(
         source_language: input.sourceLanguage,
         target_language: input.targetLanguage,
       }),
-      signal: AbortSignal.timeout(config.timeoutMs),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(config.timeoutMs)]),
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {

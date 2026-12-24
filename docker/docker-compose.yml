@@ -166,7 +166,6 @@ services:
 
   worker:
     image: oven/bun:1.4.4
-    container_name: pages-worker
     restart: unless-stopped
     stop_grace_period: 30s
     working_dir: /app

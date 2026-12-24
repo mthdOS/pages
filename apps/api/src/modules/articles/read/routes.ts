@@ -69,16 +69,15 @@ export function registerArticleReadRoutes(app: Elysia, runtime: ArticleReadRunti
     const merged = parseMergedViewListQuery(query);
     return run(listMergedSavedView(userId, merged.limit, merged.cursor, merged.sort));
   };
+  /** `GET /articles/views/explore` and `/articles/views/all`, its path in installed mobile builds. */
+  const explore = (context: unknown) => {
+    const { query, userId, run } = route(context);
+    return run(listExploreArticles(userId, parseMergedViewListQuery(query)));
+  };
 
   return app
-    .get(
-      "/articles/views/explore",
-      (context) => {
-        const { query, userId, run } = route(context);
-        return run(listExploreArticles(userId, parseMergedViewListQuery(query)));
-      },
-      mergedViewRoute,
-    )
+    .get("/articles/views/explore", explore, mergedViewRoute)
+    .get("/articles/views/all", explore, mergedViewRoute)
     .get(
       "/articles/views/today",
       (context) => {
