@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/effect/**/*.ts"],
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true
+  }
+}

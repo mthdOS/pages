@@ -24,13 +24,13 @@ describe("SortButton", () => {
 describe("FilterControl", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  test("renders pinned folders in the All dropdown and selects a folder", () => {
+  test("renders pinned folders in the Explore dropdown and selects a folder", () => {
     const onFilterChange = vi.fn();
     const onFolderFilterChange = vi.fn();
 
     render(
       <FilterControl
-        filter="all"
+        filter="explore"
         pinnedFolders={[
           {
             id: "folder-1",
@@ -48,13 +48,13 @@ describe("FilterControl", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Programming" }));
 
     expect(onFolderFilterChange).toHaveBeenCalledWith("folder-1");
-    expect(onFilterChange).not.toHaveBeenCalledWith("all");
+    expect(onFilterChange).not.toHaveBeenCalledWith("explore");
   });
 
   test("constrains long pinned folder labels in the dropdown", () => {
     render(
       <FilterControl
-        filter="all"
+        filter="explore"
         pinnedFolders={[
           {
             id: "folder-1",
@@ -81,7 +81,7 @@ describe("FilterControl", () => {
   test("keeps the button focus ring and coarse-pointer hit area on the filter trigger", () => {
     render(
       <FilterControl
-        filter="all"
+        filter="explore"
         pinnedFolders={[]}
         onFilterChange={vi.fn()}
         onFolderFilterChange={vi.fn()}
@@ -93,14 +93,14 @@ describe("FilterControl", () => {
     expect(trigger.className).toContain("pointer-coarse:after:min-h-(--touch-target-min)");
   });
 
-  test("keeps My Feed and the All button group as tabs", () => {
+  test("keeps My Feed and the Explore button group as tabs", () => {
     const onFilterChange = vi.fn();
     const consoleError = vi.spyOn(console, "error");
 
     render(<FilterControl filter="my-feed" pinnedFolders={[]} onFilterChange={onFilterChange} />);
 
     const myFeed = screen.getByRole("tab", { name: "My Feed" });
-    const all = screen.getByRole("tab", { name: /^All/ });
+    const all = screen.getByRole("tab", { name: /^Explore/ });
     expect(all.tagName).toBe("BUTTON");
     expect(consoleError).not.toHaveBeenCalledWith(expect.stringContaining("nativeButton"));
     expect(myFeed.getAttribute("aria-selected")).toBe("true");
@@ -112,14 +112,14 @@ describe("FilterControl", () => {
 
     fireEvent.click(all);
 
-    expect(onFilterChange).toHaveBeenCalledWith("all");
+    expect(onFilterChange).toHaveBeenCalledWith("explore");
   });
 
   test("labels an active pinned folder", () => {
     render(
       <FilterControl
         activeFolderId="folder-1"
-        filter="all"
+        filter="explore"
         pinnedFolders={[
           {
             id: "folder-1",
@@ -136,10 +136,10 @@ describe("FilterControl", () => {
     expect(screen.getByText("Programming")).toBeTruthy();
   });
 
-  test("scrolls the All dropdown after four visible options", async () => {
+  test("scrolls the Explore dropdown after four visible options", async () => {
     render(
       <FilterControl
-        filter="all"
+        filter="explore"
         pinnedFolders={Array.from({ length: 5 }, (_, index) => ({
           id: `folder-${index + 1}`,
           name: `Folder ${index + 1}`,

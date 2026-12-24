@@ -1,9 +1,9 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Suspense, useReducer, useState } from "react";
+import { Suspense, useReducer } from "react";
 import { Link } from "@tanstack/react-router";
-import { MessageCircleFilledIcon, PlusIcon, SettingsFilledIcon } from "@pages/ui/icons/blode";
+import { PlusIcon, SettingsFilledIcon } from "@pages/ui/icons/blode";
 import { PagesLogo } from "@pages/ui/icons";
 import { ScrollArea } from "@pages/ui/components/scroll-area";
 import {
@@ -19,7 +19,7 @@ import { lazyNamed } from "@lib/lazy-named";
 import { useScope } from "@modules/sidebar/hooks/use-scope";
 import { INBOX_PREVIOUS_FEED_ID_STATE_KEY } from "@modules/inbox/lib/layout/history";
 import { APP_SIDEBAR_WIDTH } from "../lib/constants";
-import { FeedbackDialog } from "./feedback-dialog";
+import { useHydrated } from "@hooks/use-hydrated";
 import { useAppSidebar } from "../hooks/use-app-sidebar";
 import { usePinnedSection } from "../hooks/use-pinned-section";
 import { useInboxPrefetch } from "../hooks/use-inbox-prefetch";
@@ -35,11 +35,11 @@ const SettingsDialog = lazyNamed(
 );
 
 const CIRCULAR_SIDEBAR_ACTION_BUTTON_CLASS = cn(
-  "size-10 justify-center rounded-full! p-0",
+  "size-11 justify-center rounded-full! p-0",
   "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
   "active:scale-[0.96] active:bg-sidebar-accent active:text-sidebar-accent-foreground active:shadow-[0_0_0_1px_var(--sidebar-border)]",
   "motion-reduce:active:scale-100",
-  "group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-0!",
+  "group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-0!",
 );
 
 type AppSidebarDialogState = {
@@ -89,7 +89,6 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
   const { prefetchOnFocus, prefetchOnPointerEnter } = useInboxPrefetch();
 
   const [dialogState, dispatchDialogState] = useReducer(dialogStateReducer, INITIAL_DIALOG_STATE);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const preloadSourcesDialog = () => {
     dispatchDialogState({ type: "load-follow-sources" });
@@ -107,7 +106,10 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
     dispatchDialogState({ type: "set-settings-open", open });
   };
 
-  const feeds = followedFeedsData ?? [];
+  // The loader prefetches followed feeds without awaiting them, so the server always renders an
+  // empty list while the client cache can already hold data. Match the server until hydrated.
+  const hydrated = useHydrated();
+  const feeds = hydrated ? (followedFeedsData ?? []) : [];
 
   return (
     <Sidebar
@@ -122,10 +124,10 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
           <SidebarMenuItem className="flex justify-center">
             <SidebarMenuButton
               tooltip="Pages"
-              className="size-11 justify-center rounded-full! p-0 hover:bg-transparent focus-visible:ring-0 focus-visible:ring-transparent active:bg-transparent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-0!"
+              className="size-11 justify-center overflow-visible! rounded-none! p-0 hover:bg-transparent focus-visible:ring-0 focus-visible:ring-transparent active:bg-transparent group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:p-0!"
               render={<Link to="/inbox" search={{ filter: "my-feed" as const }} />}
             >
-              <PagesLogo size={44} className="size-8" />
+              <PagesLogo size={36} className="size-9" />
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem className="flex justify-center">
@@ -140,7 +142,7 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
               onFocus={preloadSourcesDialog}
               onPointerEnter={preloadSourcesDialog}
             >
-              <PlusIcon size={20} />
+              <PlusIcon size={22} />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -168,7 +170,7 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
                       <Link
                         to="/inbox"
                         search={() => ({
-                          filter: "all" as const,
+                          filter: "explore" as const,
                           search: undefined,
                           feedId: feed.feedId,
                           folderId: undefined,
@@ -204,16 +206,6 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
         <SidebarMenu className="items-center gap-3">
           <SidebarMenuItem className="flex justify-center">
             <SidebarMenuButton
-              tooltip="Feedback"
-              variant="secondary"
-              className={CIRCULAR_SIDEBAR_ACTION_BUTTON_CLASS}
-              onClick={() => setFeedbackOpen(true)}
-            >
-              <MessageCircleFilledIcon size={24} />
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem className="flex justify-center">
-            <SidebarMenuButton
               tooltip="Settings"
               variant="secondary"
               className={CIRCULAR_SIDEBAR_ACTION_BUTTON_CLASS}
@@ -229,8 +221,6 @@ export function AppSidebar({ className, style }: { className?: string; style?: C
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-
-      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
 
       <Suspense fallback={null}>
         {dialogState.followSourcesDialogLoaded ? (

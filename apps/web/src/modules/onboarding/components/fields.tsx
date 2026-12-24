@@ -2,6 +2,7 @@ import { NativeSelect } from "@pages/ui/components/native-select";
 import { BundleChoices } from "./bundle-choices";
 import {
   requiredInterests,
+  type OnboardingBundle,
   type OnboardingLanguageOption,
   type OnboardingStep,
 } from "../lib/schema";
@@ -11,6 +12,7 @@ export function OnboardingField({
   categories,
   languages,
   interests,
+  recommendedBundles,
   value,
   onChange,
   errorId,
@@ -19,6 +21,7 @@ export function OnboardingField({
   categories: string[];
   languages: OnboardingLanguageOption[];
   interests: string[];
+  recommendedBundles?: OnboardingBundle[];
   value: string | string[];
   onChange: (value: string | string[]) => void;
   errorId?: string;
@@ -59,6 +62,7 @@ export function OnboardingField({
       return (
         <BundleChoices
           interests={interests}
+          recommendedBundles={recommendedBundles}
           selected={selected}
           onSelect={toggle}
           errorId={errorId}

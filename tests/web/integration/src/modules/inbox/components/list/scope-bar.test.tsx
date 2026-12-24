@@ -10,7 +10,7 @@ function renderFeedHeader(feedLabel: string) {
     <ListHeader
       backAction={noop}
       feedLabel={feedLabel}
-      filter="all"
+      filter="explore"
       isArticleScoped={false}
       isLoading={false}
       pinnedFolders={[]}

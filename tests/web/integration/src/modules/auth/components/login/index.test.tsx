@@ -100,7 +100,9 @@ describe("Login", () => {
 
     const button = screen.getByRole("button", { name: /Continue/ });
     expect(button.hasAttribute("data-loading")).toBe(true);
-    expect(button).toHaveProperty("disabled", true);
+    // Loading is aria-disabled, not natively disabled, so focus stays on the button.
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button).toHaveProperty("disabled", false);
 
     await act(async () => {
       send.resolve({ error: null });

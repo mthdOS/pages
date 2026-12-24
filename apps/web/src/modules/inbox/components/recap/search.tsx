@@ -43,7 +43,7 @@ export function RecapSearch({ value, onOpen }: { value: string | undefined; onOp
   }, [onOpen, platform]);
 
   return (
-    <div className="shrink-0 px-2">
+    <div className="flex min-h-11 shrink-0 items-center px-2">
       <InputGroup
         ref={squircle.ref}
         className="h-10 rounded-none border-0 bg-foreground/6 shadow-none ring-0 transition-colors before:hidden has-[input:focus-visible]:bg-foreground/10 has-[input:focus-visible]:ring-0 dark:bg-foreground/6 dark:before:hidden dark:has-[input:focus-visible]:bg-foreground/10"

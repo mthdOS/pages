@@ -8,14 +8,13 @@ import {
 } from "react";
 import { Button } from "@pages/ui/components/button";
 import { Progress, ProgressIndicator, ProgressTrack } from "@pages/ui/components/progress";
-import { TextMorph } from "@pages/ui/components/text-morph";
+import { TextMorph, WHOLE_WORD_MORPH } from "@pages/ui/components/text-morph";
 import { useMediaQuery } from "@pages/ui/hooks/use-media-query";
 import { cn } from "@pages/ui/lib/utils";
-import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
 import { modelLanguage } from "@pages/reader/schemas/translation";
 import { getErrorStatus } from "@lib/status";
 import { AccountHeader } from "@modules/auth/components/account-header";
-import { BundleChoices } from "./components/bundle-choices";
+import { BundleChoices, resolveBundles } from "./components/bundle-choices";
 import { OnboardingField } from "./components/fields";
 import { getOnboarding, saveOnboardingStep } from "./lib/api";
 import {
@@ -23,6 +22,7 @@ import {
   onboardingSteps,
   onboardingFields,
   resolveOnboardingStep,
+  type OnboardingBundle,
   type OnboardingDetails,
   type OnboardingDraft,
   type OnboardingLanguageOption,
@@ -68,7 +68,7 @@ function OnboardingLayout({ children, onBack }: PropsWithChildren<{ onBack?: () 
   return (
     <main className="relative grid min-h-dvh items-start justify-items-center px-6 py-30 sm:items-center sm:py-32">
       <AccountHeader onBack={onBack} />
-      <section className="w-full min-w-0 max-w-lg">{children}</section>
+      <section className="w-full min-w-0 max-w-100">{children}</section>
     </main>
   );
 }
@@ -184,6 +184,7 @@ export function OnboardingPage({
               categories={initialState.options.categories}
               languages={initialState.languages}
               interests={session.draft.categories ?? []}
+              recommendedBundles={session.recommendedBundles}
               serverError={issue?.step === step ? issue.message : undefined}
               onEdit={() => setIssue(undefined)}
               onValidityChange={setValid}
@@ -199,7 +200,7 @@ export function OnboardingPage({
               disabled={saving || !valid}
               className="min-h-11 w-full transition-[box-shadow,scale,opacity] motion-reduce:transition-none"
             >
-              <TextMorph scale={false}>{submitLabel}</TextMorph>
+              <TextMorph>{submitLabel}</TextMorph>
             </Button>
           </div>
         </div>
@@ -236,7 +237,7 @@ function StepHeader({ step, index }: { step: OnboardingStep; index: number }) {
           aria-hidden="true"
           className="ms-auto shrink-0 text-end whitespace-nowrap text-sm text-muted-foreground tabular-nums"
         >
-          Step <TextMorph scale={false}>{String(count)}</TextMorph> of {total}
+          Step <TextMorph>{String(count)}</TextMorph> of {total}
         </span>
       </div>
       <h1
@@ -244,12 +245,12 @@ function StepHeader({ step, index }: { step: OnboardingStep; index: number }) {
         tabIndex={-1}
         className="text-balance text-2xl font-semibold tracking-tight outline-none"
       >
-        <TextMorph scale={false} disabled={narrow}>
+        <TextMorph plugins={WHOLE_WORD_MORPH} disabled={narrow}>
           {steps[step].title}
         </TextMorph>
       </h1>
       <p className="text-pretty text-sm leading-relaxed text-muted-foreground">
-        <TextMorph scale={false} disabled={narrow}>
+        <TextMorph plugins={WHOLE_WORD_MORPH} disabled={narrow}>
           {steps[step].description}
         </TextMorph>
       </p>
@@ -263,6 +264,7 @@ function OnboardingStepForm({
   categories,
   languages,
   interests,
+  recommendedBundles,
   serverError,
   onEdit,
   onValidityChange,
@@ -273,6 +275,7 @@ function OnboardingStepForm({
   categories: string[];
   languages: OnboardingLanguageOption[];
   interests: string[];
+  recommendedBundles?: OnboardingBundle[];
   serverError?: string;
   onEdit: () => void;
   onValidityChange: (valid: boolean) => void;
@@ -282,7 +285,9 @@ function OnboardingStepForm({
     if (step === "language") return modelLanguage(draft.language ?? "") ?? "";
     if (step === "bundleIds") {
       // Drop saved bundles that changed interests no longer recommend.
-      const shown = new Set<string>(recommendStarterBundles(interests).map((bundle) => bundle.id));
+      const shown = new Set<string>(
+        resolveBundles(interests, recommendedBundles).map((bundle) => bundle.id),
+      );
       return (draft.bundleIds ?? []).filter((id) => shown.has(id));
     }
     return draft[step] ?? emptyStepValues[step];
@@ -324,6 +329,7 @@ function OnboardingStepForm({
           categories={categories}
           languages={languages}
           interests={interests}
+          recommendedBundles={recommendedBundles}
           value={value}
           onChange={update}
           errorId={errorId}

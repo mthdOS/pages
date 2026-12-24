@@ -12,7 +12,7 @@ import { cn } from "../lib/utils";
 const ITEM_RADIUS_PX = 16;
 
 export const itemVariants = cva(
-  "group/item relative flex w-full min-w-0 items-center gap-(--item-gap) p-(--item-padding) text-left text-base outline-none transition-colors [--item-padding:--spacing(2)] [--item-radius:16px] hover:bg-accent/70 data-selected:bg-accent/70 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-inset",
+  "group/item relative flex w-full min-w-0 items-center gap-(--item-gap) p-(--item-padding) text-left text-base outline-none transition-colors [--item-padding:--spacing(2)] [--item-radius:var(--radius-2xl)] hover:bg-accent/70 data-selected:bg-accent/70 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-inset",
   {
     defaultVariants: {
       shape: "rounded",

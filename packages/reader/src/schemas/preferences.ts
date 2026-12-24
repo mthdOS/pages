@@ -5,14 +5,14 @@ const readerContentWidthSchema = z.enum(["narrow", "wide"]);
 const inboxDefaultViewSchema = z
   .union([
     z.literal("my-feed"),
-    z.literal("all"),
+    z.literal("explore"),
     z.literal("saved"),
     z.literal("recent"),
     z.literal("inbox"),
     z.literal("today"),
     z.literal("unread"),
   ])
-  .transform((value): "my-feed" | "all" | "saved" | "recent" =>
+  .transform((value): "my-feed" | "explore" | "saved" | "recent" =>
     value === "inbox" || value === "today" || value === "unread" ? "my-feed" : value,
   );
 const inboxDensitySchema = z.enum(["comfortable", "compact"]);

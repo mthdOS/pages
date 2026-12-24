@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Unprocessable } from "@shared/effect/errors";
 import { starterBundles as bundles } from "@pages/ingest/ingestion/starter-bundles";
 import { modelLanguage } from "@pages/reader/schemas/translation";
+import { generatedBundleId } from "./generation";
 
 export const handle = z
   .string()
@@ -17,6 +18,21 @@ function selection<T extends string>(choices: readonly T[]) {
     .max(choices.length)
     .refine((values) => new Set(values).size === values.length, "Select each option once.");
 }
+
+const curatedBundleIds = new Set<string>(bundles.map((bundle) => bundle.id));
+
+// Curated ids, or `gen-<interest>` ids generated from the catalog for the chosen interests.
+const bundleSelection = z
+  .array(
+    z
+      .string()
+      .refine(
+        (id) => curatedBundleIds.has(id) || generatedBundleId.test(id),
+        "Choose a bundle from the list.",
+      ),
+  )
+  .min(1)
+  .refine((values) => new Set(values).size === values.length, "Select each option once.");
 
 export const form = z.strictObject({
   username: handle,
@@ -38,7 +54,7 @@ export const form = z.strictObject({
       }
     })
     .refine((locale) => modelLanguage(locale) !== null, "Choose a supported language."),
-  bundleIds: selection(bundles.map((bundle) => bundle.id)),
+  bundleIds: bundleSelection,
 });
 export const patch = form
   .partial()

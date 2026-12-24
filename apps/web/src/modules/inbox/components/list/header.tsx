@@ -13,7 +13,6 @@ import {
 } from "@pages/ui/components/menu";
 import {
   ArrowLeftIcon,
-  AsteriskIcon,
   BookmarkFilledIcon,
   ChevronTriangleDownMediumFilledIcon,
   ClockIcon,
@@ -22,12 +21,13 @@ import {
   FolderIcon,
   type IconProps,
 } from "@pages/ui/icons/blode";
+import { CompassPointerIcon } from "@pages/ui/icons/pages";
 import { useRef, type ComponentType, type RefObject } from "react";
 import type { InboxFilter, InboxSort } from "@modules/articles/lib/api";
 import { cn } from "@pages/ui/lib/utils";
 import { SplitSegment } from "./split";
 
-const ALL_FILTER_GROUP: InboxFilter[] = ["all", "saved", "recent"];
+const EXPLORE_FILTER_GROUP: InboxFilter[] = ["explore", "saved", "recent"];
 const MAX_VISIBLE_FILTER_MENU_ITEMS = 4;
 
 export type PinnedFolderFilter = {
@@ -37,12 +37,12 @@ export type PinnedFolderFilter = {
   pinnedAt: string | null;
 };
 
-const ALL_FILTER_MENU: {
+const EXPLORE_FILTER_MENU: {
   value: InboxFilter;
   label: string;
   icon: ComponentType<IconProps>;
 }[] = [
-  { value: "all", label: "All", icon: AsteriskIcon },
+  { value: "explore", label: "Explore", icon: CompassPointerIcon },
   { value: "saved", label: "Saved", icon: BookmarkFilledIcon },
   { value: "recent", label: "Recent", icon: ClockIcon },
 ];
@@ -73,31 +73,32 @@ export function FilterControl({
   onFolderFilterChange?: (folderId: string) => void;
   pinnedFolders?: PinnedFolderFilter[];
 }) {
-  const segmentedRef = useRef<HTMLDivElement | null>(null);
+  const exploreGroupRef = useRef<HTMLDivElement | null>(null);
   const activeFolder = activeFolderId
     ? pinnedFolders.find((folder) => folder.id === activeFolderId)
     : undefined;
-  const isAllGroupActive = ALL_FILTER_GROUP.includes(filter);
+  const isExploreGroupActive = EXPLORE_FILTER_GROUP.includes(filter);
   const segmentValue: InboxFilter =
-    filter === "my-feed" ? "my-feed" : isAllGroupActive ? filter : "all";
-  const activeAllGroupLabel =
+    filter === "my-feed" ? "my-feed" : isExploreGroupActive ? filter : "explore";
+  const activeExploreGroupLabel =
     activeFolder?.name ??
-    ALL_FILTER_MENU.find((item) => item.value === segmentValue)?.label ??
-    "All";
-  const shouldShowAllMenuItem =
-    Boolean(activeFolder) || (segmentValue !== "all" && ALL_FILTER_GROUP.includes(segmentValue));
-  const allGroupMenuItems = ALL_FILTER_MENU.filter(
+    EXPLORE_FILTER_MENU.find((item) => item.value === segmentValue)?.label ??
+    "Explore";
+  const shouldShowExploreMenuItem =
+    Boolean(activeFolder) ||
+    (segmentValue !== "explore" && EXPLORE_FILTER_GROUP.includes(segmentValue));
+  const exploreGroupMenuItems = EXPLORE_FILTER_MENU.filter(
     (item) =>
       (Boolean(activeFolder) || item.value !== segmentValue) &&
-      (item.value !== "all" || shouldShowAllMenuItem),
+      (item.value !== "explore" || shouldShowExploreMenuItem),
   );
   const pinnedFolderMenuItems = pinnedFolders.filter((folder) => folder.id !== activeFolderId);
-  const menuItemCount = allGroupMenuItems.length + pinnedFolderMenuItems.length;
+  const menuItemCount = exploreGroupMenuItems.length + pinnedFolderMenuItems.length;
   const shouldScrollMenu = menuItemCount > MAX_VISIBLE_FILTER_MENU_ITEMS;
 
   const menuItems = (
     <>
-      {allGroupMenuItems.map((item) => {
+      {exploreGroupMenuItems.map((item) => {
         const Icon = item.icon;
         return (
           <MenuItem
@@ -135,31 +136,34 @@ export function FilterControl({
   );
 
   return (
-    <div ref={segmentedRef} className="inline-flex w-fit rounded-full bg-background">
+    <div className="inline-flex w-fit rounded-full bg-background">
       <Tabs
         className="w-fit"
         value={segmentValue}
         onValueChange={(v) => onFilterChange(v as InboxFilter)}
       >
         <TabsList
-          className="has-[[data-variant=split][data-split-active]]:**:data-[slot=tab-indicator]:opacity-0 **:data-[slot=tab-indicator]:transition-[width,translate,opacity]"
+          className="has-[[data-variant=split][data-split-active]]:**:data-[slot=tab-indicator]:opacity-0 dark:**:data-[slot=tab-indicator]:bg-background **:data-[slot=tab-indicator]:transition-[width,translate,opacity] motion-reduce:**:data-[slot=tab-indicator]:transition-[opacity]"
           variant="pill"
         >
-          <TabsTab value="my-feed">My Feed</TabsTab>
+          <TabsTab value="my-feed" className="data-active:hover:text-foreground">
+            My Feed
+          </TabsTab>
           {/* The tab and the menu trigger are siblings: a control nested in a tab is not reachable
               or announced reliably. The group draws them as one split pill. */}
           <ButtonGroup
+            ref={exploreGroupRef}
             className="[--split-fill:transparent] [--split-h:2.25rem] data-split-active:[--split-fill:var(--background)] text-muted-foreground hover:text-foreground/70 data-split-active:text-foreground"
             data-split-active={segmentValue === "my-feed" ? undefined : ""}
             variant="split"
           >
             <TabsTab
-              value={segmentValue === "my-feed" ? "all" : segmentValue}
+              value={segmentValue === "my-feed" ? "explore" : segmentValue}
               className="rounded-s-[calc(var(--split-h)/2)] rounded-e-(--split-inner) px-0 text-inherit hover:text-inherit data-active:text-inherit"
             >
               <SplitSegment className="ps-4 pe-1.5" edge="start" render={<span />}>
                 <ButtonLabel className="max-w-32 *:min-w-0 *:truncate sm:max-w-44">
-                  {activeAllGroupLabel}
+                  {activeExploreGroupLabel}
                 </ButtonLabel>
               </SplitSegment>
             </TabsTab>
@@ -179,7 +183,7 @@ export function FilterControl({
                 align="center"
                 side="bottom"
                 sideOffset={6}
-                anchor={segmentedRef}
+                anchor={exploreGroupRef}
                 className="w-(--anchor-width) min-w-(--anchor-width) max-w-64"
                 maxVisibleItems={shouldScrollMenu ? MAX_VISIBLE_FILTER_MENU_ITEMS : undefined}
                 shape="pill"

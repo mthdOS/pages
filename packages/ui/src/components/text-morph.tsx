@@ -1,10 +1,18 @@
 "use client";
 
+import { classic } from "torph";
+import { words } from "torph/plugins/words";
 import { TextMorph as TorphTextMorph, type TextMorphProps } from "torph/react";
 
 // Web Animations cannot read `--ease-out-quint`, so the token's curve is mirrored here.
 const TEXT_MORPH_EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 const TEXT_MORPH_DURATION_MS = 240;
+
+// Torph matches plugins by name and options, so one stable array keeps every morph on the same set.
+const DEFAULT_PLUGINS = [classic()];
+
+/** For long, wrapped text: a changed word swaps whole instead of morphing its letters. */
+export const WHOLE_WORD_MORPH = [words()];
 
 export type { TextMorphProps };
 
@@ -16,7 +24,8 @@ export type { TextMorphProps };
 export function TextMorph({
   duration = TEXT_MORPH_DURATION_MS,
   ease = TEXT_MORPH_EASE,
+  plugins = DEFAULT_PLUGINS,
   ...props
 }: TextMorphProps) {
-  return <TorphTextMorph duration={duration} ease={ease} {...props} />;
+  return <TorphTextMorph duration={duration} ease={ease} plugins={plugins} {...props} />;
 }

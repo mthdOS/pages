@@ -124,7 +124,7 @@ export function ListHeader({
   return (
     <div
       ref={listHeaderRef}
-      className="isolate sticky top-0 z-20 flex shrink-0 items-center justify-between gap-2 px-5.5 py-4.5"
+      className="isolate sticky top-0 z-20 box-content flex min-h-11 shrink-0 items-center justify-between gap-2 px-5.5 py-4.5"
       data-slot="inbox-list-header"
     >
       <div className="flex min-w-0 items-center gap-2">

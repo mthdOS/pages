@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { AnyRouter } from "@tanstack/react-router";
 import { prefetchInboxHotQueries, type InboxQueryScope } from "../queries/options";
 
-const DEFAULT_INBOX_FILTER = "all" as const;
+const DEFAULT_INBOX_FILTER = "explore" as const;
 
 type InboxPreloadRouter = Pick<AnyRouter, "preloadRoute">;
 

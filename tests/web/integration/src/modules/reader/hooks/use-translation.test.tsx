@@ -47,7 +47,7 @@ test("the header translates on demand and the separately mounted reader can rest
     await body.result.current.toggle();
   });
   await waitFor(() => expect(body.result.current.isTranslating).toBe(true));
-  expect(screen.getByText("Translating your article")).toBeTruthy();
+  expect(screen.getByText("Translating your article", { selector: "[torph-sr]" })).toBeTruthy();
   expect(body.result.current.result).toBeUndefined();
   expect(toast).toHaveBeenCalledOnce();
   expect(toast).toHaveBeenCalledWith(

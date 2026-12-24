@@ -39,7 +39,7 @@ function renderItem(rowItem: InboxItem) {
   return render(
     <QueryClientProvider client={queryClient}>
       <Item
-        filter="all"
+        filter="explore"
         item={rowItem}
         isSelected={false}
         isFirst

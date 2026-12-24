@@ -1,6 +1,6 @@
 export type ReaderDefaultModeDto = "smart" | "original" | "extracted";
 export type ReaderContentWidthDto = "narrow" | "wide";
-export type InboxDefaultViewDto = "my-feed" | "all" | "saved" | "recent";
+export type InboxDefaultViewDto = "my-feed" | "explore" | "saved" | "recent";
 export type InboxDensityDto = "comfortable" | "compact";
 export type ArticleOpenBehaviorDto = "split" | "reader";
 export type InboxMarkReadBehaviorDto = "on-open" | "after-delay" | "manual";

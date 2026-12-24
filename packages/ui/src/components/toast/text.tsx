@@ -9,8 +9,9 @@ import { getToastProgress } from "./progress";
 type ToastData = ToastObject<Record<string, unknown>>;
 
 // Match the icon handoff for promise results. Progress uses the same timing as its ring and count.
+// The icon hands off on a spring (see `ICON_SPRING` in status-icon.tsx), which a cubic-bezier cannot
+// reproduce, so the title keeps the shared quint ease (TextMorph's default) over the same duration.
 const TITLE_MORPH_DURATION_MS = 600;
-const TITLE_MORPH_EASE = "cubic-bezier(0.41, 1.03, 0.6, 1.03)";
 
 /** The toast's title, morphing in place when a loading toast settles into success or error. */
 export function ToastTitle({
@@ -20,12 +21,7 @@ export function ToastTitle({
   const progress = getToastProgress(toast);
   return toast.title ? (
     <Toast.Title {...props}>
-      <TextMorph
-        duration={progress ? undefined : TITLE_MORPH_DURATION_MS}
-        ease={progress ? undefined : TITLE_MORPH_EASE}
-      >
-        {toast.title}
-      </TextMorph>
+      <TextMorph duration={progress ? undefined : TITLE_MORPH_DURATION_MS}>{toast.title}</TextMorph>
     </Toast.Title>
   ) : null;
 }

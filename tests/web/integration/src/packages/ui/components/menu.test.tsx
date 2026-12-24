@@ -24,7 +24,7 @@ describe("MenuPopup geometry", () => {
   test("keeps the default menu at the coss radii and responsive item height", () => {
     const classes = menuPopupVariants({});
 
-    expect(classes).toContain("[--menu-item-radius:var(--radius-sm)]");
+    expect(classes).toContain("[--menu-item-radius:var(--popup-item-radius)]");
     expect(classes).toContain("[--menu-radius:var(--radius-lg)]");
     expect(classes).toContain("sm:[--menu-item-height:--spacing(7)]");
   });

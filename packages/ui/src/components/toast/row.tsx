@@ -3,10 +3,14 @@
 import { Toast } from "@base-ui/react/toast";
 import type { ToastObject } from "@base-ui/react/toast";
 import type React from "react";
+import { numbers } from "torph";
 import { TextMorph } from "../text-morph";
 import { formatToastProgress, getToastProgress } from "./progress";
 import { ToastStatusIcon } from "./status-icon";
 import { ToastTitle } from "./text";
+
+// Progress counts only roll by place value; one stable array keeps torph on the same plugin set.
+const COUNT_PLUGINS = [numbers()];
 
 /**
  * Padding at a toast's start and end, from the icon's edge and the end slot's edge. The icon's
@@ -40,12 +44,12 @@ export function ToastRow({
           className="inline-flex shrink-0 text-muted-foreground tabular-nums"
           data-slot="toast-count"
         >
-          <TextMorph>{formatToastProgress(progress)}</TextMorph>
+          <TextMorph plugins={COUNT_PLUGINS}>{formatToastProgress(progress)}</TextMorph>
         </span>
       ) : null}
       {toast.actionProps ? (
         <Toast.Action
-          className="relative h-7 shrink-0 cursor-pointer rounded-[calc(var(--toast-radius)-var(--toast-inset))] bg-foreground/8 px-2 font-medium text-foreground outline-none transition-[background-color,scale] duration-(--duration-control) ease-out-quint after:absolute after:-inset-(--toast-inset) hover:bg-foreground/12 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring motion-safe:active:scale-96 active:bg-foreground/16"
+          className="relative h-7 shrink-0 cursor-pointer rounded-[calc(var(--toast-radius)-var(--toast-inset))] bg-foreground/8 px-2 font-medium text-foreground outline-none transition-[background-color,scale] duration-(--duration-control) ease-out-quint after:absolute after:-inset-(--toast-inset) hover:bg-foreground/12 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring motion-safe:active:scale-(--press-scale) active:bg-foreground/16"
           data-slot="toast-action"
         >
           {toast.actionProps.children}

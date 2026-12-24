@@ -170,7 +170,7 @@ function RecapCard({ navigate }: { navigate: ReturnType<typeof useInboxRouteStat
             search: (prev) => ({
               ...prev,
               feedId: feed.feedId,
-              filter: "all" as const,
+              filter: "explore" as const,
               folderId: undefined,
               itemId: undefined,
               search: undefined,
@@ -182,7 +182,7 @@ function RecapCard({ navigate }: { navigate: ReturnType<typeof useInboxRouteStat
             search: (prev) => ({
               ...prev,
               feedId: feed.feedId,
-              filter: "all" as const,
+              filter: "explore" as const,
               folderId: undefined,
               itemId: undefined,
               search: undefined,
@@ -260,7 +260,7 @@ export function InboxRecap({
           <m.aside
             key="recap-rail"
             animate={{ opacity: 1, scale: 1 }}
-            className="relative flex h-full w-68 shrink-0 flex-col py-5 2xl:w-76 3xl:w-80"
+            className="relative flex h-full w-68 shrink-0 flex-col pt-4.5 pb-5 2xl:w-76 3xl:w-80"
             exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }}
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
             transition={transition}

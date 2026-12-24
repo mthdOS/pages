@@ -52,7 +52,7 @@ function TopSourceRow({
             to="/inbox"
             search={(prev: InboxSearch) => ({
               ...prev,
-              filter: "all" as const,
+              filter: "explore" as const,
               feedId: feed.feedId,
               folderId: undefined,
               itemId: undefined,

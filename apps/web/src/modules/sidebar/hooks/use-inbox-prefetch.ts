@@ -10,7 +10,7 @@ export function useInboxPrefetch() {
   const queryClient = useQueryClient();
 
   const prefetchFeed = (feedId: string) => {
-    void prefetchInboxFlow(router, queryClient, { filter: "all", feedId });
+    void prefetchInboxFlow(router, queryClient, { filter: "explore", feedId });
   };
 
   const prefetchOnFocus = (feedId: string) => () => {

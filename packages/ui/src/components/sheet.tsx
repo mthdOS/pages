@@ -28,7 +28,7 @@ export function SheetBackdrop({
   return (
     <SheetPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 z-(--layer-overlay) bg-(--modal-scrim) backdrop-blur-sm transition-all duration-(--duration-overlay) data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 z-(--layer-overlay) bg-(--modal-scrim) backdrop-blur-sm transition-opacity duration-(--duration-overlay) data-ending-style:opacity-0 data-starting-style:opacity-0",
         className,
       )}
       data-slot="sheet-backdrop"
@@ -83,7 +83,7 @@ export function SheetPopup({
       <SheetViewport side={side} variant={variant}>
         <SheetPrimitive.Popup
           className={cn(
-            "relative flex max-h-full min-h-0 w-full min-w-0 flex-col bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-lg/5 transition-[opacity,translate] duration-(--duration-overlay) ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:shadow-(--shadow-edge-raised) data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:before:hidden dark:before:shadow-(--shadow-edge-highlight)",
+            "relative flex max-h-full min-h-0 w-full min-w-0 flex-col bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-menu transition-[opacity,translate] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) will-change-transform before:pointer-events-none before:absolute before:inset-0 before:shadow-(--shadow-edge-raised) data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:before:hidden",
             side === "bottom" &&
               "row-start-2 border-t border-border data-ending-style:translate-y-8 data-starting-style:translate-y-8",
             side === "top" &&

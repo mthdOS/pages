@@ -2,15 +2,23 @@
 
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import type React from "react";
+import { BaseUiControlScope } from "../lib/effect-toggle";
 import { cn } from "../lib/utils";
 
+/**
+ * Base UI Field. Its label, description, validity and disabled state reach the control through
+ * React context, so a Switch or Checkbox inside it keeps its Base UI implementation
+ * (`BaseUiControlScope`).
+ */
 export function Field({ className, ...props }: FieldPrimitive.Root.Props): React.ReactElement {
   return (
-    <FieldPrimitive.Root
-      className={cn("flex flex-col items-start gap-2", className)}
-      data-slot="field"
-      {...props}
-    />
+    <BaseUiControlScope.Provider value={true}>
+      <FieldPrimitive.Root
+        className={cn("flex flex-col items-start gap-2", className)}
+        data-slot="field"
+        {...props}
+      />
+    </BaseUiControlScope.Provider>
   );
 }
 

@@ -17,7 +17,7 @@ import type { ToolbarModel } from "@modules/reader/lib/toolbar";
 import { ReaderToolbar } from "./toolbar";
 
 const ARTICLE_HEADER_CLASS =
-  "sticky top-0 z-20 flex shrink-0 items-center justify-between gap-2 bg-transparent px-5.5 py-4.5 isolate";
+  "sticky top-0 z-20 box-content flex min-h-11 shrink-0 items-center justify-between gap-2 bg-transparent px-5.5 py-4.5 isolate";
 const READER_HEADER_TOOLTIP_SIDE = "bottom";
 const READER_HEADER_FONT_TOOLTIP_SIDE_OFFSET = 12;
 const READER_HEADER_TOOLTIP_COLLISION_AVOIDANCE = {
