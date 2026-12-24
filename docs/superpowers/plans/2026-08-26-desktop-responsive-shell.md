@@ -18,7 +18,7 @@ content) inside a `justify-center` flex row. Above ~1344 CSS px — the majority
 (1440/1512/1536) and desktop/external-monitor (1920/2560/3440/3840) viewports — the app stops
 growing and just floats centered with static empty gutters on both sides. Because this is the one
 shared shell, fixing it is the single highest-leverage change: every route benefits without
-per-page work. Layered on top, `packages/ui/src/hooks/use-media-query.ts` defines a
+per-page work. Layered on top, `packages/ui/src/hooks/use-media.ts` defines a
 `BREAKPOINTS` table with `md: 800`, `2xl: 1536`, `3xl: 1600`, `4xl: 2000`, but no
 `--breakpoint-*` override exists in `packages/ui/src/styles/theme.css` or
 `apps/web/src/styles.css`, so Tailwind's generated `md:`/`2xl:` (etc.) utilities silently use
@@ -46,7 +46,7 @@ shared package, Vitest + Testing Library for integration tests.
   extends the _wide_ end of that spectrum, not the narrow/mobile end.
 - Prefer Tailwind utility classes over new inline styles for the shell width change, consistent
   with existing web-module conventions.
-- Any breakpoint value changed in `packages/ui/src/hooks/use-media-query.ts` or
+- Any breakpoint value changed in `packages/ui/src/hooks/use-media.ts` or
   `packages/ui/src/styles/theme.css` is a shared-package change — treat it as such: check every
   current consumer (`sidebar` state provider, `use-layout.ts`, `toolbar` hooks,
   `reader/components/toolbar`) for behavior changes before landing, per `$packages`.
@@ -61,7 +61,7 @@ shared package, Vitest + Testing Library for integration tests.
 - `apps/web/src/app/app-shell.tsx` renders a single grid (`auto minmax(0, 1fr)`) for sidebar +
   content, capped with an inline `style={{ maxWidth: "84rem", ... }}` and centered via
   `justify-center` on its parent. This is the only place that constrains the app's overall width.
-- `packages/ui/src/hooks/use-media-query.ts` already defines a rich breakpoint table (`sm` 640,
+- `packages/ui/src/hooks/use-media.ts` already defines a rich breakpoint table (`sm` 640,
   `md` 800, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 1600, `4xl` 2000) and a generic `useMediaQuery`
   API (`min`/`max`/string shorthand) plus `useIsMobile()`.
 - `apps/web/src/modules/inbox/hooks/use-layout.ts` (`useResponsiveReaderMode`) already does the
@@ -138,7 +138,7 @@ columns comfortable, not by mechanically scaling `84rem` — see Task 1's accept
 | File                                                                                               | Responsibility                                                                                                                                                    |
 | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/ui/src/styles/theme.css`                                                                 | Add `--breakpoint-md`, `--breakpoint-3xl`, `--breakpoint-4xl` (and confirm `--breakpoint-2xl`) to `@theme inline` so Tailwind matches `useMediaQuery`.            |
-| `packages/ui/src/hooks/use-media-query.ts`                                                         | No value changes expected (table becomes the source of truth other files must match); add a code comment pointing at the theme file so the two don't drift again. |
+| `packages/ui/src/hooks/use-media.ts`                                                         | No value changes expected (table becomes the source of truth other files must match); add a code comment pointing at the theme file so the two don't drift again. |
 | `apps/web/src/app/app-shell.tsx`                                                                   | Replace the single inline `maxWidth: "84rem"` with a Tailwind responsive max-width ladder.                                                                        |
 | `apps/web/src/modules/inbox/page.tsx`                                                              | Make the recap rail's visibility and width responsive across `xl`/`2xl`/`3xl`, driven by the existing measured container width instead of a raw viewport query.   |
 | `tests/web/integration/src/app/app-shell.test.tsx` (new)                                           | Pin shell width behavior at representative viewports.                                                                                                             |
@@ -159,8 +159,8 @@ columns comfortable, not by mechanically scaling `84rem` — see Task 1's accept
     an explicit `--breakpoint-2xl: 1536px;` for clarity/symmetry with the other custom tiers.
   - Leave `sm`/`lg`/`xl` alone — they already match `useMediaQuery`'s `640`/`1024`/`1280`.
 - [ ] Add a one-line comment above the block noting that these values must stay in sync with
-      `BREAKPOINTS` in `packages/ui/src/hooks/use-media-query.ts`, and vice versa (add the mirroring
-      comment in `use-media-query.ts` too).
+      `BREAKPOINTS` in `packages/ui/src/hooks/use-media.ts`, and vice versa (add the mirroring
+      comment in `use-media.ts` too).
 - [ ] Audit every existing `md:`-scoped Tailwind class in `apps/web/src` and `packages/ui/src` for
       behavior change now that `md` moves from `768px` to `800px` (a ~32px band). Pay particular
       attention to:
@@ -291,7 +291,7 @@ columns comfortable, not by mechanically scaling `84rem` — see Task 1's accept
       convention). **Correction from the initial draft:** the existing `useMediaQuery` mocking
       pattern in this repo (`tests/web/integration/src/modules/inbox/components/page/article/toolbar.test.tsx`
       and `tests/web/integration/src/modules/reader/components/toolbar/index.test.tsx` both do
-      `vi.mock("@pages/ui/hooks/use-media-query", () => ({ useMediaQuery: () => false }))`) only
+      `vi.mock("@pages/ui/hooks/use-media", () => ({ useMediaQuery: () => false }))`) only
       fixes one boolean; it cannot exercise a multi-tier CSS breakpoint ladder, and Vitest/JSDOM does
       not evaluate CSS media queries against a simulated viewport at all — there is no `useMediaQuery`
       call involved in Task 2's shell change, since the ladder is pure Tailwind classes. So this test
@@ -315,7 +315,7 @@ columns comfortable, not by mechanically scaling `84rem` — see Task 1's accept
       build-output grep — not a Vitest test, since this is a generated-CSS property, not a component
       behavior) that asserts the built CSS contains `@media (min-width: 800px)`, guarding against
       future drift between `packages/ui/src/styles/theme.css` and
-      `packages/ui/src/hooks/use-media-query.ts`. Wire it into the same CI step that already runs
+      `packages/ui/src/hooks/use-media.ts`. Wire it into the same CI step that already runs
       `bun run --cwd apps/web build`, immediately after the build, rather than as a Vitest test file.
 - [ ] Run the narrowest relevant Vitest target first, then broaden:
       `bun run --cwd apps/web test -- app-shell`, then the full `tests/web` suite.

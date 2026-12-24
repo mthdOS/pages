@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
-import { listAllArticles, listArticles } from "@modules/articles/read/list/query";
+import { listExploreArticles, listArticles } from "@modules/articles/read/list/query";
 import { decodeCompositeCursor } from "@modules/articles/read/list/cursor";
 import type { ArticleListRawRow } from "@modules/articles/read/list/dedupe";
 import type { Db } from "@adapters/db/service";
@@ -110,7 +110,7 @@ describe("listArticles", () => {
     const global = listDb([]);
 
     await run(listArticles("user-1", { limit: 5 }), services(subscribed));
-    await run(listAllArticles("user-1", { limit: 5 }), services(global));
+    await run(listExploreArticles("user-1", { limit: 5 }), services(global));
 
     expect(subscribed.calls[0]?.chain).toEqual([
       "from",
@@ -166,7 +166,7 @@ describe("listArticles", () => {
   test("the global list ignores a stray feed filter and reads the per-user read override", async () => {
     const db = listDb([]);
 
-    await run(listAllArticles("user-1", { limit: 5, isRead: true }), services(db));
+    await run(listExploreArticles("user-1", { limit: 5, isRead: true }), services(db));
 
     const { sql } = renderWhere(db.calls[0]);
     expect(sql).toContain("COALESCE");

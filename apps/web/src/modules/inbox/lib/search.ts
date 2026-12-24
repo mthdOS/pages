@@ -22,6 +22,9 @@ export function validateInboxSearch(search: Record<string, unknown>): InboxSearc
     if (search.filter === "inbox" || search.filter === "today" || search.filter === "unread") {
       return "my-feed";
     }
+    if (search.filter === "all") {
+      return "explore";
+    }
     if (
       search.filter === "my-feed" ||
       search.filter === "explore" ||

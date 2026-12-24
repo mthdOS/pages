@@ -1,18 +1,18 @@
-export { PagesPlatform } from "./PagesPlatform.nitro";
-export { InputTraits, type InputOptions } from "./InputTraits.nitro";
+export { PagesPlatform } from "./platform.nitro";
+export { InputTraits, type InputOptions } from "./traits/input.nitro";
 
-export { ScrollTraits, type ScrollMetrics, type ScrollOptions } from "./ScrollTraits.nitro";
+export { ScrollTraits, type ScrollMetrics, type ScrollOptions } from "./traits/scroll.nitro";
 export {
   PagesServices,
   type NativeAction,
   type SharedContent,
   type PickedDocument,
   type HapticKind,
-} from "./PagesServices.nitro";
+} from "./services.nitro";
 
-export { AuthServices } from "./AuthServices.nitro";
+export { AuthServices } from "./auth/services.nitro";
 
-export { LegacyStorage } from "./LegacyStorage.nitro";
+export { LegacyStorage } from "./storage.nitro";
 
 export {
   PagesInteractionView,
@@ -20,24 +20,24 @@ export {
   type PointerEvents,
   type DragPoint,
   type DragPhase,
-} from "./PagesInteractionView.nitro";
-export { PagesSpinnerView } from "./PagesSpinnerView.nitro";
+} from "./interaction.nitro";
+export { PagesSpinnerView } from "./spinner.nitro";
 
-export { PagesViewTraits } from "./PagesViewTraits.nitro";
-export { PagesSelectableTextView } from "./PagesSelectableTextView.nitro";
+export { PagesViewTraits } from "./traits/view.nitro";
+export { PagesSelectableTextView } from "./selectable.nitro";
 
-export { NavigationTraits } from "./NavigationTraits.nitro";
+export { NavigationTraits } from "./traits/navigation.nitro";
 
-export { AuthNativeView, type AuthViewState } from "./AuthNativeView.nitro";
-export { AuthNativeHost } from "./AuthNativeHost";
+export { AuthNativeView, type AuthViewState } from "./auth/view.nitro";
+export { AuthNativeHost } from "./auth/host";
 
 export { nativePlatform, protectedCredentials, type MenuAction } from "./platform";
-export { PagesBlurView } from "./PagesBlurView.nitro";
-export { PagesBlurTarget } from "./PagesBlurTarget.nitro";
-export { PagesSymbolView } from "./PagesSymbolView.nitro";
+export { PagesBlurView } from "./blur/view.nitro";
+export { PagesBlurTarget } from "./blur/target.nitro";
+export { PagesSymbolView } from "./symbol.nitro";
 
-export { AppLinks } from "./AppLinks.nitro";
+export { AppLinks } from "./links.nitro";
 
-export { PagesRemoteImageView } from "./PagesRemoteImageView.nitro";
-export { ReaderPresentation } from "./ReaderPresentation.nitro";
-export { ReaderZoomView } from "./ReaderZoomView.nitro";
+export { PagesRemoteImageView } from "./image.nitro";
+export { ReaderPresentation } from "./reader/presentation.nitro";
+export { ReaderZoomView } from "./reader/zoom.nitro";

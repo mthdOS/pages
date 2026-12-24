@@ -17,7 +17,6 @@ export type FeedFaviconProps = {
   className?: string;
   shape?: FaviconShape;
   priority?: FeedFaviconPriority;
-  squircleCornerRadius?: number;
   squircleCornerSmoothing?: number;
 };
 
@@ -29,7 +28,6 @@ export function FeedFavicon({
   className,
   shape = "rounded",
   priority = "normal",
-  squircleCornerRadius = 6,
   squircleCornerSmoothing = 1,
 }: FeedFaviconProps) {
   const { faviconUrl, failCurrentFavicon, handleLoad } = useFavicon({
@@ -77,7 +75,6 @@ export function FeedFavicon({
       alt={`${title} favicon`}
       aria-label={faviconUrl ? undefined : `${title} feed`}
       className={cn("bg-card/85", className)}
-      cornerRadius={squircleCornerRadius}
       cornerSmoothing={squircleCornerSmoothing}
       fallback={<RssIcon className="size-full" />}
       imageKey={faviconUrl ?? undefined}

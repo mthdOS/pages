@@ -8,6 +8,7 @@ test("drafts accept individual fields and report invalid selections", () => {
   expect(patch.parse({ bundleIds: ["design", "climate", "culture", "business"] })).toEqual({
     bundleIds: ["design", "climate", "culture", "business"],
   });
+  expect(patch.parse({ bundleIds: ["gen-ai-ml"] })).toEqual({ bundleIds: ["gen-ai-ml"] });
   for (const invalid of [
     {},
     { userId: "someone" },
@@ -20,6 +21,7 @@ test("drafts accept individual fields and report invalid selections", () => {
     { categories: ["Other"] },
     { categories: ["Technology"] },
     { bundleIds: ["custom"] },
+    { bundleIds: ["gen-not-an-interest"] },
     { bundleIds: ["science", "science"] },
   ])
     expect(patch.safeParse(invalid).success).toBe(false);

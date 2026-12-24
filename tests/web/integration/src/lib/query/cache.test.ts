@@ -407,4 +407,18 @@ describe("hot cache persistence", () => {
     await vi.advanceTimersByTimeAsync(2_500);
     await expect(cleared).resolves.toBeUndefined();
   });
+
+  test("clearing deletes the caches of builds from before the rename", async () => {
+    const { clearHotQueryCache } = await setup();
+    const deleteDatabase = vi.fn();
+    vi.stubGlobal("indexedDB", { ...window.indexedDB, deleteDatabase });
+    window.localStorage.setItem("kyomi:hot-query-cache:v1", "inbox");
+
+    const cleared = clearHotQueryCache();
+    await vi.advanceTimersByTimeAsync(2_500);
+    await cleared;
+
+    expect(window.localStorage.getItem("kyomi:hot-query-cache:v1")).toBeNull();
+    expect(deleteDatabase.mock.calls).toEqual([["kyomi.query-cache"], ["kyomi.favicon-cache"]]);
+  });
 });

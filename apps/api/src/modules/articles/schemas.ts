@@ -201,6 +201,7 @@ export const articleListItemSchema = t.Object({
   articleType: t.Union([t.Literal("feed"), t.Literal("clip")]),
   categories: t.Array(t.String()),
   readingProgress: t.Union([readingProgressDtoSchema, t.Null()]),
+  imageUrl: t.Optional(t.Union([t.String(), t.Null()])),
 });
 
 export const cursorListResponseSchema = t.Object({

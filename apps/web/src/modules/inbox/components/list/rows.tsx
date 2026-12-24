@@ -174,6 +174,8 @@ export function VirtualizedRows({
     initialOffset: initialScrollOffset,
     overscan: 6,
     useAnimationFrameWithResizeObserver: true,
+    // Scroll restoration runs in a layout effect, where React cannot flush synchronously.
+    useFlushSync: false,
     onChange: (nextVirtualizer) => {
       const nextVirtualItems = nextVirtualizer.getVirtualItems();
       const nextLastVirtualItem = nextVirtualItems[nextVirtualItems.length - 1];

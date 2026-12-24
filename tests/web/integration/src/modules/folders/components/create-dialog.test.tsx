@@ -37,8 +37,8 @@ describe("CreateFolderDialog", () => {
 
     const trigger = screen.getByRole("button", { name: "Create folder" });
 
-    expect(trigger.classList.contains("rounded-full")).toBe(true);
-    expect(trigger.classList.contains("before:rounded-full")).toBe(true);
+    // The pill radius comes from the flavour: the pages flavour sets --corner-pill to a full capsule.
+    expect(trigger.classList.contains("rounded-(--corner-pill)")).toBe(true);
     expect(trigger.classList.contains("rounded-md")).toBe(false);
     expect(trigger.classList.contains("size-(--control-xs)")).toBe(true);
   });

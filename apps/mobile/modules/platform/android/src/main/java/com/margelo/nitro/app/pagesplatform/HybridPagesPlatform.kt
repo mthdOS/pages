@@ -5,11 +5,13 @@ package com.margelo.nitro.app.pagesplatform
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import org.json.JSONObject
 import java.security.KeyStore
 import java.util.UUID
+import javax.crypto.BadPaddingException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -26,6 +28,11 @@ class HybridPagesPlatform : HybridPagesPlatformSpec() {
     return "$service-$key"
   }
 
+  /**
+   * The stored credential, or null when there is none. A record whose key is gone can never be read
+   * again, so it is removed and the user signs in again; SecureStore did the same. Other Keystore
+   * errors may be temporary and are thrown.
+   */
   override fun getCredential(key: String): String? {
     val raw = preferences.getString(recordKey(key), null) ?: preferences.getString(key, null) ?: return null
     val record = JSONObject(raw)
@@ -33,12 +40,23 @@ class HybridPagesPlatform : HybridPagesPlatformSpec() {
     require(!record.optBoolean("requireAuthentication", false)) { "Credential requires biometric authentication" }
     val storedAlias = if (record.optBoolean("usesKeystoreSuffix", false)) alias else "$cipherName:$service"
     val secret = (keyStore().getEntry(storedAlias, null) as? KeyStore.SecretKeyEntry)?.secretKey
-      ?: throw IllegalStateException("Credential encryption key is unavailable")
+      ?: return discard(key)
     val tagBits = record.getInt("tlen")
     require(tagBits in 96..128 && tagBits % 8 == 0) { "Invalid credential authentication tag" }
     val cipher = Cipher.getInstance(cipherName)
-    cipher.init(Cipher.DECRYPT_MODE, secret, GCMParameterSpec(tagBits, Base64.decode(record.getString("iv"), Base64.NO_WRAP)))
-    return String(cipher.doFinal(Base64.decode(record.getString("ct"), Base64.NO_WRAP)), Charsets.UTF_8)
+    return try {
+      cipher.init(Cipher.DECRYPT_MODE, secret, GCMParameterSpec(tagBits, Base64.decode(record.getString("iv"), Base64.NO_WRAP)))
+      String(cipher.doFinal(Base64.decode(record.getString("ct"), Base64.NO_WRAP)), Charsets.UTF_8)
+    } catch (_: KeyPermanentlyInvalidatedException) {
+      discard(key)
+    } catch (_: BadPaddingException) {
+      discard(key)
+    }
+  }
+
+  private fun discard(key: String): String? {
+    removeCredential(key)
+    return null
   }
 
   private fun encryptionKey(): SecretKey {

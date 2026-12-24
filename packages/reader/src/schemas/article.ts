@@ -89,6 +89,8 @@ export const articleListItemSchema = z.object({
     .array(z.string())
     .optional()
     .transform((value) => value ?? []),
+  /** The feed's lead image (https), for list thumbnails. Absent from lists that do not select it. */
+  imageUrl: z.string().nullable().optional(),
 });
 
 export const cursorListResponseSchema = z.object({

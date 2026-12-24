@@ -30,7 +30,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("@pages/ui/hooks/use-media-query", () => ({ useMediaQuery: () => false }));
+vi.mock("@pages/ui/hooks/use-media", () => ({ useMediaQuery: () => false }));
 vi.mock("@integrations/better-auth/provider", () => ({
   useAuth: () => ({ user: { id: "reader" } }),
 }));

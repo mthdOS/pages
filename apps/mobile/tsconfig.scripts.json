@@ -5,5 +5,5 @@
     "types": ["bun"]
   },
   "include": ["scripts/**/*", "assets/empty-state-sources/**/*"],
-  "exclude": ["node_modules", "native", "ios", "android", "dist"]
+  "exclude": ["node_modules", "ios", "android", "dist"]
 }

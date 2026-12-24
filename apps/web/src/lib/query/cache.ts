@@ -4,8 +4,9 @@ import { mark } from "@lib/perf/marks";
 import { queryKeys } from "./keys";
 
 const HOT_CACHE_KEY = "pages:hot-query-cache:v2";
-/** Removed on load (from localStorage and IndexedDB) if an older build left it behind. */
-const HOT_CACHE_LEGACY_KEY = "pages:hot-query-cache:v1";
+/** Stores of builds from before the rename to Pages. They hold inbox data, so they are deleted. */
+const LEGACY_LOCAL_STORAGE_KEY = "kyomi:hot-query-cache:v1";
+const LEGACY_DB_NAMES = ["kyomi.query-cache", "kyomi.favicon-cache"];
 /** Bump when the data shape of a persisted query changes: older snapshots are discarded unread. */
 const HOT_CACHE_SCHEMA = 3;
 const HOT_CACHE_DB_NAME = "pages.query-cache";
@@ -162,11 +163,14 @@ async function removeHotCache(cacheKey: string): Promise<void> {
   });
 }
 
-function removeLegacyLocalStorageCache() {
+function removeLegacyCaches() {
   try {
-    window.localStorage.removeItem(HOT_CACHE_LEGACY_KEY);
+    window.localStorage.removeItem(LEGACY_LOCAL_STORAGE_KEY);
+    for (const name of LEGACY_DB_NAMES) {
+      window.indexedDB?.deleteDatabase(name);
+    }
   } catch {
-    // localStorage can be unavailable in private or constrained browsing contexts.
+    // Storage can be unavailable in private or constrained browsing contexts.
   }
 }
 
@@ -277,8 +281,7 @@ export function hydrateHotQueryCache(queryClient: QueryClient, userId: string): 
 
   return readHotCache()
     .then(async (parsed) => {
-      removeLegacyLocalStorageCache();
-      await removeHotCache(HOT_CACHE_LEGACY_KEY).catch(() => {});
+      removeLegacyCaches();
       if (!parsed) {
         hotCacheOutcome = "empty";
         return;
@@ -319,12 +322,9 @@ export async function clearHotQueryCache(): Promise<void> {
   persistDisabled = false;
 
   await settleWithin(pendingPersist, CLEAR_TIMEOUT_MS);
-  removeLegacyLocalStorageCache();
+  removeLegacyCaches();
   await settleWithin(
-    Promise.all([
-      removeHotCache(HOT_CACHE_KEY).catch(() => {}),
-      removeHotCache(HOT_CACHE_LEGACY_KEY).catch(() => {}),
-    ]),
+    removeHotCache(HOT_CACHE_KEY).catch(() => {}),
     CLEAR_TIMEOUT_MS,
   );
 }

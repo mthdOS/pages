@@ -1,7 +1,7 @@
 // Exercises the actual Better Auth client with the native plugin and a protected-store boundary.
 import { expect, test } from "bun:test";
 import { createAuthClient } from "better-auth/client";
-import { nativeAuthClient, cookieHeader } from "../../../../apps/mobile/src/lib/auth-client";
+import { nativeAuthClient, cookieHeader } from "../../../../apps/mobile/src/lib/auth/client";
 test("native sign-in, cookie replay and sign-out work through real Better Auth hooks", async () => {
   const records = new Map<string, string>();
   const seen: Headers[] = [];
@@ -150,3 +150,53 @@ test.each(["rejected", "offline"] as const)(
     expect(JSON.parse(records.get("better-auth_session_data")!)).toBeNull();
   },
 );
+
+test("a session response that arrives after sign-out does not sign the user back in", async () => {
+  const now = new Date();
+  const signedIn = {
+    user: { id: "user", name: "Reader", email: "reader@pages.test", createdAt: now },
+    session: { id: "session", userId: "user", expiresAt: new Date(Date.now() + 3_600_000) },
+  };
+  const records = new Map([
+    [
+      "better-auth_cookie",
+      JSON.stringify({ "better-auth.session_token": { value: "old-token", expires: null } }),
+    ],
+  ]);
+  const { promise: gate, resolve: release } = Promise.withResolvers<void>();
+  const client = createAuthClient({
+    baseURL: "https://api.pages.test",
+    plugins: [
+      nativeAuthClient({
+        getCredential: (key) => records.get(key),
+        setCredential: (key, value) => {
+          records.set(key, value);
+        },
+        removeCredential: (key) => {
+          records.delete(key);
+        },
+      }),
+    ],
+    fetchOptions: {
+      customFetchImpl: async (url) => {
+        if (String(url).endsWith("/sign-out")) throw new Error("offline");
+        await gate;
+        return Response.json(signedIn, {
+          headers: { "set-cookie": "better-auth.session_token=old-token; Max-Age=3600; Path=/" },
+        });
+      },
+    },
+  });
+  const atom = client.$store.atoms.session!;
+  atom.set({ ...atom.get(), data: signedIn, error: null, isPending: false });
+
+  const refetch = atom.get().refetch();
+  await Bun.sleep(1);
+  await client.signOut().catch(() => {});
+  release();
+  await refetch;
+
+  expect(atom.get().data).toBeNull();
+  expect(cookieHeader(records.get("better-auth_cookie") ?? null)).toBe("");
+  expect(records.get("better-auth_session_data")).toBe("{}");
+});

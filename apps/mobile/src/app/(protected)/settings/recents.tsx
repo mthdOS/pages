@@ -1,9 +1,9 @@
 import { Stack } from "@lib/navigation";
 import { useState } from "react";
-import { RecentsScreen } from "@modules/recents/screen";
-import { RECENT_RANGES, type RecentRange } from "@modules/recents/lib/range";
-import { SettingsDetailToolbar } from "@modules/settings/components/detail-toolbar";
-import { useTheme } from "@ui/liquid-glass/hooks/use-theme";
+import { RecentsScreen } from "@features/recents/views/recents";
+import { RECENT_RANGES, type RecentRange } from "@features/recents/lib/range";
+import { SettingsDetailToolbar } from "@features/settings/components/toolbar";
+import { useTheme } from "@ui/glass/use-theme";
 
 export default function SettingsRecentsRoute() {
   const { colors } = useTheme();

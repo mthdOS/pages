@@ -1,5 +1,5 @@
 import { Circle, G, Path, Rect } from "../svg-authoring";
-import { RssNativeIcon } from "@pages/ui/icons/blode-native";
+import { RssNativeIcon } from "@pages/ui/native/icons";
 import {
   BackPaper,
   Bar,

@@ -73,7 +73,7 @@ describe("paintScrubber", () => {
 
     expect(settling).toBe(false);
     expect(nodes.ticks[6]?.hasAttribute("data-preview")).toBe(true);
-    expect(nodes.ticks[6]?.style.transform).toContain("scale(1.340,");
+    expect(nodes.ticks[6]?.style.width).toContain("1.340");
     expect(nodes.label.style.translate).toBe("calc(60.00px - 50%) 0");
   });
 

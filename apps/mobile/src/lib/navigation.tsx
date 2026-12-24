@@ -31,7 +31,7 @@ import {
 } from "nitro-ui-renderer";
 import { Pressable } from "@ui/pressable";
 import { SymbolView } from "@ui/symbol";
-import { ProgressiveBlur, CHROME_BLUR_BLEED } from "@ui/liquid-glass/progressive-blur";
+import { ProgressiveBlur, CHROME_BLUR_BLEED } from "@ui/glass/progressive";
 import { nativePlatform } from "@lib/platform";
 import type { PagesInteractionView } from "@pages/mobile-platform";
 import { getMobileSurfaceTheme } from "@/theme/surfaces";

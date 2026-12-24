@@ -9,7 +9,7 @@ import {
 import { Button } from "@pages/ui/components/button";
 import { Progress, ProgressIndicator, ProgressTrack } from "@pages/ui/components/progress";
 import { TextMorph, WHOLE_WORD_MORPH } from "@pages/ui/components/text-morph";
-import { useMediaQuery } from "@pages/ui/hooks/use-media-query";
+import { useMediaQuery } from "@pages/ui/hooks/use-media";
 import { cn } from "@pages/ui/lib/utils";
 import { modelLanguage } from "@pages/reader/schemas/translation";
 import { getErrorStatus } from "@lib/status";
@@ -198,7 +198,7 @@ export function OnboardingPage({
               aria-label={submitLabel}
               loading={saving}
               disabled={saving || !valid}
-              className="min-h-11 w-full transition-[box-shadow,scale,opacity] motion-reduce:transition-none"
+              className="min-h-11 w-full transition-[color,background-color,border-color,opacity] motion-reduce:transition-none"
             >
               <TextMorph>{submitLabel}</TextMorph>
             </Button>

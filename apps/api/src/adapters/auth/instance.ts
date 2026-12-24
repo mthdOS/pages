@@ -11,6 +11,7 @@ import type { Env } from "@config/env/runtime";
 import { resolveGoogleSocialProvider } from "./capabilities";
 import { emailOtpPlugin } from "./email-otp";
 import { resolveLocationFromAuthContext } from "./location";
+import { NATIVE_ORIGIN, nativeOrigin } from "./native-origin";
 import { oauth } from "./oauth";
 import type { EmailOTPMessage } from "./otp";
 
@@ -32,12 +33,18 @@ export function createAuth({ config, db, sendOtp }: AuthOptions) {
   return betterAuth({
     secret: config.BETTER_AUTH_SECRET,
     baseURL,
-    trustedOrigins: resolveBetterAuthTrustedOrigins({
-      baseURL,
-      trustedOrigins: config.BETTER_AUTH_TRUSTED_ORIGINS,
-      additionalOrigins: [config.WEB_ORIGIN],
-      includeLocalhost: config.NODE_ENV !== "production",
-    }),
+    // The mobile app is a trusted origin however the web origins are configured.
+    trustedOrigins: [
+      ...new Set([
+        ...resolveBetterAuthTrustedOrigins({
+          baseURL,
+          trustedOrigins: config.BETTER_AUTH_TRUSTED_ORIGINS,
+          additionalOrigins: [config.WEB_ORIGIN],
+          includeLocalhost: config.NODE_ENV !== "production",
+        }),
+        NATIVE_ORIGIN,
+      ]),
+    ],
     advanced: {
       useSecureCookies: shouldUseSecureCookies(baseURL),
     },
@@ -70,6 +77,7 @@ export function createAuth({ config, db, sendOtp }: AuthOptions) {
       enabled: false,
     },
     plugins: [
+      nativeOrigin(),
       emailOtpPlugin(sendOtp),
       oauth({
         clientId: "pages-mobile",

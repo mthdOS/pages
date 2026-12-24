@@ -45,7 +45,7 @@ function TopSourceRow({
 }) {
   const locale = usePreferredLocale();
   return (
-    <Item shape="squircle" size="sm">
+    <Item size="sm">
       <ItemTarget
         render={
           <Link
@@ -63,12 +63,11 @@ function TopSourceRow({
       >
         <ItemMedia>
           <FeedFavicon
-            className="size-9 shrink-0"
+            className="size-9 shrink-0 rounded-lg"
             faviconUrl={feed.faviconUrl}
             feedUrl={feed.url}
             shape="squircle"
             siteUrl={feed.siteUrl}
-            squircleCornerRadius={8}
             title={feed.title}
           />
         </ItemMedia>

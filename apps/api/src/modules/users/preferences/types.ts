@@ -27,4 +27,6 @@ export type UserPreferencesDto = {
   inboxShowFavicons: boolean;
 };
 
-export type UpdateUserPreferencesDto = Partial<UserPreferencesDto>;
+export type UpdateUserPreferencesDto = Partial<Omit<UserPreferencesDto, "inboxDefaultView">> & {
+  inboxDefaultView?: InboxDefaultViewDto | "all";
+};
