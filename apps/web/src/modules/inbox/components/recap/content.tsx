@@ -1,12 +1,12 @@
 "use client";
 
 import { FolderIcon } from "@pages/ui/icons/blode";
-import { Button } from "@pages/ui/components/button";
-import { ScrollArea } from "@pages/ui/components/scroll-area";
+import { Button } from "@mthd/compose/button";
+import { ScrollArea } from "@mthd/compose/scroll-area";
 import { useViewport } from "@modules/inbox/hooks/use-viewport";
 import { getRecapRowLimits } from "../../lib/recap/row-limits";
 import { useRef } from "react";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import { Folders } from "@modules/inbox/components/recap/folders/summary";
 import type { InboxItem } from "@modules/articles/lib/api";
 

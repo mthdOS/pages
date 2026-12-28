@@ -8,7 +8,7 @@ import {
   m,
   useReducedMotion,
   springTransition,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 import type { ArticleDetailDto } from "@pages/reader/schemas";
 import { BackToInboxButton } from "@modules/inbox/components/list/header";
 import { ReaderFontSizeControls } from "@modules/reader/components/toolbar";

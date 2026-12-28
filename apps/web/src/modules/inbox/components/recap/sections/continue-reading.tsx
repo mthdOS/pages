@@ -10,8 +10,8 @@ import {
   ItemDescription,
   ItemTarget,
   ItemTitle,
-} from "@pages/ui/components/item";
-import { Button } from "@pages/ui/components/button";
+} from "@mthd/compose/item";
+import { Button } from "@mthd/compose/button";
 import { formatRemainingMinutes } from "@pages/reader/core";
 import { logClientError } from "@pages/reader/lib/errors";
 import { buildInboxItemSlug } from "@modules/articles/lib/slug";

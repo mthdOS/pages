@@ -1,4 +1,4 @@
-import { NativeSelect } from "@pages/ui/components/native-select";
+import { NativeSelect } from "@mthd/compose/native-select";
 import { BundleChoices } from "./bundle-choices";
 import {
   requiredInterests,

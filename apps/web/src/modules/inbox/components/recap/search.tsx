@@ -1,10 +1,10 @@
 "use client";
 
 import { SearchIcon } from "@pages/ui/icons/blode";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@pages/ui/components/input-group";
-import { Kbd, KbdGroup } from "@pages/ui/components/kbd";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@mthd/compose/input-group";
+import { Kbd, KbdGroup } from "@mthd/compose/kbd";
 import { isPlatformModifierShortcut, usePlatform } from "@hooks/use-platform";
-import { useSquircle } from "@pages/ui/lib/squircle";
+import { useSquircle } from "@mthd/compose/lib/squircle";
 import { useEffect } from "react";
 
 /**

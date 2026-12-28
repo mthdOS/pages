@@ -48,7 +48,7 @@ vi.mock("@tanstack/react-router", () => ({
   useRouter: () => mocks.router,
 }));
 
-vi.mock("@pages/ui/components/toast", () => ({
+vi.mock("@mthd/compose/toast", () => ({
   toastManager: { add: mocks.toastAdd },
 }));
 

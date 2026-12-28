@@ -10,7 +10,7 @@ Build a coherent reading experience across web and mobile without erasing platfo
 ## Establish context
 
 1. Read `AGENTS.md`, the owning app README, the closest existing surface, and the nearest
-   `packages/ui` primitive or `packages/reader` renderer.
+   `@mthd/compose` component or `packages/reader` renderer.
 2. Load `$web` or `$mobile` for implementation and `$packages` for shared-system changes.
 3. Load `$architecture` before changing design ownership or adding a shared primitive used by one
    surface only.
@@ -20,8 +20,8 @@ Build a coherent reading experience across web and mobile without erasing platfo
 
 - Start with user intent, content hierarchy, and interaction states before styling.
 - Reuse exported components, semantic tokens, icons, motion, and reader entrypoints.
-- Keep app-specific composition in the app. Move a primitive to `packages/ui` only when several
-  domains or clients need the same responsibility.
+- Keep app-specific composition in the app. Take components from `@mthd/compose`; tokens and
+  icons live in `packages/ui`.
 - Keep article rendering behavior in `packages/reader`; keep app chrome and product workflows in
   their app domain.
 - Use Tailwind utilities for small web layout and typography adjustments. Use Uniwind utilities for
@@ -33,7 +33,7 @@ Build a coherent reading experience across web and mobile without erasing platfo
   main-column content, not sidebar placement.
 - Use line Blode icons by default and `*FilledIcon` variants for active persisted state. Give actions
   tooltips where labels are not visible.
-- Use `@pages/ui/motion` and lazy Motion features. Prefer CSS for simple local state changes and
+- Use `@mthd/compose/lib/motion` and lazy Motion features. Prefer CSS for simple local state changes and
   Motion for coordinated presence, layout, gesture, or scroll behavior.
 - Keep motion purposeful, interruptible when intent can reverse, frequency-aware, and inexpensive.
 - Preserve outside-only focus halos without clipping and keep nested control geometry concentric.

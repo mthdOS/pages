@@ -15,7 +15,7 @@
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",
-    "ui": "@pages/ui/components",
+    "ui": "@mthd/compose",
     "lib": "@/lib",
     "hooks": "@/hooks"
   }

@@ -4,8 +4,8 @@ import {
   ChevronTriangleDownMediumFilledIcon,
   ChevronTriangleUpMediumFilledIcon,
 } from "@pages/ui/icons/blode";
-import { Button } from "@pages/ui/components/button";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@pages/ui/components/tooltip";
+import { Button } from "@mthd/compose/button";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@mthd/compose/tooltip";
 import { Toolbar as ReaderToolbarRoot } from "@modules/reader/components/toolbar";
 import type { ToolbarModel } from "@modules/reader/lib/toolbar";
 
@@ -53,9 +53,8 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
             render={
               <Button
                 aria-label="Previous article"
-                className="size-9"
+                className="size-9 rounded-(--corner-pill)"
                 disabled={!props.canSelectPreviousItem}
-                shape="pill"
                 size="icon-lg"
                 variant="ghost-muted"
                 onClick={(event) => {
@@ -81,9 +80,8 @@ export function ReaderToolbar(props: ReaderToolbarProps) {
             render={
               <Button
                 aria-label="Next article"
-                className="size-9"
+                className="size-9 rounded-(--corner-pill)"
                 disabled={!props.canSelectNextItem}
-                shape="pill"
                 size="icon-lg"
                 variant="ghost-muted"
                 onClick={(event) => {

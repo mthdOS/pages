@@ -9,7 +9,7 @@ import {
 import type { ReaderContent as ReaderContentModel } from "@pages/reader";
 import { ReaderContent } from "@pages/reader/web";
 import { RssIcon } from "@pages/ui/icons/blode";
-import { useSquircle } from "@pages/ui/lib/squircle";
+import { useSquircle } from "@mthd/compose/lib/squircle";
 import "@pages/reader/web/styles.css";
 import "@pages/ui/styles/reader.css";
 import { mobileColors } from "@/theme/colors";

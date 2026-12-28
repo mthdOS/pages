@@ -5,7 +5,7 @@ import { Suspense, useReducer } from "react";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon, SettingsFilledIcon } from "@pages/ui/icons/blode";
 import { PagesLogo } from "@pages/ui/icons";
-import { ScrollArea } from "@pages/ui/components/scroll-area";
+import { ScrollArea } from "@mthd/compose/scroll-area";
 import {
   Sidebar,
   SidebarFooter,
@@ -13,8 +13,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@pages/ui/components/sidebar";
-import { cn } from "@pages/ui/lib/utils";
+} from "@mthd/compose/sidebar";
+import { cn } from "@mthd/compose/lib/utils";
 import { lazyNamed } from "@lib/lazy-named";
 import { useScope } from "@modules/sidebar/hooks/use-scope";
 import { INBOX_PREVIOUS_FEED_ID_STATE_KEY } from "@modules/inbox/lib/layout/history";

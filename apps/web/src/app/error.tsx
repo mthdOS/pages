@@ -1,12 +1,7 @@
 "use client";
 
 import { useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import {
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@pages/ui/components/empty";
+import { EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@mthd/compose/empty";
 import { PagesLogo } from "@pages/ui/icons";
 import { getUserSafeErrorMessage } from "@pages/reader/lib/errors";
 import type { RouteRecoveryAction } from "@lib/recovery";

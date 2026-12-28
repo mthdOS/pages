@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { use } from "react";
-import { toastManager } from "@pages/ui/components/toast";
-import { useMediaQuery } from "@pages/ui/hooks/use-media";
+import { toastManager } from "@mthd/compose/toast";
+import { useMediaQuery } from "@mthd/compose/hooks/use-media";
 import { useAuth } from "@integrations/better-auth/provider";
 import { queryKeys } from "@lib/query/keys";
 import { getTimezoneOffsetMinutes } from "@lib/query/policies";
@@ -99,6 +99,8 @@ export function useInboxArrival(destination: string) {
     button: HTMLButtonElement | null,
   ) {
     const toastId = toastManager.add({
+      // Its own surface: a toast without an id would take this one over while setup runs.
+      id: "inbox-arrival",
       title: "Fetching feeds",
       type: "loading",
       timeout: 0,

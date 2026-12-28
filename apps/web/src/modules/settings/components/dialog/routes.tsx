@@ -10,7 +10,7 @@ import {
   createRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { ScrollArea } from "@pages/ui/components/scroll-area";
+import { ScrollArea } from "@mthd/compose/scroll-area";
 import {
   Sidebar,
   SidebarContent,
@@ -18,7 +18,7 @@ import {
   SidebarGroupContent,
   SidebarMenu,
   SidebarProvider,
-} from "@pages/ui/components/sidebar";
+} from "@mthd/compose/sidebar";
 import { AccountPageNav, AccountPagePanel } from "../account";
 import { AdvancedPageNav, AdvancedPagePanel } from "../advanced";
 import { AppearancePageNav, AppearancePagePanel } from "../appearance";

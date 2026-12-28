@@ -1,14 +1,8 @@
 "use client";
 
 import type { RefObject } from "react";
-import { Badge } from "@pages/ui/components/badge";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@pages/ui/components/empty";
+import { Badge } from "@mthd/compose/badge";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@mthd/compose/empty";
 import { EmptyStateIcon } from "@pages/ui/icons/empty-state";
 import type { useViewport } from "@modules/inbox/hooks/use-viewport";
 import type { InboxFilter, InboxItem } from "@modules/articles/lib/api";

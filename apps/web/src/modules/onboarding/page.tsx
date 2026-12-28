@@ -6,11 +6,11 @@ import {
   type FormEvent,
   type PropsWithChildren,
 } from "react";
-import { Button } from "@pages/ui/components/button";
-import { Progress, ProgressIndicator, ProgressTrack } from "@pages/ui/components/progress";
-import { TextMorph, WHOLE_WORD_MORPH } from "@pages/ui/components/text-morph";
-import { useMediaQuery } from "@pages/ui/hooks/use-media";
-import { cn } from "@pages/ui/lib/utils";
+import { Button } from "@mthd/compose/button";
+import { Progress, ProgressIndicator, ProgressTrack } from "@mthd/compose/progress";
+import { TextMorph, WHOLE_WORD_MORPH } from "@mthd/compose/text-morph";
+import { useMediaQuery } from "@mthd/compose/hooks/use-media";
+import { cn } from "@mthd/compose/lib/utils";
 import { modelLanguage } from "@pages/reader/schemas/translation";
 import { getErrorStatus } from "@lib/status";
 import { AccountHeader } from "@modules/auth/components/account-header";

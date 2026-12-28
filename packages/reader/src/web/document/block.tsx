@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import { Fragment, type ComponentType } from "react";
 import type { ReaderBlock, ReaderTableCell } from "../../core/document";
 import { keyedByContent } from "../../core/keys";

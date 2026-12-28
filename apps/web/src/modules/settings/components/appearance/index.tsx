@@ -2,8 +2,8 @@
 
 import { BrushIcon } from "@pages/ui/icons/blode";
 import { LanguageSettings } from "./language";
-import { Button } from "@pages/ui/components/button";
-import { SidebarMenuButton, SidebarMenuItem } from "@pages/ui/components/sidebar";
+import { Button } from "@mthd/compose/button";
+import { SidebarMenuButton, SidebarMenuItem } from "@mthd/compose/sidebar";
 import { InboxAppearanceSettings } from "./inbox";
 import { ReaderSettings } from "./reader";
 import { ThemeSwitcher } from "./theme-switcher";

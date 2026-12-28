@@ -41,7 +41,7 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: string }) => <a href="/register">{children}</a>,
 }));
 
-vi.mock("@pages/ui/components/toast", () => ({
+vi.mock("@mthd/compose/toast", () => ({
   toastManager: {
     add: mocks.toastAdd,
     promise: <Value,>(promise: Promise<Value>) => promise,

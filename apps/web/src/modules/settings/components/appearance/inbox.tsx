@@ -1,8 +1,8 @@
 "use client";
 
 import { usePreferredLocale } from "@lib/locale";
-import { PreviewRadioGroup, type PreviewRadioItem } from "@pages/ui/components/radio-group";
-import { Slider } from "@pages/ui/components/slider";
+import { PreviewRadioGroup, type PreviewRadioItem } from "./preview-radio";
+import { Slider } from "@mthd/compose/slider";
 import {
   AnimatePresence,
   LazyMotion,
@@ -10,11 +10,11 @@ import {
   domAnimation,
   m,
   useReducedMotion,
-} from "@pages/ui/lib/motion";
-import { Tabs, TabsList, TabsTab } from "@pages/ui/components/tabs";
+} from "@mthd/compose/lib/motion";
+import { Tabs, TabsList, TabsTab } from "@mthd/compose/tabs";
 import { formatInboxTimestamp } from "@modules/articles/lib/format-timestamp";
 import { useMemo, useState } from "react";
-import { Switch } from "@pages/ui/components/switch";
+import { Switch } from "@mthd/compose/switch";
 import type { InboxPreferences } from "@modules/inbox/hooks/use-preferences";
 import { SettingHeading, SettingSubHeading } from "./headings";
 

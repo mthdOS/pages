@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Field } from "@pages/ui/components/field";
-import { Fieldset, FieldsetLegend } from "@pages/ui/components/fieldset";
-import { PreviewRadioGroup } from "@pages/ui/components/radio-group";
+import { Field } from "@mthd/compose/field";
+import { Fieldset, FieldsetLegend } from "@mthd/compose/fieldset";
+import { PreviewRadioGroup } from "./preview-radio";
 import { THEME_STORAGE_KEY } from "@lib/shell/keys";
 
 const items = [

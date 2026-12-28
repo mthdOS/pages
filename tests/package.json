@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@effect/vitest": "4.2.1",
+    "@mthd/compose": "^0.3.1",
     "@pages/db": "workspace:*",
     "@pages/ingest": "workspace:*",
     "@pages/reader": "workspace:*",
@@ -33,6 +34,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.4",
+    "better-auth": "1.7.26",
     "effect": "4.2.1",
     "jsdom": "^28.1.0",
     "react": "19.2.3",
@@ -41,7 +43,6 @@
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^5.1.2",
-    "web-vitals": "^5.3.0",
-    "better-auth": "1.7.26"
+    "web-vitals": "^5.3.0"
   }
 }

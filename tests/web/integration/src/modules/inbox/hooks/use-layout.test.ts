@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   useMediaQuery: vi.fn(),
 }));
 
-vi.mock("@pages/ui/hooks/use-media", () => ({
+vi.mock("@mthd/compose/hooks/use-media", () => ({
   useMediaQuery: mocks.useMediaQuery,
 }));
 

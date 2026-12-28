@@ -2,8 +2,8 @@
 
 import { Link } from "@tanstack/react-router";
 import type { MouseEventHandler, ReactNode } from "react";
-import { Button } from "@pages/ui/components/button";
-import { Empty } from "@pages/ui/components/empty";
+import { Button } from "@mthd/compose/button";
+import { Empty } from "@mthd/compose/empty";
 import type { RouteRecoveryAction } from "@lib/recovery";
 
 /** The single primary action on every error page: leave for the route's contextual recovery target. */

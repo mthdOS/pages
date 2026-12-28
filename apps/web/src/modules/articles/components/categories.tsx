@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
-import { useSquircle } from "@pages/ui/lib/squircle";
-import { cn } from "@pages/ui/lib/utils";
+import { useSquircle } from "@mthd/compose/lib/squircle";
+import { cn } from "@mthd/compose/lib/utils";
 
 const MAX_VISIBLE_CHIPS = 2;
 

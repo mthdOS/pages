@@ -4,7 +4,7 @@ import { usePreferredLocale } from "@lib/locale";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon, RssIcon } from "@pages/ui/icons/blode";
 import { useMemo } from "react";
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import type { InboxSearch } from "@modules/inbox/lib/search";
 import {
   FolderPickerButton,
@@ -20,7 +20,7 @@ import {
   ItemMedia,
   ItemTarget,
   ItemTitle,
-} from "@pages/ui/components/item";
+} from "@mthd/compose/item";
 import { formatRelativeTime, formatViewedCount } from "@modules/inbox/lib/recap/index";
 import { RecapSection, SectionEmpty } from ".";
 
@@ -104,7 +104,6 @@ function TopSourceRow({
             aria-label={`Follow ${feed.title}`}
             className={TOP_SOURCE_FOLDER_BUTTON_CLASS}
             loading={isFollowingFeed(feed.feedId)}
-            shape="pill"
             size="icon-xs"
             variant="soft"
             onClick={() => followFeed(feed)}

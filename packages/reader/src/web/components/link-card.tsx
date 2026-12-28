@@ -2,7 +2,7 @@
 /* oxlint-disable react-doctor/only-export-components */
 "use client";
 
-import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
+import { PreviewCardPrimitive } from "@mthd/compose/preview-card";
 import type React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { getReaderSourceLabel } from "../../core/url";

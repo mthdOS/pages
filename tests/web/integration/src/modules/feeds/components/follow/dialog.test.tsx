@@ -55,7 +55,7 @@ vi.mock("@modules/feeds/lib/opml", () => ({
   pollOpmlImportStatus: mocks.pollOpmlImportStatus,
 }));
 
-vi.mock("@pages/ui/components/toast", () => ({
+vi.mock("@mthd/compose/toast", () => ({
   anchoredToastManager: {
     add: mocks.anchoredToastAdd,
   },

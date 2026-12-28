@@ -5,10 +5,8 @@ import {
   CornerDownLeftIcon,
   PlusCircleFilledIcon,
   RssIcon,
-  SearchIcon,
 } from "@pages/ui/icons/blode";
 import { useRef } from "react";
-import { useSquircle } from "@pages/ui/lib/squircle";
 import {
   AnimatePresence,
   LazyMotion,
@@ -16,23 +14,23 @@ import {
   m,
   useReducedMotion,
   springTransition,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 import {
   Command,
   CommandEmpty,
-  CommandInput,
+  CommandFooter,
   CommandItem,
   CommandList,
-} from "@pages/ui/components/command";
-import { Kbd } from "@pages/ui/components/kbd";
-import { ScrollAreaPrimitive, ScrollBar } from "@pages/ui/components/scroll-area";
-import { useFeedback } from "@pages/ui/hooks/use-feedback";
+  CommandSearch,
+} from "@mthd/compose/command";
+import { Button } from "@mthd/compose/button";
+import { Kbd } from "@mthd/compose/kbd";
+import { ScrollAreaPrimitive, ScrollBar } from "@mthd/compose/scroll-area";
+import { useFeedback } from "@mthd/compose/hooks/use-feedback";
 import { FeedFavicon } from "@modules/feeds/components/favicon";
 import type { DiscoverFeedResult } from "@modules/feeds/lib/api";
 
 export const DISCOVER_RESULTS_UI_CAP = 200;
-// Concentric to the dialog in command.css: 24px radius - 1px border - 8px inset.
-const SEARCH_FIELD_CORNER_SMOOTHING = 0.6;
 type FollowFeedHandler = (item: DiscoverFeedResult, anchor?: HTMLElement | null) => void;
 const FOLLOW_ACTION_ICON_TRANSITION = springTransition("emphasized");
 const FOLLOW_ACTION_ICON_STATE = {
@@ -79,60 +77,31 @@ export function FollowSourcesCommand({
 }) {
   return (
     <Command
-      className="pages-command"
+      className="data-has-results-panel:h-[min(34rem,calc(100vh-8rem))]"
       data-has-search-query={state.kind === "idle" ? undefined : "true"}
       data-has-results-panel={state.kind === "search" ? "true" : undefined}
       label="Add feed"
       shouldFilter={false}
     >
       <CommandSearch
-        opmlImportUrl={opmlImportUrl}
-        pendingOpmlImportUrl={pendingOpmlImportUrl}
-        query={query}
-        onQueryChange={onQueryChange}
-        onStartOpmlImport={onStartOpmlImport}
-      />
-      <CommandResults isPendingFollow={isPendingFollow} state={state} onFollowFeed={onFollowFeed} />
-    </Command>
-  );
-}
-
-function CommandSearch({
-  opmlImportUrl,
-  pendingOpmlImportUrl,
-  query,
-  onQueryChange,
-  onStartOpmlImport,
-}: {
-  opmlImportUrl: string | null;
-  pendingOpmlImportUrl: string | null;
-  query: string;
-  onQueryChange: (query: string) => void;
-  onStartOpmlImport: (url: string) => void;
-}) {
-  const squircle = useSquircle<HTMLDivElement>(SEARCH_FIELD_CORNER_SMOOTHING);
-
-  return (
-    <div ref={squircle.ref} className="pages-command-search" style={squircle.style}>
-      <SearchIcon className="pages-command-search-icon" />
-      <CommandInput
         placeholder="Search feeds or paste a feed URL"
         value={query}
         onValueChange={onQueryChange}
-      />
-      {opmlImportUrl ? (
-        <button
-          aria-label="Import feeds from OPML"
-          className="pages-command-import-button"
-          disabled={Boolean(pendingOpmlImportUrl)}
-          type="button"
-          onClick={() => onStartOpmlImport(opmlImportUrl)}
-        >
-          Import
-          <CornerDownLeftIcon aria-hidden className="size-3.5" />
-        </button>
-      ) : null}
-    </div>
+      >
+        {opmlImportUrl ? (
+          <Button
+            aria-label="Import feeds from OPML"
+            disabled={Boolean(pendingOpmlImportUrl)}
+            size="sm"
+            onClick={() => onStartOpmlImport(opmlImportUrl)}
+          >
+            Import
+            <CornerDownLeftIcon aria-hidden />
+          </Button>
+        ) : null}
+      </CommandSearch>
+      <CommandResults isPendingFollow={isPendingFollow} state={state} onFollowFeed={onFollowFeed} />
+    </Command>
   );
 }
 
@@ -151,13 +120,13 @@ function CommandResults({
 
   return (
     <>
-      <ScrollAreaPrimitive.Root className="pages-command-list-scroll">
+      <ScrollAreaPrimitive.Root className="min-h-0 flex-1 overflow-hidden">
         <ScrollAreaPrimitive.Viewport
-          className="pages-command-list-viewport"
+          className="h-full overscroll-contain rounded-[inherit] outline-none"
           data-slot="scroll-area-viewport"
         >
           <CommandList className="not-empty:p-0">
-            <div className="pages-command-list-inner">
+            <div className="p-2">
               {state.showEmpty ? (
                 <CommandEmpty>
                   No feeds found yet. Try a broader topic or paste a feed URL.
@@ -183,10 +152,10 @@ function CommandResults({
         <ScrollBar orientation="vertical" track="none" />
         <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
       </ScrollAreaPrimitive.Root>
-      <div className="pages-command-footer">
+      <CommandFooter>
         <span>Search by topic or paste a feed URL to follow it.</span>
         <Kbd className="px-1.5 text-[10px] leading-none">Esc</Kbd>
-      </div>
+      </CommandFooter>
     </>
   );
 }
@@ -194,7 +163,7 @@ function CommandResults({
 function CommandLoading() {
   return (
     <CommandItem disabled value="searching">
-      <RssIcon className="pages-command-item-icon" />
+      <RssIcon className="size-[1em] shrink-0" />
       <span>Searching feeds</span>
     </CommandItem>
   );
@@ -203,7 +172,7 @@ function CommandLoading() {
 function CommandTruncatedHint() {
   return (
     <CommandItem disabled value="discover-truncated-hint">
-      <span className="pages-command-hint">
+      <span className="text-muted-foreground text-xs">
         Showing first {DISCOVER_RESULTS_UI_CAP} results, refine your search to narrow matches.
       </span>
     </CommandItem>
@@ -239,9 +208,9 @@ function CommandResultItem({
       value={`${item.title} ${item.url} ${item.description ?? ""}`}
       onSelect={followFromAction}
     >
-      <span className="pages-command-favicon">
+      <span className="inline-flex size-9 shrink-0 items-center justify-center">
         <FeedFavicon
-          className="pages-command-favicon-media"
+          className="inline-flex size-full shrink-0 items-center justify-center overflow-hidden bg-foreground/8 object-cover"
           faviconUrl={item.faviconUrl}
           feedUrl={item.url}
           shape="squircle"
@@ -249,14 +218,14 @@ function CommandResultItem({
           title={item.title}
         />
       </span>
-      <div className="pages-command-item-copy">
-        <p>{item.title || item.url}</p>
-        <p>{item.description || item.url}</p>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium text-foreground text-sm">{item.title || item.url}</p>
+        <p className="truncate text-muted-foreground text-xs">{item.description || item.url}</p>
       </div>
       <button
         ref={actionRef}
         aria-label={showFollowedState ? "Following" : "Add feed"}
-        className="pages-command-item-action"
+        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground/78 disabled:cursor-default in-data-[selected=true]:text-foreground [&_svg]:block [&_svg]:size-5"
         disabled={showFollowedState}
         tabIndex={-1}
         title={showFollowedState ? "Following" : "Add feed"}
@@ -283,7 +252,7 @@ function FollowActionIcon({ isFollowing }: { isFollowing: boolean }) {
       <AnimatePresence mode="popLayout" initial={false}>
         <m.span
           key={isFollowing ? "following" : "add"}
-          className="pages-command-action-icon"
+          className="inline-flex items-center justify-center"
           initial={prefersReducedMotion ? false : FOLLOW_ACTION_ICON_HIDDEN_STATE}
           animate={FOLLOW_ACTION_ICON_STATE}
           exit={prefersReducedMotion ? undefined : FOLLOW_ACTION_ICON_HIDDEN_STATE}

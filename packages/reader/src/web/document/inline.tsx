@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  PreviewCard,
-  PreviewCardPopup,
-  PreviewCardTrigger,
-} from "@pages/ui/components/preview-card";
+import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "@mthd/compose/preview-card";
 import { Fragment, type ReactNode } from "react";
 import type { ReaderInline, ReaderInlineFormat } from "../../core/document";
 import { keyedByContent } from "../../core/keys";

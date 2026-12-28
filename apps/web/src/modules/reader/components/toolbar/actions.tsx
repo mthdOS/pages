@@ -2,14 +2,14 @@
 
 import type React from "react";
 import { FormRectangleIcon, SquareIcon, TextFilledIcon, TextIcon } from "@pages/ui/icons/blode";
-import { AnimatePresence, m, type controlSwapMotion } from "@pages/ui/lib/motion";
-import { Button } from "@pages/ui/components/button";
-import { ToolbarButton } from "@pages/ui/components/toolbar";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@pages/ui/components/tooltip";
-import { useMediaQuery } from "@pages/ui/hooks/use-media";
+import { AnimatePresence, m, type controlSwapMotion } from "@mthd/compose/lib/motion";
+import { Button } from "@mthd/compose/button";
+import { ToolbarButton } from "@mthd/compose/toolbar";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@mthd/compose/tooltip";
+import { useMediaQuery } from "@mthd/compose/hooks/use-media";
 import type { ToolbarProps } from "@modules/reader/lib/toolbar";
 import type { ReaderContentWidth } from "@modules/reader/lib/preferences";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 
 const CONTENT_WIDTH_LABELS: Record<ReaderContentWidth, string> = {
   narrow: "Narrow",

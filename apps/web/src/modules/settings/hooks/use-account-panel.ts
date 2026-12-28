@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { logClientError, readResponseErrorSummary } from "@pages/reader/lib/errors";
-import { toastManager } from "@pages/ui/components/toast";
+import { toastManager } from "@mthd/compose/toast";
 import {
   authSessionsQueryKey,
   parseSessionsResponse,

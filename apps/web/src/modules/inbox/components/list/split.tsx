@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@pages/ui/components/button";
-import { cn } from "@pages/ui/lib/utils";
+import { Button } from "@mthd/compose/button";
+import { cn } from "@mthd/compose/lib/utils";
 import type { ComponentProps } from "react";
 
 /**

@@ -1,9 +1,9 @@
 "use client";
 
 import { EllipsisIcon, ExternalLinkIcon, EyeOffIcon, FlagIcon } from "@pages/ui/icons/blode";
-import { Menu, MenuPopup, MenuTrigger } from "@pages/ui/components/menu";
-import { ToolbarButton } from "@pages/ui/components/toolbar";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@pages/ui/components/tooltip";
+import { Menu, MenuPopup, MenuTrigger } from "@mthd/compose/menu";
+import { ToolbarButton } from "@mthd/compose/toolbar";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@mthd/compose/tooltip";
 import { ItemToolbarMenuItem } from "./item";
 import { ItemActionButton, type ItemToolbarCorners } from "../button";
 
