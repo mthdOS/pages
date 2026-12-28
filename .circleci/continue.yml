@@ -68,6 +68,30 @@ commands:
                 name: Nothing relevant changed
                 command: echo "No changes in this job's paths; skipping."
 
+  skip-if-gate-passed:
+    description: >-
+      Ends the job when `ci-summary` has passed for the same files before, as on main right after the merge of an
+      up-to-date pull request. Only for jobs that always do the same work and leave nothing behind for others.
+    steps:
+      - hash-tree
+      - restore_cache:
+          keys:
+            - gate-v1-{{ checksum "/tmp/tree" }}
+      - run:
+          name: Stop if the same files already passed
+          command: |
+            if [ -f /tmp/gate/by ]; then
+              echo "The same files passed in $(cat /tmp/gate/by)"
+              circleci-agent step halt
+            fi
+
+  hash-tree:
+    description: Hash every file that can reach a build or a test (the same exclusions as .circleci/config.yml).
+    steps:
+      - run:
+          name: Hash the files
+          command: git ls-files --stage -- . ':!docs' ':!*.md' ':!.agents' ':!.pi' ':!.github' > /tmp/tree
+
   setup-bun:
     description: Install the pinned Bun, restore its package cache, install the workspace.
     parameters:
@@ -184,16 +208,41 @@ jobs:
             - save-turbo:
                 scope: static
 
+  # Sharded like `api-tests`. Vitest names a file relative to apps/web, and the timings go by that name.
   web-tests:
     executor: bun
+    parallelism: 3
     steps:
       - checkout
+      - skip-if-gate-passed
       - setup-bun:
           prefetch: false
       - run:
-          name: Web integration tests
+          name: Web integration tests (this container's shard)
           no_output_timeout: 10m
-          command: timeout 20m bun run ci:test:web
+          command: |
+            bun scripts/ci/prepare-env.ts
+            shard="$(git ls-files 'tests/web/*.test.ts' 'tests/web/*.test.tsx' 'tests/web/*.spec.ts' 'tests/web/*.spec.tsx' |
+              sed 's|^|../../|' | (cd apps/web && circleci tests split --split-by=timings --timings-type=classname))"
+            test -n "$shard" || { echo "No web test files in this shard."; exit 0; }
+            echo "$shard" | wc -l | xargs echo "Files in this shard:"
+            # Same invocation as `bun run ci:test:web`, narrowed to this shard's files.
+            SKIP_ENV_VALIDATION=true timeout 20m bun run test:web:integration \
+              --reporter=default --reporter=junit --outputFile.junit="$PWD/test-results/web/junit.xml" \
+              $(echo "$shard" | sed 's|^../../tests/||')
+      - store_test_results:
+          path: test-results
+
+  # Advisory: reports the React problems that a pull request adds, and never fails.
+  react-doctor:
+    executor: bun
+    steps:
+      - checkout
+      - run:
+          name: Look for React problems that main doesn't have
+          command: |
+            git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main
+            npx --yes react-doctor@0.9.23 --yes --scope changed --base origin/main --blocking none --no-telemetry --verbose
 
   # Sharded across `parallelism` containers, balanced by recorded timings (file size until the
   # first run has uploaded some). Each container runs its own Postgres, Redis and Meilisearch.
@@ -202,6 +251,7 @@ jobs:
     parallelism: 2
     steps:
       - checkout
+      - skip-if-gate-passed
       - setup-bun:
           prefetch: false
       - setup-encoders
@@ -347,8 +397,24 @@ jobs:
                 command: bun run --cwd packages/catalog typecheck
 
   ci-summary:
+    parameters:
+      full:
+        description: Whether every job ran, so that `skip-if-gate-passed` may rely on it.
+        type: boolean
+        default: false
     executor: base
     steps:
+      - when:
+          condition: << parameters.full >>
+          steps:
+            - checkout:
+                method: blobless
+            - hash-tree
+            - run: mkdir -p /tmp/gate && echo "$CIRCLE_BUILD_URL" > /tmp/gate/by
+            - save_cache:
+                key: gate-v1-{{ checksum "/tmp/tree" }}
+                paths:
+                  - /tmp/gate
       - run: echo "All required CI jobs passed."
 
 workflows:
@@ -367,7 +433,13 @@ workflows:
       - docker-build:
           requires: [static-quality]
       - catalog-typecheck
+      # Not in `ci-summary`, because it only reports.
+      - react-doctor:
+          filters:
+            branches:
+              ignore: main
       - ci-summary:
+          full: true
           requires:
             - static-quality
             - web-tests
