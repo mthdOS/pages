@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Item } from "@modules/inbox/components/item";
 import type { InboxItem } from "@modules/articles/lib/api";
 
-vi.mock("@pages/ui/hooks/use-pretext", () => ({
+vi.mock("@mthd/compose/hooks/use-pretext", () => ({
   usePretextLayout: () => ({ ref: { current: null }, fittedWidth: undefined, maxWidth: 640 }),
 }));
 

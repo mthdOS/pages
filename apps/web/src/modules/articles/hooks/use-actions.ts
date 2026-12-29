@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { anchoredToastManager, toastManager } from "@pages/ui/components/toast";
+import { anchoredToastManager, toastManager } from "@mthd/compose/toast";
 import { normalizeSafeHttpUrl } from "@pages/reader/core";
 import { logClientError } from "@pages/reader/lib/errors";
 import { useInboxItemStateMutation } from "@modules/articles/hooks/use-item-state";

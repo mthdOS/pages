@@ -23,15 +23,11 @@ import {
   AlertDialogHeader,
   AlertDialogPopup,
   AlertDialogTitle,
-} from "@pages/ui/components/alert-dialog";
-import { Button } from "@pages/ui/components/button";
-import { CommandItem } from "@pages/ui/components/command";
-import {
-  ContextMenu,
-  ContextMenuPopup,
-  ContextMenuTrigger,
-} from "@pages/ui/components/context-menu";
-import { MenuItem } from "@pages/ui/components/menu";
+} from "@mthd/compose/alert-dialog";
+import { Button } from "@mthd/compose/button";
+import { CommandGroupLabel, CommandItem } from "@mthd/compose/command";
+import { ContextMenu, ContextMenuPopup, ContextMenuTrigger } from "@mthd/compose/context-menu";
+import { MenuItem } from "@mthd/compose/menu";
 import type { FollowedFeed } from "@modules/feeds/lib/api";
 import { formatFeedCount } from "../../lib/recap/index";
 import { matchesRecapTerm } from "../../lib/recap/command-query";
@@ -41,6 +37,9 @@ import { FolderFeeds } from "./folders/feeds";
 import { FolderGlyph } from "./folders/glyph";
 import { InlineRename } from "./inline-rename";
 import { useFeedDrag } from "./use-feed-drag";
+
+/** A 20px glyph in the palette rows' 24px icon column, shared with favicons. */
+export const PALETTE_ICON_CLASS = "mx-0.5 size-5 shrink-0 text-muted-foreground";
 
 export type ManageFoldersProps = {
   exportingOpml: boolean;
@@ -185,7 +184,7 @@ export function ManageFolders({
                 key={folder.id}
                 className="flex h-10 items-center gap-2.5 px-2.5 font-medium text-sm"
               >
-                <FolderFilledIcon className="pages-command-item-icon" />
+                <FolderFilledIcon className={PALETTE_ICON_CLASS} />
                 <InlineRename
                   label={`Rename ${folder.name}`}
                   name={folder.name}
@@ -309,7 +308,7 @@ export function ManageFolders({
         <Group label="Actions">
           {actions.map(({ disabled, icon: Icon, label, onSelect, value }) => (
             <CommandItem key={value} disabled={disabled} value={value} onSelect={onSelect}>
-              <Icon className="pages-command-item-icon" />
+              <Icon className={PALETTE_ICON_CLASS} />
               {label}
             </CommandItem>
           ))}
@@ -349,7 +348,7 @@ export function ManageFolders({
 export function Group({ children, label }: { children: ReactNode; label: string }) {
   return (
     <div className="pb-1">
-      <div className="pages-command-group-label">{label}</div>
+      <CommandGroupLabel>{label}</CommandGroupLabel>
       {children}
     </div>
   );

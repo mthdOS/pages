@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { onlineManager, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { toastManager } from "@pages/ui/components/toast";
+import { trackPointerFocus } from "@mthd/compose/lib/focus";
+import { toastManager } from "@mthd/compose/toast";
 import { useAuth } from "@integrations/better-auth/provider";
 import { clearHotQueryCache } from "@lib/query/cache";
 import { prefetchInboxFlow } from "@modules/inbox/lib/navigation";
@@ -36,6 +37,8 @@ export function AppRuntimeEffects() {
   const queryClient = useQueryClient();
   const { isAuthenticated, isPending } = useAuth();
   const previousIsAuthenticated = useRef(isAuthenticated);
+
+  useEffect(() => trackPointerFocus(), []);
 
   useEffect(() => {
     // Only transitions toast: starting online (or offline) stays silent. The offline toast is

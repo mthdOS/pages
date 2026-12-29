@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@integrations/better-auth/provider";
-import { toastManager } from "@pages/ui/components/toast";
+import { toastManager } from "@mthd/compose/toast";
 import type { TranslationResult } from "@pages/reader/schemas/translation";
 import { requestTranslation, getTranslation } from "../lib/api";
 import type { ReaderMode } from "../lib/mode";

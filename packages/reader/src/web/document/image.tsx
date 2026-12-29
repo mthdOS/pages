@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import { useCallback, useState, type ReactNode } from "react";
 import type { ReaderImage } from "../../core/document";
 import { normalizeSafeHttpUrl } from "../../core/url";

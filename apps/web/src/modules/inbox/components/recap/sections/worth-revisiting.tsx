@@ -10,8 +10,8 @@ import {
   ItemDescription,
   ItemTarget,
   ItemTitle,
-} from "@pages/ui/components/item";
-import { Button } from "@pages/ui/components/button";
+} from "@mthd/compose/item";
+import { Button } from "@mthd/compose/button";
 import { normalizeSafeHttpUrl } from "@pages/reader/core";
 import type { InboxSearch } from "@modules/inbox/lib/search";
 import { buildInboxItemSlug } from "@modules/articles/lib/slug";

@@ -37,7 +37,7 @@ const { useReaderToolbar } = vi.hoisted(() => ({
 
 vi.mock("@modules/reader/hooks/use-toolbar", () => ({ useReaderToolbar }));
 
-vi.mock("@pages/ui/components/scroll-area", () => ({
+vi.mock("@mthd/compose/scroll-area", () => ({
   ScrollAreaPrimitive: {
     Root: ({ children, ...props }: { children: ReactNode }) => (
       <div data-slot="scroll-area-root" {...props}>

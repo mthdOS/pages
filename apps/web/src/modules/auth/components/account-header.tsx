@@ -1,4 +1,4 @@
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import { PagesLogo } from "@pages/ui/icons";
 import { ArrowUndoUpIcon } from "@pages/ui/icons/blode";
 

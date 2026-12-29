@@ -13,7 +13,7 @@ import { DefaultErrorPage } from "@/app/error";
 import { AppRuntimeEffects } from "@/app/runtime-effects";
 import { ArrivalScope } from "@modules/onboarding/components/arrival-scope";
 import { DefaultNotFoundPage } from "@/app/not-found";
-import { AnchoredToastProvider, ToastProvider } from "@pages/ui/components/toast";
+import { AnchoredToastProvider, ToastProvider } from "@mthd/compose/toast";
 import PostHogProvider from "@integrations/posthog/provider";
 import { getAuthBootstrapState } from "@lib/auth/api";
 import type { AuthCapabilities } from "@lib/auth/capabilities";

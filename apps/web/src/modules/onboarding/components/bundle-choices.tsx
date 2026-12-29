@@ -1,7 +1,7 @@
 import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
 import type { OnboardingBundle } from "../lib/schema";
-import { Item } from "@pages/ui/components/item";
-import { usePretext, usePretextLayout } from "@pages/ui/hooks/use-pretext";
+import { Item } from "@mthd/compose/item";
+import { usePretext, usePretextLayout } from "@mthd/compose/hooks/use-pretext";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { FeedFavicon } from "@modules/feeds/components/favicon";
 import "./bundle-choices.css";

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeftIcon } from "@pages/ui/icons/blode";
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import type {
   ArticleDetailDto,
   InboxDensityDto,

@@ -59,7 +59,7 @@ vi.mock("@modules/reader/hooks/use-preferences", () => ({
   }),
 }));
 
-vi.mock("@pages/ui/components/button", () => ({
+vi.mock("@mthd/compose/button", () => ({
   Button: ({ children, onClick }: { children: ReactNode; onClick?: () => void }) => (
     <button onClick={onClick} type="button">
       {children}
@@ -67,14 +67,14 @@ vi.mock("@pages/ui/components/button", () => ({
   ),
 }));
 
-vi.mock("@pages/ui/components/sidebar", () => ({
+vi.mock("@mthd/compose/sidebar", () => ({
   SidebarMenuButton: ({ children }: { children: ReactNode }) => (
     <button type="button">{children}</button>
   ),
   SidebarMenuItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("@pages/ui/components/switch", () => ({
+vi.mock("@mthd/compose/switch", () => ({
   Switch: ({
     checked,
     id,
@@ -90,7 +90,7 @@ vi.mock("@pages/ui/components/switch", () => ({
   ),
 }));
 
-vi.mock("@pages/ui/components/slider", () => ({
+vi.mock("@mthd/compose/slider", () => ({
   Slider: ({ onChange }: { onChange?: (value: number) => void }) => (
     <button onClick={() => onChange?.(3)} type="button">
       text-size-slider
@@ -98,7 +98,7 @@ vi.mock("@pages/ui/components/slider", () => ({
   ),
 }));
 
-vi.mock("@pages/ui/components/group", () => ({
+vi.mock("@mthd/compose/group", () => ({
   Group: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   GroupSeparator: () => <div />,
 }));

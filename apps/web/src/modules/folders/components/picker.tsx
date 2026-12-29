@@ -2,8 +2,8 @@
 
 import { Checkmark1Icon, PlusIcon } from "@pages/ui/icons/blode";
 import { useMemo } from "react";
-import { Button } from "@pages/ui/components/button";
-import { cn } from "@pages/ui/lib/utils";
+import { Button } from "@mthd/compose/button";
+import { cn } from "@mthd/compose/lib/utils";
 import {
   Menu,
   MenuItem,
@@ -11,11 +11,11 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,
-} from "@pages/ui/components/menu";
+} from "@mthd/compose/menu";
 
 const FOLDER_PICKER_SCROLL_THRESHOLD = 4;
 
-export const TOP_SOURCE_FOLDER_BUTTON_CLASS = "size-7 sm:size-7";
+export const TOP_SOURCE_FOLDER_BUTTON_CLASS = "size-7 rounded-(--corner-pill) sm:size-7";
 
 export function FolderPickerButton({
   currentFolderId,
@@ -96,7 +96,6 @@ export function FolderPickerButton({
                 "bg-matcha text-matcha-foreground hover:bg-matcha/90 data-pressed:bg-matcha/90 *:data-[slot=button-loading-indicator]:text-matcha-foreground",
             )}
             loading={isMoving}
-            shape="pill"
             size="icon-xs"
             variant="soft"
           >

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../node_modules/@mthd/compose/dist";
 @source "../../../packages/ui/src";
 @source "../../../packages/reader/src";
 @plugin "@tailwindcss/typography";
@@ -9,3 +10,7 @@
 @import "@fontsource-variable/newsreader/wght-italic.css";
 @import "@pages/reader/web/styles.css";
 @import "@pages/ui/globals.css";
+/* Only the rules Compose's components draw with. Its tokens, theme and base styles stay out: Pages has its own. */
+@import "@mthd/compose/styles/scrollbar.css";
+@import "@mthd/compose/styles/command.css";
+@import "@mthd/compose/styles/scroll-mask.css";

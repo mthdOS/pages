@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import type {
   ArticleDetailDto,
   InboxDensityDto,

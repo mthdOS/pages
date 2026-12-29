@@ -8,10 +8,10 @@ import {
   m,
   useReducedMotion,
   springTransition,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 import { useEffect, useRef, useState } from "react";
-import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "@pages/ui/components/popover";
-import { cn } from "@pages/ui/lib/utils";
+import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "@mthd/compose/popover";
+import { cn } from "@mthd/compose/lib/utils";
 import type { InboxFilter, InboxSort } from "@modules/articles/lib/api";
 import type { ArticleDetailDto } from "@pages/reader/schemas";
 import {

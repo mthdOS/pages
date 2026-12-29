@@ -1,8 +1,8 @@
 "use client";
 
 import { ReceiptBillIcon } from "@pages/ui/icons/blode";
-import { Button } from "@pages/ui/components/button";
-import { SidebarMenuButton, SidebarMenuItem } from "@pages/ui/components/sidebar";
+import { Button } from "@mthd/compose/button";
+import { SidebarMenuButton, SidebarMenuItem } from "@mthd/compose/sidebar";
 
 const billingSection = {
   description: "Review your workspace plan, payment method, and billing history.",

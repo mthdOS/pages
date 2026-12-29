@@ -10,7 +10,8 @@ are authoritative for callable APIs; use official documentation matching those v
 | `@tanstack/react-start`  | Own SSR, server functions, request/runtime boundaries, and full-stack route composition.  | [TanStack Start](https://tanstack.com/start/latest/docs/framework/react/overview)             |
 | `@tanstack/react-router` | Own file-based routes, layouts, loaders, search params, navigation, and route validation. | [TanStack Router](https://tanstack.com/router/latest/docs/framework/react/overview)           |
 | `@tanstack/react-query`  | Own client data fetching, query keys, mutation state, cache updates, and invalidation.    | [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview)             |
-| `@pages/ui`              | Own shared primitives, icons, motion, and styles. Import through public subpaths.         | Read the package exports and nearest existing component before adding or copying a primitive. |
+| `@mthd/compose`          | Own components, hooks, utilities, and motion. Import through public subpaths.             | Read the installed package's exports and types before adding or copying a component.          |
+| `@pages/ui`              | Own tokens, icons, and styles, and map Compose to Pages' tokens.                          | Read `packages/ui/README.md`.                                                                 |
 
 ## Documentation-first workflow
 

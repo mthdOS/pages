@@ -24,6 +24,7 @@
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@expo-google-fonts/material-symbols": "0.4.44",
     "@expo-google-fonts/newsreader": "^0.4.1",
+    "@mthd/compose": "^0.3.1",
     "@pages/ingest": "workspace:*",
     "@pages/mobile-platform": "workspace:*",
     "@pages/mobile-reader": "workspace:*",

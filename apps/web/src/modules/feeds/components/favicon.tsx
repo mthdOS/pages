@@ -1,8 +1,8 @@
 "use client";
 
 import { RssIcon } from "@pages/ui/icons/blode";
-import { Favicon, type FaviconShape } from "@pages/ui/components/favicon";
-import { cn } from "@pages/ui/lib/utils";
+import { Favicon, type FaviconShape } from "@mthd/compose/favicon";
+import { cn } from "@mthd/compose/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { useFavicon } from "@modules/feeds/hooks/use-favicon";
 import { prewarmFaviconUrl } from "@modules/feeds/lib/favicon/cache";

@@ -1,7 +1,7 @@
 "use client";
 
 import { DotGrid2x3VerticalIcon } from "@pages/ui/icons/blode";
-import { CommandItem } from "@pages/ui/components/command";
+import { CommandItem } from "@mthd/compose/command";
 import { FeedFavicon } from "@modules/feeds/components/favicon";
 import type { FollowedFeed } from "@modules/feeds/lib/api";
 

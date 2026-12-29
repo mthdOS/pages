@@ -1,7 +1,7 @@
 "use client";
 
 import type { ArticleDetailDto } from "@pages/reader/schemas";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import type { ReaderContentWidth } from "@modules/reader/lib/preferences";
 import { readerArticleTopInsetClass } from "@modules/reader/lib/detail";
 import { readerContentForMode, resolveReaderMode } from "@modules/reader/lib/display";

@@ -7,7 +7,7 @@ import {
   domAnimation,
   m,
   useReducedMotion,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 import { useState } from "react";
 import type { RecapFolder } from "../../../lib/recap/types";
 

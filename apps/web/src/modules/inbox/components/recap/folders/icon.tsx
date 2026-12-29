@@ -1,6 +1,6 @@
 "use client";
 
-import { useSquircle } from "@pages/ui/lib/squircle";
+import { useSquircle } from "@mthd/compose/lib/squircle";
 import { FolderFilledIcon } from "@pages/ui/icons/blode";
 
 export function FolderIconBadge() {

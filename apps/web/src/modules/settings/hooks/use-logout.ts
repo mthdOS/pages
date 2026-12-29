@@ -5,7 +5,7 @@ import { useRouter } from "@tanstack/react-router";
 import { authClient } from "@lib/auth/client";
 import { logClientError } from "@pages/reader/lib/errors";
 import { clearHotQueryCache } from "@lib/query/cache";
-import { toastManager } from "@pages/ui/components/toast";
+import { toastManager } from "@mthd/compose/toast";
 
 type UseSettingsLogoutArgs = {
   onOpenChange?: (open: boolean) => void;

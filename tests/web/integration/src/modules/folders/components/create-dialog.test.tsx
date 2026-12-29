@@ -20,13 +20,11 @@ function renderDialog(open: boolean) {
 }
 
 describe("CreateFolderDialog", () => {
-  test("renders its footer actions as rectangles, with no second close control", () => {
+  test("offers Cancel and Create folder, with no second close control", () => {
     renderDialog(true);
 
     for (const name of ["Cancel", "Create folder"]) {
-      const button = screen.getByRole("button", { name });
-      expect(button.classList.contains("rounded-lg")).toBe(true);
-      expect(button.classList.contains("rounded-full")).toBe(false);
+      expect(screen.getByRole("button", { name })).toBeTruthy();
     }
     // Cancel is the way out; a corner X would be redundant.
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();

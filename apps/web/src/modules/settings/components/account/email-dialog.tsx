@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import {
   Dialog,
   DialogClose,
@@ -11,10 +11,10 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@pages/ui/components/dialog";
-import { Field, FieldError, FieldLabel } from "@pages/ui/components/field";
-import { Input } from "@pages/ui/components/input";
-import { OTPField, OTPFieldInput, OTPFieldSeparator } from "@pages/ui/components/otp-field";
+} from "@mthd/compose/dialog";
+import { Field, FieldError, FieldLabel } from "@mthd/compose/field";
+import { Input } from "@mthd/compose/input";
+import { OTPField, OTPFieldInput, OTPFieldSeparator } from "@mthd/compose/otp-field";
 import { EMAIL_CODE_LENGTH, useEmailChange } from "@modules/settings/hooks/use-email-change";
 
 type EmailChange = ReturnType<typeof useEmailChange>;

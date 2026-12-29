@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@pages/ui/components/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@mthd/compose/empty";
 import { EmptyStateIcon } from "@pages/ui/icons/empty-state";
 
 const EMPTY_STATE_BODY_COPY =

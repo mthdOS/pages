@@ -3,7 +3,7 @@
 import { useReducer } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "@pages/ui/icons/blode";
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import {
   Dialog as UiDialog,
   DialogClose,
@@ -14,11 +14,11 @@ import {
   DialogPopup,
   DialogTitle,
   DialogTrigger,
-} from "@pages/ui/components/dialog";
-import { Field, FieldError } from "@pages/ui/components/field";
-import { Form } from "@pages/ui/components/form";
-import { Input } from "@pages/ui/components/input";
-import { toastManager } from "@pages/ui/components/toast";
+} from "@mthd/compose/dialog";
+import { Field, FieldError } from "@mthd/compose/field";
+import { Form } from "@mthd/compose/form";
+import { Input } from "@mthd/compose/input";
+import { toastManager } from "@mthd/compose/toast";
 import { logClientError } from "@pages/reader/lib/errors";
 import { createFolder } from "@modules/folders/lib/api";
 import { queryKeys } from "@lib/query/keys";
@@ -129,7 +129,7 @@ export function CreateFolderDialog({
           render={
             <Button
               aria-label="Create folder"
-              shape="pill"
+              className="rounded-(--corner-pill)"
               size="icon-xs"
               variant="ghost"
               onClick={(event) => {

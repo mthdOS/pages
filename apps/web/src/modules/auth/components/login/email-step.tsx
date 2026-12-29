@@ -1,8 +1,8 @@
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import { AccountHeading } from "./layout";
-import { Form } from "@pages/ui/components/form";
-import { Field, FieldError, FieldLabel } from "@pages/ui/components/field";
-import { InputPrimitive } from "@pages/ui/components/input";
+import { Form } from "@mthd/compose/form";
+import { Field, FieldError, FieldLabel } from "@mthd/compose/field";
+import { InputPrimitive } from "@mthd/compose/input";
 import { getFieldErrorMessage } from "@modules/auth/schema";
 import type { useEmailForm } from "./hooks";
 

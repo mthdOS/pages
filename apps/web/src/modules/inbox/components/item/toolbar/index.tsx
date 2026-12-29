@@ -2,8 +2,8 @@
 
 import type { CSSProperties, SyntheticEvent } from "react";
 import { ArrowShareRightIcon, BookmarkFilledIcon, BookmarkIcon } from "@pages/ui/icons/blode";
-import { Toolbar as ToolbarRoot, ToolbarGroup } from "@pages/ui/components/toolbar";
-import { cn } from "@pages/ui/lib/utils";
+import { Toolbar as ToolbarRoot, ToolbarGroup } from "@mthd/compose/toolbar";
+import { cn } from "@mthd/compose/lib/utils";
 import type { AnchoredToolbarAction, ToolbarSide } from "@modules/articles/lib/types";
 import { ItemToolbarButton, type ItemToolbarCorners } from "./button";
 import { ItemToolbarMenu } from "./menu";

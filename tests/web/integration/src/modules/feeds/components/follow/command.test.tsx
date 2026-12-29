@@ -114,14 +114,15 @@ describe("FollowSourcesCommand", () => {
     );
 
     expect(screen.queryByText("Feeds")).toBeNull();
-    expect(container.querySelector(".pages-command")?.getAttribute("data-has-results-panel")).toBe(
-      "true",
-    );
+    expect(
+      container.querySelector("[data-slot='command']")?.getAttribute("data-has-results-panel"),
+    ).toBe("true");
     expect(container.querySelector("[data-slot='command-list']")?.className).toContain(
       "not-empty:p-0",
     );
-    expect(container.querySelector(".pages-command-list-scroll")).not.toBeNull();
-    expect(container.querySelector(".pages-command-list-viewport")).not.toBeNull();
+    expect(
+      container.querySelector("[data-slot='scroll-area-viewport'] [data-slot='command-list']"),
+    ).not.toBeNull();
   });
 
   test("renders more than the old eight-result search limit", () => {

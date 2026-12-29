@@ -1,13 +1,9 @@
 "use client";
 
 import { FeedFavicon } from "@modules/feeds/components/favicon";
-import {
-  PreviewCard,
-  PreviewCardPopup,
-  PreviewCardTrigger,
-} from "@pages/ui/components/preview-card";
+import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "@mthd/compose/preview-card";
 import { getFeedSourceLabel } from "@modules/articles/lib/source-label";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 

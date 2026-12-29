@@ -215,7 +215,7 @@ Rules:
    (`app/shell.tsx`, `feeds/components/favicon.tsx`, `appearance/inbox.tsx`). Hook files are the
    exception: `use-<purpose>.ts` names the purpose even when the module name is part of the symbol
    (`preferences/hooks/use-preferences.ts`), and `sidebar/components/app-sidebar.tsx` keeps `app` to
-   stay distinct from the `@pages/ui` sidebar primitive.
+   stay distinct from the `@mthd/compose` sidebar component.
 3. Keep basenames to about two semantic words (the `use-` prefix does not count); a third word is
    acceptable only to avoid a collision.
 4. Role words keep one meaning. `queries/` is TanStack Query options, so a file that builds API

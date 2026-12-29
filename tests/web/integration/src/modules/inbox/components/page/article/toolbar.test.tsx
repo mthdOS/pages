@@ -3,12 +3,12 @@ import { describe, expect, test, vi } from "vitest";
 import { ReaderToolbar } from "@modules/inbox/components/page/article/toolbar";
 import type { ToolbarModel, ToolbarProps } from "@modules/reader/lib/toolbar";
 
-vi.mock("@pages/ui/hooks/use-media", () => ({
+vi.mock("@mthd/compose/hooks/use-media", () => ({
   useMediaQuery: () => false,
 }));
 
-vi.mock("@pages/ui/lib/motion", async (importOriginal) => {
-  const motion = await importOriginal<typeof import("@pages/ui/lib/motion")>();
+vi.mock("@mthd/compose/lib/motion", async (importOriginal) => {
+  const motion = await importOriginal<typeof import("@mthd/compose/lib/motion")>();
 
   return {
     ...motion,

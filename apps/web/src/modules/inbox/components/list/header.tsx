@@ -1,7 +1,7 @@
 "use client";
 
-import { ButtonGroup, ButtonLabel } from "@pages/ui/components/button";
-import { Tabs, TabsList, TabsTab } from "@pages/ui/components/tabs";
+import { ButtonGroup, ButtonLabel } from "@mthd/compose/button";
+import { Tabs, TabsList, TabsTab } from "@mthd/compose/tabs";
 import {
   Menu,
   MenuItem,
@@ -10,7 +10,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
-} from "@pages/ui/components/menu";
+} from "@mthd/compose/menu";
 import {
   ArrowLeftIcon,
   BookmarkFilledIcon,
@@ -24,7 +24,7 @@ import {
 import { CompassPointerIcon } from "@pages/ui/icons/pages";
 import { useRef, type ComponentType, type RefObject } from "react";
 import type { InboxFilter, InboxSort } from "@modules/articles/lib/api";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import { SplitSegment } from "./split";
 
 const EXPLORE_FILTER_GROUP: InboxFilter[] = ["explore", "saved", "recent"];

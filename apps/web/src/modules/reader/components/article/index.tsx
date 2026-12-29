@@ -8,7 +8,7 @@ import {
   useReducedMotion,
   springTransition,
   EASE_OUT_QUINT,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 import { Timestamp } from "@modules/articles/components/timestamp";
 import { Categories } from "@modules/articles/components/categories";
 import { Source } from "@modules/articles/components/source";
@@ -17,15 +17,15 @@ import { Toolbar } from "../toolbar";
 import { useReaderToolbar } from "@modules/reader/hooks/use-toolbar";
 import type { ToolbarModel } from "@modules/reader/lib/toolbar";
 import { hasReaderContentBody, ReaderContent } from "@pages/reader/web";
-import { Button } from "@pages/ui/components/button";
-import { Spinner } from "@pages/ui/components/spinner";
+import { Button } from "@mthd/compose/button";
+import { Spinner } from "@mthd/compose/spinner";
 import type {
   ArticleDetailDto,
   InboxDensityDto,
   InboxTimestampDisplayDto,
 } from "@pages/reader/schemas";
-import { cn } from "@pages/ui/lib/utils";
-import { useTimestamp } from "@pages/ui/hooks/use-timestamp";
+import { cn } from "@mthd/compose/lib/utils";
+import { useTimestamp } from "@mthd/compose/hooks/use-timestamp";
 import { captureReaderBody } from "@integrations/posthog/capture";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";

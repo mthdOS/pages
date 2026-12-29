@@ -1,17 +1,17 @@
 "use client";
 
 import { memo, type KeyboardEvent } from "react";
-import { cn } from "@pages/ui/lib/utils";
-import { useSquircle } from "@pages/ui/lib/squircle";
+import { cn } from "@mthd/compose/lib/utils";
+import { useSquircle } from "@mthd/compose/lib/squircle";
 import { Categories } from "@modules/articles/components/categories";
 import { Source } from "@modules/articles/components/source";
 import { ItemInlineToolbar } from "./toolbar/inline";
-import { Badge } from "@pages/ui/components/badge";
+import { Badge } from "@mthd/compose/badge";
 import { formatRemainingMinutes, isContinuingReading } from "@pages/reader/core";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@pages/ui/components/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@mthd/compose/card";
 import { Timestamp } from "@modules/articles/components/timestamp";
-import { useTimestamp } from "@pages/ui/hooks/use-timestamp";
-import { usePretextLayout } from "@pages/ui/hooks/use-pretext";
+import { useTimestamp } from "@mthd/compose/hooks/use-timestamp";
+import { usePretextLayout } from "@mthd/compose/hooks/use-pretext";
 import { getSectionClassNames, getTypography } from "@modules/articles/lib/typography";
 import type { InboxDensityDto, InboxTimestampDisplayDto } from "@pages/reader/schemas";
 import type { InboxFilter, InboxItem } from "@modules/articles/lib/api";
@@ -133,7 +133,7 @@ export const Item = memo(function Item({
             />
           </span>
         </div>
-        <CardTitle className="min-w-0 font-semibold tracking-title text-foreground">
+        <CardTitle className="my-0 min-w-0 font-semibold tracking-title text-foreground">
           <p
             ref={titlePretext.ref}
             className={cn("w-full font-semibold tracking-title text-foreground", "line-clamp-2")}

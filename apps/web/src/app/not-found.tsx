@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@pages/ui/components/empty";
+import { EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@mthd/compose/empty";
 import { PagesLogo } from "@pages/ui/icons";
 import type { RouteRecoveryAction } from "@lib/recovery";
 import { useRecoveryContext } from "@hooks/use-recovery";

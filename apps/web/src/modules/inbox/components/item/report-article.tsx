@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type SyntheticEvent } from "react";
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import {
   Dialog,
   DialogClose,
@@ -11,12 +11,12 @@ import {
   DialogPanel,
   DialogPopup,
   DialogTitle,
-} from "@pages/ui/components/dialog";
-import { Checkbox } from "@pages/ui/components/checkbox";
-import { Field, FieldDescription, FieldLabel } from "@pages/ui/components/field";
-import { Form } from "@pages/ui/components/form";
-import { Input } from "@pages/ui/components/input";
-import { toastManager } from "@pages/ui/components/toast";
+} from "@mthd/compose/dialog";
+import { Checkbox } from "@mthd/compose/checkbox";
+import { Field, FieldDescription, FieldLabel } from "@mthd/compose/field";
+import { Form } from "@mthd/compose/form";
+import { Input } from "@mthd/compose/input";
+import { toastManager } from "@mthd/compose/toast";
 import {
   reportBrokenArticle,
   type InboxItem,

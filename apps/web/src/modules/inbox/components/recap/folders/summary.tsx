@@ -7,8 +7,8 @@ import {
   FolderIcon,
   PlusIcon,
 } from "@pages/ui/icons/blode";
-import { Button } from "@pages/ui/components/button";
-import { cn } from "@pages/ui/lib/utils";
+import { Button } from "@mthd/compose/button";
+import { cn } from "@mthd/compose/lib/utils";
 import {
   Item,
   ItemContent,
@@ -16,7 +16,7 @@ import {
   ItemMedia,
   ItemTarget,
   ItemTitle,
-} from "@pages/ui/components/item";
+} from "@mthd/compose/item";
 import type { RecapFolder } from "@modules/inbox/lib/recap/types";
 import { RailTooltip, RecapSection, SectionEmpty } from "@modules/inbox/components/recap/sections";
 import { formatFeedCount } from "@modules/inbox/lib/recap/index";

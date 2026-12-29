@@ -8,7 +8,7 @@ import {
   m,
   useReducedMotion,
   springTransition,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 
 const ARTICLE_REEL_OFFSET = 56;
 
