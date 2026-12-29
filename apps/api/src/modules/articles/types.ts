@@ -25,6 +25,11 @@ export type ArticleListItemDto = {
   categories: string[];
   /** This user's reading progress; null when the article has never been opened with tracking on. */
   readingProgress: ReadingProgressDto | null;
+  /**
+   * The feed's lead image, as an https address, for list thumbnails. Absent on lists that do not
+   * select it (recents, recap, resurfaced rows); null when the article has none.
+   */
+  imageUrl?: string | null;
 };
 
 export type ArticlesCursorListResponseDto = {

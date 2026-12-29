@@ -5,7 +5,7 @@ import {
   prefetchMobile,
   type MobileFetchInit,
   type MobileResponse,
-} from "./mobile-fetch";
+} from "./fetch";
 import {
   extractErrorMessageFromBody,
   getUserSafeErrorMessage,

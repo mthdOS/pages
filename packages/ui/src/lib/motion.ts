@@ -25,6 +25,20 @@ export const SPRING_DURATIONS = {
   emphasized: 0.3,
 } as const;
 
+/**
+ * Platform-neutral spring specs. `response` is the SwiftUI response in seconds and `damping` the
+ * damping ratio (SwiftUI dampingFraction, Material's damping). They map to Material 3 Expressive
+ * as: effects springs are damping 1 (no overshoot), spatial springs sit at 0.8 to 0.6.
+ * - `settle`: position, size, and shape changes that should not overshoot.
+ * - `momentum`: releases that carry a flick; bounce only here.
+ * - `still`: instant, for reduced motion and e-ink reading surfaces.
+ */
+export const SPRING_SPECS = {
+  settle: { response: 0.4, damping: 1 },
+  momentum: { response: 0.4, damping: 0.8 },
+  still: { response: 0, damping: 1 },
+} as const;
+
 export type SpringKind = keyof typeof SPRING_DURATIONS;
 
 export type SpringTransition =

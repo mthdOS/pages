@@ -44,8 +44,8 @@ app-example
 # Native app host user state
 **/xcuserdata/
 **/Package.resolved
-native/android/.gradle/
-native/android/.kotlin/
-native/android/local.properties
-native/android/**/build/
-native/android/**/.cxx/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/.cxx/

@@ -7,6 +7,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { XIcon } from "blode-icons-react";
 import type React from "react";
 import { cn } from "../lib/utils";
+import { popupSurface } from "./popover";
 import { Button } from "./button";
 import { ScrollArea } from "./scroll-area";
 
@@ -77,9 +78,10 @@ export function DialogPopup({
       >
         <DialogPrimitive.Popup
           className={cn(
-            "relative row-start-2 flex max-h-full min-h-0 w-full min-w-0 max-w-lg origin-center flex-col rounded-2xl border border-border bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-menu outline-none transition-[scale,opacity,translate] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-var(--stroke-width))] before:shadow-(--shadow-edge-raised) data-ending-style:opacity-0 data-starting-style:opacity-0 sm:scale-[calc(1-0.05*var(--nested-dialogs))] sm:data-ending-style:scale-99 sm:data-starting-style:scale-98",
+            popupSurface,
+            "relative row-start-2 flex max-h-full min-h-0 w-full min-w-0 max-w-lg origin-center flex-col rounded-2xl border outline-none transition-[scale,opacity,translate] duration-(--duration-overlay) ease-out-quint data-ending-style:duration-(--duration-control) will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0 sm:scale-[calc(1-0.05*var(--nested-dialogs))] sm:data-ending-style:scale-99 sm:data-starting-style:scale-98",
             bottomStickOnMobile &&
-              "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-t max-sm:border-border max-sm:border-b-0 max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4 max-sm:before:hidden max-sm:before:rounded-none",
+              "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4",
             className,
           )}
           data-slot="dialog-popup"
@@ -89,8 +91,8 @@ export function DialogPopup({
           {showCloseButton && (
             <DialogPrimitive.Close
               aria-label="Close"
-              className="absolute end-4 top-4"
-              render={<Button size="icon" variant="ghost" />}
+              className="absolute end-4 top-[19px]"
+              render={<Button size="icon" variant="ghost-muted" />}
               {...closeProps}
             >
               <XIcon />
@@ -133,12 +135,13 @@ export function DialogFooter({
   const defaultProps = {
     className: cn(
       "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-var(--stroke-width))]",
-      variant === "default" && "border-t border-border bg-muted/72 py-4",
+      variant === "default" && "bg-muted/72 py-4",
       variant === "bare" &&
         "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
       className,
     ),
     "data-slot": "dialog-footer",
+    "data-variant": variant,
   };
 
   return useRender({
@@ -184,14 +187,14 @@ export function DialogPanel({
 }): React.ReactElement {
   const defaultProps = {
     className: cn(
-      "p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
+      "p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not([data-variant=default]))]:pb-1",
       className,
     ),
     "data-slot": "dialog-panel",
   };
 
   return (
-    <ScrollArea scrollFade={scrollFade}>
+    <ScrollArea className="[--scroll-radius:var(--radius-2xl-inner)]" scrollFade={scrollFade}>
       {useRender({
         defaultTagName: "div",
         props: mergeProps<"div">(defaultProps, props),

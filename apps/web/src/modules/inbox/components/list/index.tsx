@@ -90,19 +90,20 @@ export function List({
     fontSizePx,
     readerFocusMode,
   ]);
-  const isVirtualizerHostMounted = useHydrated();
+  const isHydrated = useHydrated();
   const scrollRestorationEntry = useElementScrollRestoration({
     id: INBOX_LIST_SCROLL_RESTORATION_ID,
   });
 
-  const showEmptyState = isVirtualizerHostMounted && !isLoading && inboxItems.length === 0;
+  const showEmptyState = isHydrated && !isLoading && inboxItems.length === 0;
   const showScopedHeader = isArticleScoped || isFeedScoped;
   const backAction = isArticleScoped ? onBackToList : onBackToInbox;
 
   return (
     <section
       className="relative flex h-full max-h-full min-h-80 min-w-0 flex-col overflow-hidden md:min-h-0"
-      aria-busy={isRefreshing || undefined}
+      // The server renders no refresh; the browser starts one on its first render.
+      aria-busy={(isHydrated && isRefreshing) || undefined}
       data-slot="inbox-list-root"
     >
       <ScrollAreaPrimitive.Root className="relative min-h-0 flex-1 overflow-hidden">
@@ -137,7 +138,7 @@ export function List({
               inboxItems={inboxItems}
               initialScrollOffset={scrollRestorationEntry?.scrollY}
               isLoading={isLoading}
-              isVirtualizerHostMounted={isVirtualizerHostMounted}
+              isVirtualizerHostMounted={isHydrated}
               listContainerWidth={listContainerWidth}
               listScrollRef={listScrollRef}
               pagination={pagination}

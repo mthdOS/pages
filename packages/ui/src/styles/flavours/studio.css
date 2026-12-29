@@ -1,0 +1,93 @@
+/*
+ * The studio flavour: a dense, cool tool UI. Blue accent, outlined fields, tight radii and short
+ * controls, with selection drawn as a tint. It only sets knobs and role tokens declared in tokens.css and
+ * scopes itself under [data-flavour~="studio"]; no component or structural rule changes. It exists to prove
+ * the seam: a second look that differs from pages in colour, shape, density, type and motion.
+ */
+
+/* Shape, density, type and motion: the same in light and dark. */
+[data-flavour~="studio"] {
+  --warmth: 1.5;
+  --ink-hue: 255;
+  --paper-hue: 250;
+
+  /* Radius ramp: 2, 4, 4, 6, 8, 10, 12, 16. */
+  --corner-xs: 0.125rem;
+  --corner-sm: 0.25rem;
+  --corner-md: 0.25rem;
+  --corner-lg: 0.375rem;
+  --corner-xl: 0.5rem;
+  --corner-2xl: 0.625rem;
+  --corner-3xl: 0.75rem;
+  --corner-4xl: 1rem;
+  --corner-pill: var(--corner-xl);
+  --corner-full: 9999px;
+
+  /* Controls step 20 to 40px instead of 24 to 44. */
+  --control-2xs: calc(var(--space-unit) * 5);
+  --control-xs: calc(var(--space-unit) * 6);
+  --control-sm: calc(var(--space-unit) * 7);
+  --control-md: calc(var(--space-unit) * 8);
+  --control-lg: calc(var(--space-unit) * 9);
+  --control-xl: calc(var(--space-unit) * 10);
+  --row-height: calc(var(--space-unit) * 9);
+  --gutter-page: 1rem;
+  --inset: 0.75rem;
+
+  --text-ui: 0.9375rem;
+  --text-ui-leading: 1.25rem;
+  --text-meta: 0.8125rem;
+  --text-meta-leading: 1.125rem;
+  --weight-display: 600;
+  --tracking-display: -0.02em;
+  --leading-display: 1.1;
+
+  /* Quick and light: tools are used all day. */
+  --duration-control: 100ms;
+  --duration-overlay: 140ms;
+  --press-scale: 0.98;
+}
+
+[data-flavour~="studio"]:not(.dark) {
+  --highlight: oklch(0.73 0.123 76);
+  --destructive: oklch(0.65 0.189 27);
+  --destructive-foreground: oklch(0.49 0.16 27);
+  --info: oklch(0.65 0.11 255);
+  --info-foreground: oklch(0.49 0.094 255);
+  --success: oklch(0.65 0.096 131.1);
+  --success-foreground: oklch(0.49 0.073 131.1);
+  --warning: oklch(0.73 0.123 76);
+  --warning-foreground: oklch(0.49 0.083 76);
+  --primary: oklch(0.52 0.19 258);
+  --primary-foreground: oklch(0.99 0.005 258);
+  --ring: oklch(0.6 0.17 258);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-ring: var(--ring);
+  /* Outlined fields: the page colour inside a drawn edge (the 55 step, 4:1, since a field boundary needs 3:1). */
+  --field: var(--background);
+  --field-focus: var(--background);
+  --field-edge: var(--shade-55);
+}
+
+[data-flavour~="studio"].dark,
+[data-flavour~="studio"] .dark {
+  --highlight: oklch(0.819 0.13 76);
+  --destructive: color-mix(in srgb, oklch(0.65 0.189 27) 90%, var(--paper));
+  --destructive-foreground: oklch(0.73 0.133 27);
+  --info: oklch(0.65 0.11 255);
+  --info-foreground: oklch(0.73 0.083 255);
+  --success: oklch(0.65 0.096 131.1);
+  --success-foreground: oklch(0.73 0.108 131.1);
+  --warning: oklch(0.73 0.123 76);
+  --warning-foreground: oklch(0.819 0.13 76);
+  --primary: oklch(0.7 0.15 258);
+  --primary-foreground: oklch(0.2 0.03 258);
+  --ring: oklch(0.65 0.16 258);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-ring: var(--ring);
+  --field: var(--background);
+  --field-focus: var(--background);
+  --field-edge: var(--shade-55);
+}

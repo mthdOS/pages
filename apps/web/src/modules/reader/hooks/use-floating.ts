@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useMediaQuery } from "@pages/ui/hooks/use-media-query";
+import { useMediaQuery } from "@pages/ui/hooks/use-media";
 
 export function useFloatingToolbar({
   itemId,

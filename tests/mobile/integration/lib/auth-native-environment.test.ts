@@ -8,7 +8,7 @@ test("real native client signs in and replays cookies without Request/FormData/B
   const temporary = await mkdtemp(join(tmpdir(), "pages-native-auth-env-"));
   try {
     const client = import.meta.resolve("better-auth/client");
-    const plugin = resolve(import.meta.dir, "../../../../apps/mobile/src/lib/auth-client.ts");
+    const plugin = resolve(import.meta.dir, "../../../../apps/mobile/src/lib/auth/client.ts");
     const source = `
    const ResponseConstructor=globalThis.Response;
    for(const key of ['Request','FormData','Blob','Response'])delete globalThis[key];

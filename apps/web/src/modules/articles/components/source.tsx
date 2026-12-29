@@ -57,12 +57,11 @@ export function Source({
     <>
       {showFavicon ? (
         <FeedFavicon
-          className={cn("size-4 shrink-0 rounded-[3px] bg-card/85", iconClassName)}
+          className={cn("size-4 shrink-0 rounded-[5px] bg-card/85", iconClassName)}
           faviconUrl={feedFaviconUrl}
           feedUrl={feedUrl ?? articleUrl}
           shape="squircle"
           siteUrl={feedSiteUrl ?? null}
-          squircleCornerRadius={5}
           title={feedTitle}
         />
       ) : null}

@@ -11,10 +11,12 @@ const inboxDefaultViewSchema = z
     z.literal("inbox"),
     z.literal("today"),
     z.literal("unread"),
+    z.literal("all"),
   ])
-  .transform((value): "my-feed" | "explore" | "saved" | "recent" =>
-    value === "inbox" || value === "today" || value === "unread" ? "my-feed" : value,
-  );
+  .transform((value): "my-feed" | "explore" | "saved" | "recent" => {
+    if (value === "all") return "explore";
+    return value === "inbox" || value === "today" || value === "unread" ? "my-feed" : value;
+  });
 const inboxDensitySchema = z.enum(["comfortable", "compact"]);
 const articleOpenBehaviorSchema = z.enum(["split", "reader"]);
 const inboxMarkReadBehaviorSchema = z.enum(["on-open", "after-delay", "manual"]);

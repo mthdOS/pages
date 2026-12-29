@@ -74,31 +74,6 @@ vi.mock("@pages/ui/components/sidebar", () => ({
   SidebarMenuItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("@pages/ui/components/select", () => ({
-  Select: ({
-    children,
-    items,
-    onValueChange,
-  }: {
-    children: ReactNode;
-    items?: Array<{ label: string; value: string }>;
-    onValueChange?: (value: string) => void;
-  }) => (
-    <div>
-      {children}
-      {items?.map((item) => (
-        <button key={item.value} onClick={() => onValueChange?.(item.value)} type="button">
-          {item.label}
-        </button>
-      ))}
-    </div>
-  ),
-  SelectItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SelectPopup: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SelectTrigger: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SelectValue: () => null,
-}));
-
 vi.mock("@pages/ui/components/switch", () => ({
   Switch: ({
     checked,
@@ -116,7 +91,7 @@ vi.mock("@pages/ui/components/switch", () => ({
 }));
 
 vi.mock("@pages/ui/components/slider", () => ({
-  SliderComfortable: ({ onChange }: { onChange?: (value: number) => void }) => (
+  Slider: ({ onChange }: { onChange?: (value: number) => void }) => (
     <button onClick={() => onChange?.(3)} type="button">
       text-size-slider
     </button>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Field } from "@pages/ui/components/field";
 import { Fieldset, FieldsetLegend } from "@pages/ui/components/fieldset";
-import { PreviewRadioGroup } from "@pages/ui/components/preview-radio-group";
+import { PreviewRadioGroup } from "@pages/ui/components/radio-group";
 import { THEME_STORAGE_KEY } from "@lib/shell/keys";
 
 const items = [
@@ -109,7 +109,7 @@ const themePreviews = {
       xmlns="http://www.w3.org/2000/svg"
     >
       <path className="fill-neutral-900" d="M0 0h88v70H0z" />
-      <path className="fill-neutral-800 shadow-sm" d="M10 12a4 4 0 0 1 4-4h74v62H10V12Z" />
+      <path className="fill-neutral-800" d="M10 12a4 4 0 0 1 4-4h74v62H10V12Z" />
       <circle className="fill-neutral-600" cx="28" cy="26" r="8" />
       <rect className="fill-neutral-700" height="4" rx="2" width="58" x="20" y="42" />
       <rect className="fill-neutral-700" height="4" rx="2" width="58" x="20" y="49" />
@@ -125,7 +125,7 @@ const themePreviews = {
       xmlns="http://www.w3.org/2000/svg"
     >
       <path className="fill-neutral-200" d="M0 0h88v70H0z" />
-      <path className="fill-white shadow-sm" d="M10 12a4 4 0 0 1 4-4h74v62H10V12Z" />
+      <path className="fill-white" d="M10 12a4 4 0 0 1 4-4h74v62H10V12Z" />
       <circle className="fill-neutral-300" cx="28" cy="26" r="8" />
       <rect className="fill-neutral-200" height="4" rx="2" width="58" x="20" y="42" />
       <rect className="fill-neutral-200" height="4" rx="2" width="58" x="20" y="49" />
@@ -142,13 +142,13 @@ const themePreviews = {
     >
       <path className="fill-neutral-200" d="M0 0h44v70H0z" />
       <path className="fill-neutral-900" d="M44 0h44v70H44z" />
-      <path className="fill-white shadow-sm" d="M10 12a4 4 0 0 1 4-4h30v62H10V12Z" />
+      <path className="fill-white" d="M10 12a4 4 0 0 1 4-4h30v62H10V12Z" />
       <circle className="fill-neutral-300" cx="28" cy="26" r="8" />
       <path
         className="fill-neutral-200"
         d="M20 44a2 2 0 0 1 2-2h22v4H22a2 2 0 0 1-2-2ZM20 51a2 2 0 0 1 2-2h22v4H22a2 2 0 0 1-2-2ZM20 58a2 2 0 0 1 2-2h22v4H22a2 2 0 0 1-2-2Z"
       />
-      <path className="fill-neutral-800 shadow-sm" d="M54 12a4 4 0 0 1 4-4h30v62H54V12Z" />
+      <path className="fill-neutral-800" d="M54 12a4 4 0 0 1 4-4h30v62H54V12Z" />
       <circle className="fill-neutral-600" cx="72" cy="26" r="8" />
       <path
         className="fill-neutral-700"

@@ -6,12 +6,17 @@ import { CurrentUser } from "@shared/effect/request";
 import { currentDate } from "@shared/effect/clock";
 import { inTransaction, subscribeUserToFeed } from "@modules/feeds/subscription/persistence";
 import { getOrCreateFolderByName } from "@modules/folders/operations";
-import { Conflict } from "@shared/effect/errors";
+import { Conflict, Unavailable } from "@shared/effect/errors";
 import {
   recommendStarterBundles,
   starterBundles as bundles,
 } from "@pages/ingest/ingestion/starter-bundles";
-import { generateBundles, type OnboardingBundle } from "./generation";
+import {
+  GENERATED_BUNDLE_PREFIX,
+  generateBundles,
+  generateChosenBundles,
+  type OnboardingBundle,
+} from "./generation";
 import { form, handle, invalidForm, patch } from "./schemas";
 import type { TakenUsernames } from "./usernames";
 
@@ -184,13 +189,29 @@ const withRecommendations = <T extends { draft: Draft }>(result: T) =>
 
 export const getState = readCurrentState.pipe(Effect.flatMap(withRecommendations));
 
+/**
+ * The generated bundles behind the ids in the saved draft. Onboarding completes once, so a failure
+ * to load them fails the request, to be retried, instead of subscribing the user to other feeds.
+ */
+const chosenBundles = Effect.gen(function* () {
+  const { completedAt, draft } = yield* readCurrentState;
+  if (completedAt || !draft.bundleIds?.some((id) => id.startsWith(GENERATED_BUNDLE_PREFIX))) {
+    return [];
+  }
+  return yield* generateChosenBundles(draft.categories ?? []).pipe(
+    Effect.mapError(
+      (cause) =>
+        new Unavailable({
+          message: "Your bundles could not be loaded. Try again.",
+          code: "ONBOARDING_BUNDLES_UNAVAILABLE",
+          cause,
+        }),
+    ),
+  );
+});
+
 export const save = (action: { type: "patch"; body: unknown } | { type: "complete" }) =>
   Effect.gen(function* () {
-    const generated =
-      action.type === "complete"
-        ? yield* readCurrentState.pipe(
-            Effect.flatMap((current) => generateBundles(current.draft.categories ?? [])),
-          )
-        : [];
+    const generated = action.type === "complete" ? yield* chosenBundles : [];
     return yield* saveDraft(action, generated);
   }).pipe(Effect.flatMap(withRecommendations));

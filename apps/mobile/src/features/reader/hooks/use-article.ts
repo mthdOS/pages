@@ -1,0 +1,26 @@
+import { articleDetailSchema } from "@pages/reader/schemas/article";
+import { fetchValidatedJson } from "@pages/reader/schemas/json";
+import { useQuery } from "@tanstack/react-query";
+import { fetchMobileApiJson } from "@/lib/api";
+import { readerDocumentHeaders } from "@/lib/document";
+import { readerArticlePath, readerArticlePrefetchKey } from "@features/articles/lib/requests";
+import { articleQueryKey } from "@features/articles/lib/keys";
+import type { ReaderArticle } from "../lib/article";
+
+export function useArticle(articleId: string) {
+  return useQuery({
+    enabled: Boolean(articleId),
+    // Validated like the web client, so an API contract change surfaces as one error here, not as
+    // a crash deeper in the reader.
+    queryFn: ({ signal }): Promise<ReaderArticle> =>
+      fetchValidatedJson(articleDetailSchema, () =>
+        fetchMobileApiJson<unknown>(readerArticlePath(articleId), {
+          headers: readerDocumentHeaders(),
+          prefetchKey: readerArticlePrefetchKey(articleId),
+          signal,
+        }),
+      ),
+    queryKey: articleQueryKey(articleId),
+    staleTime: 60_000,
+  });
+}

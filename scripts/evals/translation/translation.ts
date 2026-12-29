@@ -5,6 +5,7 @@ import { processArticleHtml } from "../../../apps/api/src/modules/articles/reade
 import { SQL } from "bun";
 import { modelLanguage } from "../../../packages/reader/src/schemas/translation";
 import {
+  chunkParagraphs,
   MAX_CLOUDFLARE_TRANSLATION_CHARS,
   translateTextWithCloudflare,
 } from "../../../apps/api/src/adapters/translation/cloudflare";
@@ -250,35 +251,9 @@ function translateWithFixture(evalCase: EvalCase, model: "null" | "identity"): E
 
 /** `--model` value that runs the production path: plain text through the Worker's /translate. */
 export const PRODUCTION_PROVIDER = "m2m100";
-/** Same Worker and model, but the text is sent sentence by sentence instead of in one request. */
-export const CHUNKED_PROVIDER = "m2m100-chunked";
-const CHUNK_CHARS = 400;
-const CHUNK_CONCURRENCY = 4;
-
-/**
- * Splits text into paragraphs of sentence-packed chunks of at most `CHUNK_CHARS` characters
- * (a single sentence longer than that is kept whole). M2M100 degrades quickly on long inputs.
- */
-export function chunkParagraphs(text: string, maxChars = CHUNK_CHARS): string[][] {
-  const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
-  return text
-    .split(/\n{2,}/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
-    .map((paragraph) => {
-      const chunks: string[] = [];
-      let current = "";
-      for (const { segment } of segmenter.segment(paragraph)) {
-        if (current && current.length + segment.length > maxChars) {
-          chunks.push(current.trim());
-          current = "";
-        }
-        current += segment;
-      }
-      if (current.trim()) chunks.push(current.trim());
-      return chunks;
-    });
-}
+export { chunkParagraphs };
+/** `--model` value for Helsinki-NLP Opus-MT (Marian) run locally through transformers.js. */
+export const OPUS_PROVIDER = "opus-mt";
 
 /** The longest paragraph-aligned prefix of `text` that fits the production request limit. */
 function fitToLimit(text: string): { text: string; truncated: boolean } {
@@ -307,29 +282,98 @@ async function translateWithProduction(evalCase: EvalCase, model: string): Promi
   }
   const { text, truncated } = fitToLimit(evalCase.text);
   const options = { apiKey, apiUrl, model: CLOUDFLARE_TRANSLATION_MODEL, timeoutMs: 60_000 };
-  const translate = (chunk: string) =>
-    translateTextWithCloudflare({ text: chunk, sourceLanguage, targetLanguage }, options);
-  let output: string;
-  if (model === CHUNKED_PROVIDER) {
-    const paragraphs = chunkParagraphs(text);
-    const flat = paragraphs.flat();
-    const translated: string[] = new Array(flat.length);
-    let next = 0;
-    await Promise.all(
-      Array.from({ length: Math.min(CHUNK_CONCURRENCY, flat.length) }, async () => {
-        while (next < flat.length) {
-          const index = next++;
-          translated[index] = await translate(flat[index]!);
-        }
-      }),
+  // The adapter chunks internally, so this is exactly what the worker sends.
+  const output = await translateTextWithCloudflare(
+    { text, sourceLanguage, targetLanguage },
+    options,
+  );
+  return {
+    output,
+    outputText: output,
+    transcript: [
+      { role: "user", content: text },
+      { role: "assistant", content: output },
+    ],
+    model,
+    usage: { input_tokens: 0, output_tokens: 0 },
+    stop_reason: "stop",
+    status: truncated ? "truncated" : "ok",
+    fenced: false,
+    plainText: true,
+    source: text,
+  };
+}
+
+/**
+ * Opus-MT models are one per language pair. The eval corpus is English, so these are the direct
+ * en-X models. `targetToken` is the target-language token that multi-target models require; the
+ * JS tokenizer splits it into subwords when it is part of the text, so it is injected as an id.
+ */
+const OPUS_MODELS: Record<string, { id: string; targetToken?: string }> = {
+  de: { id: "Xenova/opus-mt-en-de" },
+  es: { id: "Xenova/opus-mt-en-es" },
+  ja: { id: "Xenova/opus-mt-en-jap" },
+  "zh-Hans": { id: "Xenova/opus-mt-en-zh", targetToken: ">>cmn_Hans<<" },
+};
+
+type OpusPipeline = ((
+  input: string[],
+  options: { max_new_tokens: number; batch_size: number },
+) => Promise<Array<{ translation_text: string }>>) & {
+  tokenizer: {
+    (text: string): { input_ids: { data: BigInt64Array } };
+    get_vocab(): Map<string, number>;
+    batch_decode(ids: unknown, options: { skip_special_tokens: boolean }): string[];
+  };
+  model: { generate(inputs: Record<string, unknown>): Promise<unknown> };
+};
+const opusPipelines = new Map<string, Promise<OpusPipeline>>();
+
+function opusPipeline(id: string): Promise<OpusPipeline> {
+  let loaded = opusPipelines.get(id);
+  if (!loaded) {
+    loaded = import("@huggingface/transformers").then(
+      ({ pipeline }) => pipeline("translation", id, { dtype: "q8" }) as unknown as OpusPipeline,
     );
-    let cursor = 0;
-    output = paragraphs
-      .map((chunks) => translated.slice(cursor, (cursor += chunks.length)).join(" "))
-      .join("\n\n");
-  } else {
-    output = await translate(text);
+    opusPipelines.set(id, loaded);
   }
+  return loaded;
+}
+
+/** Same cap and chunking as the m2m100 arm, so only the model differs. */
+async function translateWithOpus(evalCase: EvalCase, model: string): Promise<EvalRun> {
+  if (evalCase.sourceLanguage !== "en") {
+    throw new Error(`opus-mt arm only covers English sources, got ${evalCase.sourceLanguage}`);
+  }
+  const target = OPUS_MODELS[evalCase.language];
+  if (!target) throw new Error(`no Opus-MT model for ${evalCase.language}`);
+  const { text, truncated } = fitToLimit(evalCase.text);
+  const paragraphs = chunkParagraphs(text);
+  const flat = paragraphs.flat();
+  const translate = await opusPipeline(target.id);
+  const results: string[] = [];
+  if (target.targetToken) {
+    const { Tensor } = await import("@huggingface/transformers");
+    const tokenId = translate.tokenizer.get_vocab().get(target.targetToken);
+    if (tokenId === undefined) throw new Error(`${target.id} has no ${target.targetToken} token`);
+    for (const chunk of flat) {
+      const ids = [BigInt(tokenId), ...translate.tokenizer(chunk).input_ids.data];
+      const shape = [1, ids.length];
+      const generated = await translate.model.generate({
+        input_ids: new Tensor("int64", BigInt64Array.from(ids), shape),
+        attention_mask: new Tensor("int64", new BigInt64Array(ids.length).fill(1n), shape),
+        max_new_tokens: 512,
+      });
+      results.push(translate.tokenizer.batch_decode(generated, { skip_special_tokens: true })[0]!);
+    }
+  } else {
+    const translated = await translate(flat, { max_new_tokens: 512, batch_size: 8 });
+    results.push(...translated.map((result) => result.translation_text));
+  }
+  let cursor = 0;
+  const output = paragraphs
+    .map((chunks) => results.slice(cursor, (cursor += chunks.length)).join(" "))
+    .join("\n\n");
   return {
     output,
     outputText: output,
@@ -355,9 +399,10 @@ export async function runCase(evalCase: EvalCase, ctx: { model?: string }): Prom
     );
   }
   if (model === "null" || model === "identity") return translateWithFixture(evalCase, model);
-  if (model === PRODUCTION_PROVIDER || model === CHUNKED_PROVIDER) {
+  if (model === PRODUCTION_PROVIDER) {
     return translateWithProduction(evalCase, model);
   }
+  if (model === OPUS_PROVIDER) return translateWithOpus(evalCase, model);
   return translateWithWorkersAi(evalCase, model);
 }
 

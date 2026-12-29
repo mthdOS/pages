@@ -1,59 +1,105 @@
-import { BrowserHost } from "@effect/ui/html";
+import { BrowserHost } from "effect/ui/html";
+import type { Html } from "effect/ui/html";
 import { Effect, Layer } from "effect";
+import { PagesAvatar } from "./avatar";
 import { PagesCheckbox } from "./checkbox";
+import { inputElement } from "./input";
+import { meterElement } from "./meter";
+import { progressElement } from "./progress";
 import { PagesSwitch } from "./switch";
+import { PagesToggle } from "./toggle";
 
-export const SWITCH_TAG = "pages-switch";
-export const CHECKBOX_TAG = "pages-checkbox";
-
-// Every key must be listed: only the keys of `props` become element properties.
-const switchProps = {
-  checked: false,
-  disabled: undefined,
-  readOnly: undefined,
-  required: undefined,
-  name: undefined,
-  value: undefined,
-  uncheckedValue: undefined,
-  id: undefined,
-  className: undefined,
-  ariaLabel: undefined,
-  ariaLabelledby: undefined,
-  ariaDescribedby: undefined,
+/** A registered primitive: its custom element tag and an idempotent, browser-only `define`. */
+export type ElementEntry = {
+  readonly tag: string;
+  /** Defines the tag once per document; a second call is a no-op. Needs `customElements`. */
+  readonly define: () => void;
 };
 
-const checkboxProps = {
-  checked: false,
-  indeterminate: undefined,
-  disabled: undefined,
-  readOnly: undefined,
-  required: undefined,
-  name: undefined,
-  value: undefined,
-  uncheckedValue: undefined,
-  id: undefined,
-  className: undefined,
-  ariaLabel: undefined,
-  ariaLabelledby: undefined,
-  ariaDescribedby: undefined,
-  ariaInvalid: undefined,
-};
+function entry<
+  Name extends string,
+  Props,
+  Model,
+  Msg,
+  Events extends { readonly _tag: string },
+  R,
+  V extends Html.Elements,
+>(
+  tag: string,
+  component: Parameters<typeof BrowserHost.defineElement<Name, Props, Model, Msg, Events, R, V>>[1],
+  // Every key must be listed: only the keys of `props` become element properties.
+  props: Props,
+): ElementEntry {
+  return {
+    tag,
+    define: () => {
+      if (customElements.get(tag) !== undefined) return;
+      Effect.runFork(Layer.launch(BrowserHost.defineElement(tag, component, { props }) as never));
+    },
+  };
+}
 
 /**
- * Registers `<pages-switch>` once per document. Safe to call from every render path:
- * a second call is a no-op. Browser only (needs `customElements`).
+ * The element registry. A new primitive adds one entry: `name: entry("pages-name", PagesName, defaults)`.
  */
-export function defineSwitchElement(): void {
-  if (customElements.get(SWITCH_TAG) !== undefined) return;
-  Effect.runFork(
-    Layer.launch(BrowserHost.defineElement(SWITCH_TAG, PagesSwitch, { props: switchProps })),
-  );
-}
+export const elements = {
+  switch: entry("pages-switch", PagesSwitch, {
+    checked: false,
+    disabled: undefined,
+    readOnly: undefined,
+    required: undefined,
+    name: undefined,
+    value: undefined,
+    uncheckedValue: undefined,
+    id: undefined,
+    className: undefined,
+    ariaLabel: undefined,
+    ariaLabelledby: undefined,
+    ariaDescribedby: undefined,
+  }),
+  checkbox: entry("pages-checkbox", PagesCheckbox, {
+    checked: false,
+    indeterminate: undefined,
+    disabled: undefined,
+    readOnly: undefined,
+    required: undefined,
+    name: undefined,
+    value: undefined,
+    uncheckedValue: undefined,
+    id: undefined,
+    className: undefined,
+    ariaLabel: undefined,
+    ariaLabelledby: undefined,
+    ariaDescribedby: undefined,
+    ariaInvalid: undefined,
+  }),
+  toggle: entry("pages-toggle", PagesToggle, {
+    pressed: false,
+    disabled: undefined,
+    id: undefined,
+    className: undefined,
+    variant: undefined,
+    size: undefined,
+    ariaLabel: undefined,
+    ariaLabelledby: undefined,
+    ariaDescribedby: undefined,
+  }),
+  avatar: entry("pages-avatar", PagesAvatar, {
+    src: undefined,
+    srcSet: undefined,
+    sizes: undefined,
+    crossOrigin: undefined,
+    referrerPolicy: undefined,
+    fallbackDelay: undefined,
+    className: undefined,
+    imageClassName: undefined,
+    imageAlt: undefined,
+    fallbackClassName: undefined,
+    hasFallback: undefined,
+  }),
+  input: inputElement,
+  meter: meterElement,
+  progress: progressElement,
+} satisfies Record<string, ElementEntry>;
 
-/** Registers `<pages-checkbox>` once per document, like `defineSwitchElement`. */
-export function defineCheckboxElement(): void {
-  if (customElements.get(CHECKBOX_TAG) !== undefined) return;
-  Effect.runFork(
-    Layer.launch(BrowserHost.defineElement(CHECKBOX_TAG, PagesCheckbox, { props: checkboxProps })),
-  );
-}
+export type ElementName = keyof typeof elements;

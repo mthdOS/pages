@@ -1,1 +1,1 @@
-export { ReaderHost, type ReaderHostProps } from "./ReaderHost";
+export { ReaderHost, type ReaderHostProps } from "./host";

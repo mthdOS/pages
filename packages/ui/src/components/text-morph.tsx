@@ -1,11 +1,12 @@
 "use client";
-
 import { classic } from "torph";
 import { words } from "torph/plugins/words";
 import { TextMorph as TorphTextMorph, type TextMorphProps } from "torph/react";
 
-// Web Animations cannot read `--ease-out-quint`, so the token's curve is mirrored here.
-const TEXT_MORPH_EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
+import { EASE_OUT_QUINT } from "../lib/motion";
+
+// Web Animations cannot read `--ease-out-quint`; the shared constant in lib/motion mirrors it.
+const TEXT_MORPH_EASE = `cubic-bezier(${EASE_OUT_QUINT.join(", ")})`;
 const TEXT_MORPH_DURATION_MS = 240;
 
 // Torph matches plugins by name and options, so one stable array keeps every morph on the same set.

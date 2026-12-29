@@ -68,6 +68,9 @@ function parseDefaultView(value: unknown): InboxPreferences["inboxDefaultView"] 
   if (value === "inbox" || value === "today" || value === "unread") {
     return "my-feed";
   }
+  if (value === "all") {
+    return "explore";
+  }
   return value === "my-feed" || value === "explore" || value === "saved" || value === "recent"
     ? value
     : DEFAULT_INBOX_PREFERENCES.inboxDefaultView;

@@ -2,7 +2,7 @@
 
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import type React from "react";
-import { BaseUiControlScope } from "../lib/effect-toggle";
+import { BaseUiControlScope } from "../lib/toggle";
 import { cn } from "../lib/utils";
 
 /**

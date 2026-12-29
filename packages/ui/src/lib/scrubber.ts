@@ -19,6 +19,8 @@ export const SCRUBBER_MIN_WIDTH = 44;
 const SMOOTHING_MS = 90;
 /** Furthest a drag past either end can pull the field, in pixels. */
 const OVERSCROLL_LIMIT = 24;
+/** Resting tick height in rem (h-2). */
+const TICK_HEIGHT = 0.5;
 /** Below this pop amount the preview tick loses its highlight. */
 const PREVIEW_THRESHOLD = 0.05;
 
@@ -156,7 +158,11 @@ function paintTick(
   const scaleX = 1 + motion.pop * cap * 0.34;
   const scaleY = 1 + motion.pop * (previewed * (0.1875 + 0.5625 * lens) + cap * 2.25);
   const highlighted = slot === frame.previewSlot && motion.pop > PREVIEW_THRESHOLD;
-  tick.style.transform = `translate3d(${push.toFixed(2)}px,0,0) scale(${scaleX.toFixed(3)},${scaleY.toFixed(3)})`;
+  // Grow the tick's box rather than scaling it: a non-uniform scale squashes the pill's corners
+  // into an ellipse, while resizing keeps `rounded-full` a true semicircle at every size.
+  tick.style.width = `calc(var(--stroke-width) * 3 * ${scaleX.toFixed(3)})`;
+  tick.style.height = `${(TICK_HEIGHT * scaleY).toFixed(3)}rem`;
+  tick.style.transform = `translate3d(calc(${push.toFixed(2)}px - 50%),-50%,0)`;
   tick.style.opacity = highlighted ? "1" : (0.16 + 0.84 * visibility).toFixed(3);
 }
 

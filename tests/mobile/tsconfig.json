@@ -4,10 +4,10 @@
     "jsx": "react-jsx",
     "paths": {
       "@/*": ["./../../apps/mobile/src/*"],
-      "@modules/*": ["./../../apps/mobile/src/modules/*"],
+      "@features/*": ["./../../apps/mobile/src/features/*"],
       "@hooks/*": ["./../../apps/mobile/src/hooks/*"],
       "@lib/*": ["./../../apps/mobile/src/lib/*"],
-      "@ui/*": ["./../../apps/mobile/src/components/ui/*"],
+      "@ui/*": ["./../../apps/mobile/src/components/*"],
       "@tests/*": ["./../*"],
       "@pages/ui/*": ["./../../packages/ui/src/*"],
       "nitro-mmkv": ["../../apps/mobile/node_modules/nitro-mmkv/src/index.ts"],

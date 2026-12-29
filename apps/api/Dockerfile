@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG BUN_VERSION=1.3.14
+ARG BUN_VERSION=1.4.4
 
 # Compile once for the portable WASM target; no Rust toolchain or model downloads at runtime.
 FROM rust:1.99.1-bookworm AS embeddings

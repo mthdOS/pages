@@ -1,3 +1,4 @@
+import { userPreferencesSchema } from "@pages/reader/schemas/preferences";
 import { describe, expect, mock, test } from "bun:test";
 import { Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
@@ -84,6 +85,23 @@ describe("getUserPreferences", () => {
   });
 });
 
+describe("the inbox view named `all` before it became `explore`", () => {
+  test("a row still holding it reads as explore", async () => {
+    const row = storedRow({ inboxDefaultView: "all" });
+
+    expect((await run(getUserPreferences, queryWith(row))).inboxDefaultView).toBe("explore");
+  });
+
+  test("the shared client schema reads it as explore", () => {
+    const parsed = userPreferencesSchema.parse({
+      ...DEFAULT_USER_PREFERENCES,
+      inboxDefaultView: "all",
+    });
+
+    expect(parsed.inboxDefaultView).toBe("explore");
+  });
+});
+
 describe("updateUserPreferences", () => {
   function writableDb(updated: unknown) {
     const seedValues = mock((_row: Record<string, unknown>) => ({
@@ -98,6 +116,14 @@ describe("updateUserPreferences", () => {
       client: { insert: () => ({ values: seedValues }), update: () => ({ set }) },
     };
   }
+
+  test("stores an older client's `all` as explore", async () => {
+    const db = writableDb(storedRow({ inboxDefaultView: "explore" }));
+
+    await run(updateUserPreferences({ inboxDefaultView: "all" }), db.client);
+
+    expect(db.set.mock.calls[0]?.[0]).toMatchObject({ inboxDefaultView: "explore" });
+  });
 
   test("seeds the defaults, then applies only the patched columns", async () => {
     const db = writableDb(storedRow({ readerMode: "original", readerFontSizePx: 20 }));

@@ -1,5 +1,5 @@
-import { HtmlLocator, HtmlPlay } from "@effect/ui/html/testing";
-import { TestHost } from "@effect/ui/testing";
+import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
+import { TestHost } from "effect/ui/testing";
 import { assert, describe, it } from "@effect/vitest";
 import { PagesSwitch, SwitchEvents, rootClass, thumbClass } from "@pages/ui/effect/switch";
 import { Effect, Exit } from "effect";

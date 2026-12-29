@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { withSecurityHeaders } from "@lib/security-headers";
-import { withStatusPage } from "@lib/status-page";
+import { withStatusPage } from "@lib/status/page";
 
 const URL_ = "https://pages.test/inbox";
 

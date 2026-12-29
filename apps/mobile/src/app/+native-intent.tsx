@@ -1,5 +1,5 @@
-import { OAUTH_REDIRECT_URI } from "@modules/auth/oauth/constants";
-import { isOAuthRedirect } from "@modules/auth/oauth/lib/redirect";
+import { OAUTH_REDIRECT_URI } from "@features/auth/lib/oauth";
+import { isOAuthRedirect } from "@features/auth/lib/redirect";
 
 // Keep the existing incoming-link bound and reject malformed escapes before decoding route parameters.
 const MAX_PATH_LENGTH = 2048;

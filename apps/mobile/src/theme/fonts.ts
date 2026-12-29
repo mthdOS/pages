@@ -17,8 +17,8 @@ import newsreaderBold from "@expo-google-fonts/newsreader/700Bold/Newsreader_700
 import newsreaderBoldItalic from "@expo-google-fonts/newsreader/700Bold_Italic/Newsreader_700Bold_Italic.ttf";
 import jetbrainsMedium from "@expo-google-fonts/jetbrains-mono/500Medium/JetBrainsMono_500Medium.ttf";
 
-import { FONT_FAMILIES, FONT_WEIGHTS, SWIFT_FONT_WEIGHTS, createFontSizes } from "./font-tokens";
-export { FONT_FAMILIES, FONT_WEIGHTS, SWIFT_FONT_WEIGHTS } from "./font-tokens";
+import { FONT_FAMILIES, FONT_WEIGHTS, SWIFT_FONT_WEIGHTS, createFontSizes } from "./tokens";
+export { FONT_FAMILIES, FONT_WEIGHTS, SWIFT_FONT_WEIGHTS } from "./tokens";
 export const FONT_SIZES = createFontSizes(Platform.OS);
 
 function platformValue<T>(ios: T, android: T): T {

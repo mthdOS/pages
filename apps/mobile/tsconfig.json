@@ -2,25 +2,22 @@
   "extends": "nitro-ui-cli/tsconfig.json",
   "exclude": [
     "node_modules",
-    "native",
     "ios",
     "android",
     "dist",
     "scripts",
     "src/**/*.dom.tsx",
-    "src/modules/reader/browser/**",
-    "src/modules/reader/components/article-body.dom.tsx",
-    "src/modules/reader/components/html-island.dom.tsx"
+    "src/features/reader/browser/**"
   ],
   "compilerOptions": {
     "strict": true,
     "types": [],
     "paths": {
       "@/*": ["./src/*"],
-      "@modules/*": ["./src/modules/*"],
+      "@features/*": ["./src/features/*"],
       "@hooks/*": ["./src/hooks/*"],
       "@lib/*": ["./src/lib/*"],
-      "@ui/*": ["./src/components/ui/*"],
+      "@ui/*": ["./src/components/*"],
       "@pages/ui/*": ["../../packages/ui/src/*"]
     },
     "lib": ["ESNext", "DOM", "DOM.Iterable"]

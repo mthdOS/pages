@@ -146,7 +146,7 @@ export function RecapError({ onRetry }: { onRetry: () => void }) {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button size="sm" variant="outline" onClick={onRetry}>
+        <Button size="sm" variant="raised" onClick={onRetry}>
           Retry
         </Button>
       </EmptyContent>

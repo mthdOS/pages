@@ -6,7 +6,9 @@ import { ChevronsUpDownIcon, XIcon } from "blode-icons-react";
 import { use } from "react";
 import * as React from "react";
 import { cn } from "../lib/utils";
-import { Input } from "./input";
+import { menuItemOption } from "./menu";
+import { popupSurface } from "./popover";
+import { controlVariants, Input } from "./input";
 import { ScrollArea } from "./scroll-area";
 
 export const ComboboxContext: React.Context<{
@@ -88,7 +90,7 @@ export function ComboboxInput({
       {startAddon && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-var(--stroke-width))] opacity-(--opacity-icon) has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-var(--stroke-width))] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5"
+          className="pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-var(--stroke-width))] opacity-(--opacity-icon) has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-var(--stroke-width))] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5 [&_svg]:[stroke-width:var(--icon-stroke)]"
           data-slot="combobox-start-addon"
         >
           {startAddon}
@@ -110,8 +112,8 @@ export function ComboboxInput({
       {showTrigger && (
         <ComboboxTrigger
           className={cn(
-            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-            sizeValue === "sm" ? "end-0" : "end-0.5",
+            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity after:absolute after:-inset-1.5 pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
+            sizeValue === "sm" ? "end-px" : "end-0.5",
           )}
           {...triggerProps}
         >
@@ -123,8 +125,8 @@ export function ComboboxInput({
       {showClear && (
         <ComboboxClear
           className={cn(
-            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-            sizeValue === "sm" ? "end-0" : "end-0.5",
+            "absolute top-1/2 inline-flex size-8 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border border-transparent opacity-(--opacity-icon) outline-none transition-opacity after:absolute after:-inset-1.5 pointer-coarse:after:absolute pointer-coarse:after:min-h-(--touch-target-min) pointer-coarse:after:min-w-(--touch-target-min) hover:opacity-100 has-[+[data-slot=combobox-clear]]:hidden sm:size-7 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:[stroke-width:var(--icon-stroke)]",
+            sizeValue === "sm" ? "end-px" : "end-0.5",
           )}
           {...clearProps}
         >
@@ -179,7 +181,8 @@ export function ComboboxPopup({
       >
         <span
           className={cn(
-            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border border-border bg-popover not-dark:bg-clip-padding shadow-menu transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint has-[>[data-ending-style]]:duration-(--duration-control) has-[>[data-ending-style]]:scale-96 has-[>[data-starting-style]]:scale-96 has-[>[data-ending-style]]:opacity-0 has-[>[data-starting-style]]:opacity-0 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] before:shadow-(--shadow-edge-raised)",
+            popupSurface,
+            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border transition-[scale,opacity] duration-(--duration-overlay) ease-out-quint has-[>[data-ending-style]]:duration-(--duration-control) has-[>[data-ending-style]]:scale-96 has-[>[data-starting-style]]:scale-96 has-[>[data-ending-style]]:opacity-0 has-[>[data-starting-style]]:opacity-0",
             className,
           )}
         >
@@ -203,10 +206,7 @@ export function ComboboxItem({
 }: ComboboxPrimitive.Item.Props): React.ReactElement {
   return (
     <ComboboxPrimitive.Item
-      className={cn(
-        "grid min-h-8 in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-default grid-cols-[1rem_1fr] items-center gap-2 rounded-(--popup-item-radius) py-1 ps-2 pe-4 text-base outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-(--opacity-disabled) sm:min-h-7 sm:text-sm [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        className,
-      )}
+      className={cn(menuItemOption, "grid-cols-[1rem_1fr] sm:text-sm", className)}
       data-slot="combobox-item"
       {...props}
     >
@@ -355,7 +355,8 @@ export function ComboboxChips({
   return (
     <ComboboxPrimitive.Chips
       className={cn(
-        "relative inline-flex min-h-9 w-full flex-wrap gap-1 rounded-lg border border-input bg-background not-dark:bg-clip-padding p-[calc(--spacing(1)-var(--stroke-width))] text-base shadow-control outline-none ring-ring/24 transition-shadow *:min-h-7 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-var(--stroke-width))] not-has-disabled:not-focus-within:not-aria-invalid:before:shadow-(--shadow-edge-raised) focus-within:border-ring focus-within:ring-(length:--field-ring-width) has-disabled:pointer-events-none has-data-[size=lg]:min-h-10 has-data-[size=sm]:min-h-8 has-aria-invalid:border-destructive/36 has-autofill:bg-foreground/4 has-disabled:opacity-(--opacity-disabled) has-[:disabled,:focus-within,[aria-invalid]]:shadow-none focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 has-data-[size=lg]:*:min-h-8 has-data-[size=sm]:*:min-h-6 sm:min-h-8 sm:text-sm sm:has-data-[size=lg]:min-h-9 sm:has-data-[size=sm]:min-h-7 sm:*:min-h-6 sm:has-data-[size=lg]:*:min-h-7 sm:has-data-[size=sm]:*:min-h-5 dark:not-has-disabled:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-aria-invalid:ring-destructive/24",
+        controlVariants({ state: "within" }),
+        "min-h-9 flex-wrap gap-1 p-[calc(--spacing(1)-var(--stroke-width))] outline-none *:min-h-7 has-data-[size=lg]:min-h-10 has-data-[size=sm]:min-h-8 has-data-[size=lg]:*:min-h-8 has-data-[size=sm]:*:min-h-6 sm:min-h-8 sm:has-data-[size=lg]:min-h-9 sm:has-data-[size=sm]:min-h-7 sm:*:min-h-6 sm:has-data-[size=lg]:*:min-h-7 sm:has-data-[size=sm]:*:min-h-5",
         className,
       )}
       data-slot="combobox-chips"

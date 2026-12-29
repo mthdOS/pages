@@ -1,6 +1,6 @@
 // Generated from the existing shared Blode geometry; do not hand-edit assets.
-import * as icons from "@pages/ui/icons/blode-native";
-import type { BlodeNativeIcon } from "@pages/ui/icons/blode-native";
+import * as icons from "@pages/ui/native/icons";
+import type { BlodeNativeIcon } from "@pages/ui/native/icons";
 import ArchiveNativeIcon from "./ArchiveNativeIcon.svg";
 import ArrowShareRightNativeIcon from "./ArrowShareRightNativeIcon.svg";
 import BarsThreeNativeIcon from "./BarsThreeNativeIcon.svg";

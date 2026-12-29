@@ -37,8 +37,8 @@ import { formatFeedCount } from "../../lib/recap/index";
 import { matchesRecapTerm } from "../../lib/recap/command-query";
 import type { RecapFolder } from "../../lib/recap/types";
 import { useFolderMutations } from "./folders/use-folder-mutations";
-import { FolderFeeds } from "./folder-feeds";
-import { FolderGlyph } from "./folder-glyph";
+import { FolderFeeds } from "./folders/feeds";
+import { FolderGlyph } from "./folders/glyph";
 import { InlineRename } from "./inline-rename";
 import { useFeedDrag } from "./use-feed-drag";
 
@@ -327,7 +327,7 @@ export function ManageFolders({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
+            <AlertDialogClose render={<Button variant="raised" />}>Cancel</AlertDialogClose>
             <Button
               loading={deleteMutation.isPending}
               variant="destructive"

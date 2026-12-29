@@ -7,6 +7,7 @@ import {
 } from "@modules/inbox/hooks/use-preferences";
 import { INBOX_PREFERENCES_STORAGE_KEY } from "@lib/shell/keys";
 import { sanitizeInboxPreferences } from "@modules/inbox/lib/preferences";
+import { validateInboxSearch } from "@modules/inbox/lib/search";
 
 const QUERY_KEY = ["me", "preferences", "inbox", "user_1"] as const;
 
@@ -198,5 +199,12 @@ describe("resolveInitialInboxPreferences", () => {
         inboxDefaultView: "my-feed",
       });
     }
+  });
+
+  test("a view saved as `all`, the former name of explore, opens explore", () => {
+    expect(
+      sanitizeInboxPreferences({ ...SPLIT_PREFERENCES, inboxDefaultView: "all" }).inboxDefaultView,
+    ).toBe("explore");
+    expect(validateInboxSearch({ filter: "all" }).filter).toBe("explore");
   });
 });

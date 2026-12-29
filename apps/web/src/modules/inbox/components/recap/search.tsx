@@ -12,7 +12,6 @@ import { useEffect } from "react";
  * Its content follows the same rule: the shortcut chip (20px tall in a 40px field) sits 10px from
  * the edge on every side, with a 6px corner.
  */
-const RECAP_SEARCH_RADIUS_PX = 8;
 
 /**
  * The field at the top of the rail, with its shortcut inset at the end (⌘K on macOS, ⌃K elsewhere).
@@ -21,7 +20,7 @@ const RECAP_SEARCH_RADIUS_PX = 8;
  */
 export function RecapSearch({ value, onOpen }: { value: string | undefined; onOpen: () => void }) {
   const platform = usePlatform();
-  const squircle = useSquircle<HTMLDivElement>(RECAP_SEARCH_RADIUS_PX, 1);
+  const squircle = useSquircle<HTMLDivElement>();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -46,7 +45,7 @@ export function RecapSearch({ value, onOpen }: { value: string | undefined; onOp
     <div className="flex min-h-11 shrink-0 items-center px-2">
       <InputGroup
         ref={squircle.ref}
-        className="h-10 rounded-none border-0 bg-foreground/6 shadow-none ring-0 transition-colors before:hidden has-[input:focus-visible]:bg-foreground/10 has-[input:focus-visible]:ring-0 dark:bg-foreground/6 dark:before:hidden dark:has-[input:focus-visible]:bg-foreground/10"
+        className="h-10 rounded-lg border-0 bg-foreground/6 ring-0 transition-colors has-[input:focus-visible]:bg-foreground/10 has-[input:focus-visible]:ring-0 dark:bg-foreground/6 dark:has-[input:focus-visible]:bg-foreground/10"
         style={squircle.style}
       >
         <InputGroupAddon className="ps-3">

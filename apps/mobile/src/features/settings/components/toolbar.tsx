@@ -1,0 +1,56 @@
+// App-owned native leading-toolbar portal is required; stock Nitro navigation has no toolbar view API.
+import { router, Stack } from "@lib/navigation";
+import { View } from "nitro-ui-renderer";
+import { Text } from "@ui/text";
+import { FONT_STYLES } from "@/theme/fonts";
+import { useTheme } from "@ui/glass/use-theme";
+
+const TOOLBAR_TITLE_WIDTH = 200;
+const TOOLBAR_TITLE_HEIGHT = 36;
+
+type SettingsDetailToolbarProps = {
+  /**
+   * When set, renders a custom left-aligned title view instead of relying on
+   * the native Stack.Screen `title` (which is centered by default on iOS).
+   */
+  readonly title?: string;
+};
+
+/**
+ * Shared toolbar for screens pushed inside the settings modal's nested
+ * stack. Anchors a back chevron on the left — popping within the modal —
+ * instead of the root screen's dismiss (xmark) action.
+ */
+export function SettingsDetailToolbar({ title }: SettingsDetailToolbarProps) {
+  const { colors } = useTheme();
+
+  return (
+    <>
+      <Stack.Toolbar placement="left">
+        <Stack.Toolbar.Button
+          accessibilityLabel="Back to settings"
+          icon="chevron.left"
+          onPress={() => router.back()}
+          tintColor={colors.foreground}
+        />
+      </Stack.Toolbar>
+      {title ? (
+        <Stack.Toolbar placement="left">
+          <Stack.Toolbar.View hidesSharedBackground>
+            <View
+              layout={{
+                height: TOOLBAR_TITLE_HEIGHT,
+                justifyContent: "center",
+                width: TOOLBAR_TITLE_WIDTH,
+              }}
+            >
+              <Text {...FONT_STYLES.toolbarTitle} color={colors.foreground} tracking={-0.3}>
+                {title}
+              </Text>
+            </View>
+          </Stack.Toolbar.View>
+        </Stack.Toolbar>
+      ) : null}
+    </>
+  );
+}

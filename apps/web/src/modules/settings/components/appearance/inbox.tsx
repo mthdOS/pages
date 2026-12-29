@@ -1,8 +1,8 @@
 "use client";
 
 import { usePreferredLocale } from "@lib/locale";
-import { PreviewRadioGroup, type PreviewRadioItem } from "@pages/ui/components/preview-radio-group";
-import { SliderComfortable } from "@pages/ui/components/slider";
+import { PreviewRadioGroup, type PreviewRadioItem } from "@pages/ui/components/radio-group";
+import { Slider } from "@pages/ui/components/slider";
 import {
   AnimatePresence,
   LazyMotion,
@@ -278,7 +278,7 @@ export function InboxAppearanceSettings({
           description="Scale inbox item text while preserving title, summary, and metadata hierarchy."
           title="Text size"
         />
-        <SliderComfortable
+        <Slider
           aria-label="Inbox text size"
           className="max-w-xs"
           formatValue={(index) => INBOX_TEXT_SCALE_OPTIONS[index]?.label ?? ""}
@@ -287,7 +287,7 @@ export function InboxAppearanceSettings({
           step={1}
           value={getInboxTextScaleIndex(preferences.inboxFontSizePx)}
           onChange={(index) => {
-            const option = INBOX_TEXT_SCALE_OPTIONS[index];
+            const option = typeof index === "number" ? INBOX_TEXT_SCALE_OPTIONS[index] : undefined;
             if (option) {
               setPreferences({ inboxFontSizePx: option.fontSizePx });
             }

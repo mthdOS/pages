@@ -200,7 +200,8 @@ describe("ToastProvider", () => {
     });
     const surface = toastNode('[data-slot="toast-surface"]') as HTMLElement;
     const edge = toastNode('[data-slot="toast-surface"] svg path');
-    expect(surface.style.borderRadius).toBe("14px");
+    expect(surface.className).toContain("rounded-(--toast-radius)");
+    expect(surface.style.clipPath).toMatch(/^path\('M/);
     expect(edge.getAttribute("d")).toMatch(/^M/);
     expect(edge.getAttribute("stroke")).toMatch(/^url\(#toast-edge-/);
   });

@@ -6,7 +6,7 @@ import {
 import { mock } from "bun:test";
 import { resolve } from "node:path";
 import type { MMKV, Configuration } from "nitro-mmkv";
-import type { LegacyEntry } from "../../../../apps/mobile/modules/platform/src/LegacyStorage.nitro";
+import type { LegacyEntry } from "../../../../apps/mobile/modules/platform/src/storage.nitro";
 import type { nativePlatform as PlatformAPI } from "../../../../apps/mobile/src/lib/platform";
 const moduleRoot = resolve(import.meta.dir, "../../../../apps/mobile");
 export const stores = new Map<string, Map<string, string>>();

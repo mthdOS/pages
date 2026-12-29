@@ -9,7 +9,6 @@ theme and motion entrypoints.
 components.json            shadcn CLI config: installs land in src/components
 src/
   components/<name>.tsx    One primitive per file          @pages/ui/components/<name>
-  components/<name>/       Multi-file primitive (index.tsx) @pages/ui/components/sidebar | slider | toast
   hooks/use-*.ts           Presentation hooks              @pages/ui/hooks/<name>
   icons/                   Pages artwork + Blode           @pages/ui/icons, @pages/ui/icons/<name>
   lib/                     Utilities and engines           @pages/ui/lib/utils | motion | squircle | scrubber
@@ -36,13 +35,14 @@ Run `bun run --cwd packages/ui audit:primitives` after changing primitive JSX.
 | Token                 | Utility                          | Use                                                      |
 | --------------------- | -------------------------------- | -------------------------------------------------------- |
 | `--highlight`         | `bg-highlight`, `text-highlight` | Current-position indicators (scrubber preview tick)      |
+| `--field`, `--field-focus` | `bg-field`, `bg-field-focus` | Text-entry fill (6%, 10% on focus), the cmd+k search field's look; no border or ring |
 | `--reader-ink`        | (reader CSS only)                | Warm sumi ink for article text; headings use `-strong`   |
 | `--bar-blur-dim`      | (`BarBlur` only)                 | Backdrop brightness behind blurred bars; dark mode only  |
 | `--glass*`            | (toast surfaces only)            | Frosted glass: tint, sheen, edge, blur, saturation, lift |
 | `--muted-solid`       | `bg-muted-solid`                 | Opaque muted chrome that floats over content             |
 | `--muted-subtle`      | `text-muted-subtle`              | Placeholders, shortcuts, inactive tabs (muted at 72%)    |
 | `--tracking-title`    | `tracking-title`                 | Tight list and article titles (−0.012em)                 |
-| `--ease-out-quint`    | `ease-out-quint`                 | Default UI ease-out: presses, popovers, label swaps      |
+| `--ease-out-quint`    | `ease-out-quint`                 | Default UI ease-out: control colour changes, popovers, label swaps      |
 | `--ease-in-out-quart` | `ease-in-out-quart`              | On-screen movement between two positions                 |
 | `--ease-standard`     | `ease-standard`                  | Crossfades and blur reveals                              |
 | `--ease-drawer`       | `ease-drawer`                    | Sheets and drawers (iOS curve)                           |
@@ -111,7 +111,7 @@ title, and an end slot. There is no description, and the managers are typed to r
   instantly. While a progress ring is present, the title and count both use its 240ms curve.
 - Loading titles carry no ellipsis (`Importing feeds`, not `Importing feeds...`); the spinner and
   the count say it is in progress.
-- The body is a squircle (`useSquircle`, 14px; 10px for anchored tooltips). A clip path cuts a
+- The body is a squircle (`useSquircle`, radius from `--radius-2xl`; `--radius-xl` for anchored tooltips). A clip path cuts a
   border and a shadow, so the 1px edge is stroked along the same measured path and the shadow sits on
   the toast root. The surface fades itself: an ancestor with `opacity` below 1 would make the blur
   sample nothing.
@@ -125,8 +125,9 @@ title, and an end slot. There is no description, and the managers are typed to r
 `Button` offers text and icon sizes with these additional behaviors:
 
 - `shape="pill"`: capsule ends with a concentric inner highlight, at any size.
-- Press feedback on every button: `scale(0.96)` on `:active`, skipped under reduced motion. Pass
-  `static` to opt out; link buttons never scale.
+- Press feedback is colour only: each variant has hover, `data-pressed` and `:active` backgrounds. There
+  is no scale, drop shadow or inner highlight on controls; only floating layers (popovers, dialogs,
+  sheets, drawers, menus, tooltips, toasts) carry a shadow.
 - `variant="ghost-muted"` for quiet toolbar icons and `variant="soft"` for tinted primary actions.
 
 `ButtonGroup` (also in `button.tsx`) groups related buttons:
@@ -175,7 +176,7 @@ clickable above it.
 
 - `size="sm"` for compact rail rows (14px titles over 12px meta), `default` for full-width lists.
 - `shape="squircle"` draws continuous corners with a measured clip path; `rounded` uses CSS.
-  `useSquircle` accepts a pixel radius or a percentage of the measured shorter side. It also
+  `useSquircle(smoothing)` reads the radius from the element's `rounded-*` class, so no radius is passed in. It also
   returns the measured `path` for drawing an edge outside the clip.
 - `selected` keeps the hover surface on, e.g. while bulk-selecting.
 - `ItemActions reveal` dims actions until the row is hovered or focused.
@@ -189,6 +190,12 @@ clickable above it.
 `Toolbar variant`: `default` (card surface), `ghost` (no surface, muted icons inside another
 surface), and `pill` (44px capsule on `bg-muted-solid`). `ToolbarSeparator inset` is the softer
 divider between groups.
+
+## Command
+
+A palette in `styles/command.css` (part of `globals.css`): blurred scrim, `--corner-3xl` dialog corners,
+a filled squircle search field (`--field`-style fill, clipped by `useSquircle`) and `--corner-xl` rows.
+`Command size="compact"` is for plain destinations.
 
 ## Scrubber
 
@@ -235,27 +242,68 @@ Migration of the web primitives from Base UI to [Effect UI](https://github.com/E
 slices; the Base UI path stays until each slice lands. Slice 1 is Switch and ToggleGroup/Toggle.
 Slice 2 is the form-control family: Checkbox, RadioGroup and Field, together with Switch.
 
-<!-- Effect UI is a public preview and is not on npm. Pinned snapshot: Effect-TS/ui commit
-     9a74c8278e18ceea2ef0aa153d1b78fb69a8694a (short SHA 9a74c82), installed from pkg.pr.new
-     (`@effect/ui`, `@effect/ui-kit` in package.json). `effect` is the repo's pinned 4.1.4 so the
-     workspace has one copy. To move the pin, change both URLs together and rerun `bun install`. -->
+<!-- Effect UI ships inside core `effect` (4.2.x): `effect/ui`, `effect/ui/html`, `effect/ui/kit/<Name>`,
+     `effect/ui/testing`, `effect/ui/html/testing`. `effect` and `@effect/vitest` are pinned to the same
+     version in package.json so the workspace has one copy. -->
 
-- `src/effect/switch.ts`, `src/effect/checkbox.ts`, `src/effect/toggle-group.ts`: Effect UI
-  components (`PagesSwitch`, `PagesCheckbox`, `PagesToggleGroup`) over `@effect/ui-kit`, with the
-  same Tailwind class strings as the React versions (class strings are copied, so edit both; the
-  contract tests assert the Base UI and Effect elements carry identical classes).
-- `src/effect/elements.ts`: registers `<pages-switch>` and `<pages-checkbox>` with
-  `BrowserHost.defineElement`.
-- `src/lib/effect-toggle.ts`: the React side shared by the Switch and Checkbox adapters
-  (`useEffectPath` routing, `EffectToggle` element bridge, `BaseUiControlScope`).
+- `src/effect/<name>.ts`: one Effect UI component per primitive (`PagesSwitch`, `PagesCheckbox`,
+  `PagesToggleGroup`) over `effect/ui/kit/<Name>`, with the same Tailwind class strings as the React
+  versions (class strings are copied, so edit both; the contract tests assert the Base UI and Effect
+  elements carry identical classes).
+- `src/effect/elements.ts`: the element registry. `elements.<name>` is `{ tag, define }`; `define()`
+  registers the custom element once with `BrowserHost.defineElement`. A new primitive adds one entry:
+  `name: entry("pages-name", PagesName, propDefaults)` (list every prop key, only those become
+  element properties).
+- `src/lib/toggle.ts`: the React side shared by every adapter. `bridge(options)` returns the adapter
+  component (hydration gate, prop routing, element properties and events, controlled/uncontrolled
+  value, form reset); `BaseUiControlScope` keeps a control below `Field` or `CheckboxGroup` on Base UI.
+  A primitive is wired like this:
+
+  ```tsx
+  export const Switch = bridge<SwitchProps>({
+    element: elements.switch, // registry entry
+    fallback: SwitchReact, // Base UI implementation (server + first client render)
+    forwarded: new Set(["id", "className", "checked", "defaultChecked", "onCheckedChange"]),
+    accepts: (props) => props.required !== true, // optional extra rule
+    value: {
+      prop: "checked",
+      defaultProp: "defaultChecked",
+      initial: false,
+      event: "toggled",
+      read: (detail: { checked: boolean }) => detail.checked,
+      onChange: "onCheckedChange",
+    },
+    properties: (props) => ({ disabled: props.disabled, ariaLabel: props["aria-label"] }),
+    // slots: { children: (props) => props.children },  // React content inside the element (below)
+    // events: { opened: (detail, props) => props.onOpenChange?.(true) },  // other DOM events
+  });
+  ```
+
+- Slots (`slots` option, `SLOT_ATTRIBUTE` in `src/lib/slot.ts`): React children render inside an
+  Effect element. The Effect view marks the node that holds the content and leaves it empty:
+  `h.button.attrs({ [SLOT_ATTRIBUTE]: "children" })`. The bridge finds that node in the element's light
+  DOM (`useLayoutEffect` plus a `MutationObserver`, so a node the view replaces or draws conditionally
+  is followed) and `createPortal`s `slots.children(props)` into it. A portal keeps React context, so
+  hooks, `useContext` and composition parts inside the content work as on Base UI, and events bubble
+  as in the DOM. Put the slot attribute on the element that is the content's parent on the Base UI
+  side (the button itself, not a wrapper), so `gap`, `[&_svg]` and direct-child selectors match both
+  paths. A slot node belongs to the nearest enclosing element of its tag, so a bridged element inside
+  slot content cannot claim an outer slot. `render` and `ref` still keep `fallback`.
+- First properties: the bridge hands the element its first property values as React creates it,
+  before it connects. An Effect component's `init` reads props once (an avatar's `fallbackDelay`), and
+  later writes arrive after that.
+- Parts that share state (`AvatarImage`, `AvatarFallback`): the Effect view draws them in a fixed
+  layout, so the adapter reads the direct part elements out of `children` (`Children.toArray`) in
+  `accepts` and `properties`, never renders them, and portals only the content (the fallback's
+  children) into a slot. A part that is wrapped, repeated, or carries a prop the element cannot
+  represent keeps the whole component on Base UI.
+
 - `tsconfig.effect.json`: `src/effect` needs `exactOptionalPropertyTypes` (Effect UI requires it).
-  The whole package cannot take it yet (existing code and `nitro-*` types fail), so
-  `bunx tsgo -p tsconfig.effect.json --noEmit` checks `src/effect` on its own.
-- Tests: `tests/web/integration/src/packages/ui/effect/*.test.ts` (HtmlPlay, HtmlScene and Story
-  with `@effect/vitest`) and `tests/web/integration/src/packages/ui/components/{switch,checkbox}.test.tsx`
-  (the adapters). Those run one contract suite against both the Base UI component (`SwitchReact`,
-  `CheckboxReact`) and the adapter's Effect path. `@effect/vitest` needs vitest 5, so
-  `tests/package.json` moved from vitest 3 to `^5.1.2`.
+  The whole package cannot take it yet, so `bunx tsgo -p tsconfig.effect.json --noEmit` checks `src/effect` on its own.
+- Tests: `tests/web/integration/src/packages/ui/effect/*.test.ts` (HtmlPlay, HtmlScene and Story with `@effect/vitest`) and
+  `tests/web/integration/src/packages/ui/components/{switch,checkbox,toggle,avatar,input,progress,meter}.test.tsx` (the adapters). Those run one contract suite against
+  both the Base UI component (`SwitchReact`, `CheckboxReact`) and the adapter's Effect path, and
+  `tests/web/integration/src/packages/ui/lib/bridge.test.tsx` (the bridge's slots against a stub element).
 
 ### Switch and Checkbox adapters
 
@@ -291,7 +339,7 @@ What does not cross into the Effect path, and why:
   client swaps to the Effect element after hydration, which remounts the control (focus or an
   in-progress press during the hydration gap is lost).
 
-Form behaviour on the Effect path, kept equal to Base UI's by `EffectToggle`:
+Form behaviour on the Effect path, kept equal to Base UI's by `bridge`:
 
 - Submitted value: Effect UI renders `<input type="hidden">` inside the button where Base UI renders
   a hidden checkbox beside it. `value`/`"on"` when on, `uncheckedValue` when off, nothing when
@@ -302,6 +350,69 @@ Form behaviour on the Effect path, kept equal to Base UI's by `EffectToggle`:
   is the owner's to reset on either path.
 - Enter on a Checkbox submits the form through its default button, as Base UI does. Enter on a
   Switch does not.
+
+### Toggle and Avatar: slots
+
+`@pages/ui/components/toggle` and `avatar` are the first adapters that carry React children.
+Exports are unchanged (`Toggle`, `toggleVariants`, `TogglePrimitive`, `Avatar`, `AvatarImage`,
+`AvatarFallback`, `AvatarPrimitive`) plus `ToggleReact` and `AvatarReact`, the Base UI versions.
+
+- Toggle (`<pages-toggle>`): carries `id`, string `className`, `variant`, `size`, `children`,
+  `pressed`, `defaultPressed`, `onPressedChange`, `disabled`, `aria-label`, `aria-labelledby`,
+  `aria-describedby`. The button is the `children` slot, so icon and text are direct children of the
+  button on both paths. Base UI instead for `render`, `ref`, `value`, `data-*`, other handlers, an
+  `onPressedChange` that reads event details, and any toggle inside `ToggleGroup` or `Toolbar`: both
+  set `BaseUiControlScope`, because Base UI's Toggle reads their context (group value, composite
+  focus). A toggle inside a bare `ToggleGroupPrimitive` or `ToolbarPrimitive` is not detected and
+  must use `ToggleReact`.
+- Avatar (`<pages-avatar>`): the children must be direct `AvatarImage` and `AvatarFallback`
+  elements (at most one each). Image props `src`, `srcSet`, `sizes`, `crossOrigin`, `referrerPolicy`,
+  `alt`, `className` and fallback props `children`, `className`, `delay` go to the element; the
+  fallback's children render in the `fallback` slot. Base UI instead for `render`, `ref`,
+  `onLoadingStatusChange`, `data-*` on the root or a part, wrapped parts, or other children.
+- Differences on the Effect path: the slot node carries `data-bridge-slot`; `Toggled` carries only
+  `pressed`; the Effect `Avatar` loads the image itself, so the first frame can show the fallback
+  while Base UI would show it only after its own load check.
+
+### Migration status
+
+| Status                                                                                                    | Primitives                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Effect path (Base UI fallback for `render`, `ref`, event details, `Field`, unsupported props or children) | Switch, Checkbox, Input, Progress, Meter, Toggle (slot), Avatar (slot, parts read from children)                                                                                                                                                                                                                               |
+| Effect component only, no adapter                                                                         | ToggleGroup (data-driven, text only)                                                                                                                                                                                                                                                                                           |
+| Base UI: parts must sit anywhere in the React tree, or need `render` or `ref`                             | ToggleGroup, Button, Separator, Field, Fieldset, Form, CheckboxGroup, RadioGroup, NumberField, OTPField, Menu, ContextMenu, Select, Combobox, Autocomplete, Dialog, AlertDialog, Sheet, Drawer, Popover, Tooltip, PreviewCard, Toast, Tabs, Accordion, Collapsible, Toolbar, ScrollArea, ScrollBar, Calendar, Slider, Scrubber |
+| No kit module                                                                                             | Textarea, Sidebar, Command, NativeSelect, styling-only primitives                                                                                                                                                                                                                                                              |
+
+What each remaining primitive needs from the bridge:
+
+- Single node with children (Button, Separator, Badge-like): a slot, like Toggle. Button also needs
+  `render` (very common) and `loading` handling, so most calls would still use Base UI.
+- Compound parts at fixed positions (Collapsible, Accordion, Tabs, Toolbar, Fieldset): the parts sit
+  anywhere in the React tree between arbitrary siblings (`CollapsibleTrigger` inside a header row,
+  `CollapsiblePanel` elsewhere), but the Effect view draws trigger and panel in one fixed layout.
+  Needs either a layout contract (root children = trigger then panel, nothing else, read like Avatar's
+  parts) or one slot per part with the other React children portaled around them.
+- Overlays (Dialog, Popover, Menu, Select, Tooltip, Toast): the popup belongs to the Effect view (top
+  layer, focus trap, dismissal), the trigger and content are React. Needs slots for trigger and
+  content plus `render` on the trigger; the open state, focus return and outside-press events must
+  agree between Base UI parts and Effect parts, which is not proven.
+- Form groups (RadioGroup, CheckboxGroup, Field, Form): need the context bridge in reverse (Effect
+  state read by React parts), see below.
+
+### Slot risks
+
+- React context crosses the portal, but context does not cross from React into Effect: an Effect
+  element cannot read React context itself (the reason `BaseUiControlScope` exists).
+- Events: DOM events bubble through the slot node to the element, and React synthetic events bubble
+  through the portal to React ancestors. A handler on slot content that calls `stopPropagation()`
+  keeps the Effect click handler from toggling, as with Base UI.
+- Focus: slot content that moves focus is plain DOM focus. Hydration still remounts the element, so
+  focus or in-progress input inside slot content is lost during the hydration gap, and slot content
+  state resets once at the swap (children mount fresh under the portal).
+- Slot content mounts after the element's first layout (one layout effect after the element
+  connects), before paint.
+- If an Effect view re-creates a slot node, the content unmounts and mounts again (state lost). The
+  Avatar fallback does this when the image loads; Base UI unmounts it too.
 
 ### RadioGroup and Field: Base UI
 
@@ -318,15 +429,30 @@ Form behaviour on the Effect path, kept equal to Base UI's by `EffectToggle`:
   reaches them through context. It moves when its controls can live in one Effect view; until then
   it marks its subtree so the Switch and Checkbox inside keep Base UI (above).
 
-### ToggleGroup / Toggle: no adapter
+### ToggleGroup: no adapter
 
-`@pages/ui/components/toggle-group` and `toggle` stay on Base UI. The Effect `ToggleGroup` is
-data-driven (`items` listed in props, text labels) and draws its own buttons, while the React API is
-composition: arbitrary React children (icons, text) in `ToggleGroupItem`, `ToggleGroupSeparator`
-and a `ToggleGroupContext` between them. A custom element cannot render React children, and the
-items cannot be derived from React children reliably. There are no consumers of either outside this
-package today. `PagesToggleGroup` is ready for text-only, data-driven use; icons need a slot or portal
-design first.
+`@pages/ui/components/toggle-group` stays on Base UI. The Effect `ToggleGroup` is data-driven
+(`items` listed in props, text labels) and draws its own buttons, while the React API is composition:
+arbitrary React children (icons, text) in `ToggleGroupItem`, `ToggleGroupSeparator` and a
+`ToggleGroupContext` between them. Items cannot be derived from React children reliably, and the
+group's direct-child selectors (`*:not-first:rounded-s-none`, `[data-slot=separator]+*`) need each item
+as a direct child, so a `Toggle` inside a group stays on Base UI (`BaseUiControlScope`).
+`PagesToggleGroup` is ready for text-only, data-driven use; an item-per-slot design is the next step.
+
+## Shared styling
+
+One source of truth per repeated surface; siblings import it instead of copying the string.
+
+| Export                          | File          | Used by                                                                                                 |
+| ------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `controlVariants({ state })`    | `input.tsx`   | Input, Textarea, Select trigger, Combobox chips, NumberField, OTPField, InputGroup                      |
+| `popupSurface`                  | `popover.tsx` | Popover, Tooltip, PreviewCard, Menu, Select, Combobox, Autocomplete, Dialog, AlertDialog, Sheet, Drawer |
+| `menuItemRow`, `menuItemOption` | `menu.tsx`    | Menu, Select, Combobox and Autocomplete items                                                           |
+
+`controlVariants` `state` says where focus, invalid and disabled come from: `self` (select trigger,
+OTP cell), `child` (Input, Textarea), `within` (chips, number field) or `group` (InputGroup).
+Variants of a cva carry only what differs; border width, focus ring, disabled, icon sizing and
+transitions live in the base string.
 
 ## Adding a primitive
 

@@ -217,9 +217,12 @@ final class HybridPagesServices: HybridPagesServicesSpec {
       }
       let graphic = CTFontCopyGraphicsFont(font as CTFont, nil)
       var error: Unmanaged<CFError>?
+      // The packaged face is usually already registered by the renderer, under the same name;
+      // either way `Font.custom` can resolve it, so these two outcomes are not failures.
+      let registered: [CTFontManagerError] = [.alreadyRegistered, .duplicatedName]
       if !CTFontManagerRegisterGraphicsFont(graphic, &error),
         let failure = error?.takeRetainedValue(),
-        CFErrorGetCode(failure) != CTFontManagerError.alreadyRegistered.rawValue
+        !registered.contains(where: { $0.rawValue == CFErrorGetCode(failure) })
       {
         throw failure
       }

@@ -1,6 +1,6 @@
 // Public manual-window equivalent of registerApp, adding the existing startup splash hold.
 import { Application, ViewController, Window, renderRoot } from "nitro-ui-renderer";
-import { App } from "./App";
+import { App } from "./root";
 Application.registerRoot((scene) => {
   const controller = new ViewController();
   let window: Window | undefined;

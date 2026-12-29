@@ -1,14 +1,10 @@
 "use client";
 
-import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import type { MouseEventHandler, ReactNode } from "react";
 import { Button } from "@pages/ui/components/button";
 import { Empty } from "@pages/ui/components/empty";
-import {
-  getAuthRecoveryAction,
-  getPathRecoveryAction,
-  type RouteRecoveryAction,
-} from "@lib/recovery";
+import type { RouteRecoveryAction } from "@lib/recovery";
 
 /** The single primary action on every error page: leave for the route's contextual recovery target. */
 export function RecoveryButton({
@@ -44,18 +40,4 @@ export function RecoverySurface({ children }: { children: ReactNode }) {
       <Empty size="page">{children}</Empty>
     </main>
   );
-}
-
-/**
- * Where an error or not-found page sends the user, read from the router: the action follows the
- * resolved auth state, or the failing area when the session lookup itself failed.
- */
-export function useRecoveryContext(): { recoveryAction: RouteRecoveryAction } {
-  const pathname = useLocation({ select: (location) => location.pathname });
-  // The failing route may not have a context at all (the session lookup that builds it failed).
-  const authState = useRouteContext({ strict: false, select: (context) => context?.authState });
-
-  return {
-    recoveryAction: getAuthRecoveryAction(authState) ?? getPathRecoveryAction(pathname),
-  };
 }

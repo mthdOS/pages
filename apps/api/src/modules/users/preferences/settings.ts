@@ -83,7 +83,7 @@ const CHOICES: { readonly [K in ChoiceKey]: Choice<K> } = {
   },
   inboxDefaultView: {
     values: ["my-feed", "explore", "saved", "recent"],
-    aliases: { inbox: "my-feed", today: "my-feed", unread: "my-feed" },
+    aliases: { all: "explore", inbox: "my-feed", today: "my-feed", unread: "my-feed" },
     message: "Unsupported inbox default view.",
     code: "USER_PREFERENCES_INVALID_INBOX_DEFAULT_VIEW",
   },
@@ -193,11 +193,13 @@ const sanitizePatch = Effect.fn("users.preferences.sanitize")(function* (
   }
 
   for (const key of CHOICE_KEYS) {
-    const value = input[key];
-    if (value === undefined) {
+    const received = input[key];
+    if (received === undefined) {
       continue;
     }
     const choice: Choice<ChoiceKey> = CHOICES[key];
+    // Clients built before the rename still send `all`.
+    const value = key === "inboxDefaultView" && received === "all" ? "explore" : received;
     const allowed: readonly unknown[] = choice.values;
     if (typeof value !== "string" || !allowed.includes(value)) {
       return yield* new BadRequest({ message: choice.message, code: choice.code });

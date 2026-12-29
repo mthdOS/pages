@@ -2,15 +2,16 @@
 
 import { Meter as MeterPrimitive } from "@base-ui/react/meter";
 import type React from "react";
+import { meterElement, indicatorClass, rootClass, trackClass } from "../effect/meter";
+import { bridge } from "../lib/toggle";
 import { cn } from "../lib/utils";
 
-export function Meter({
-  className,
-  children,
-  ...props
-}: MeterPrimitive.Root.Props): React.ReactElement {
+type MeterProps = MeterPrimitive.Root.Props;
+
+/** The Base UI meter bar: the server render, and every call the Effect element cannot carry. */
+function MeterReact({ className, children, ...props }: MeterProps): React.ReactElement {
   return (
-    <MeterPrimitive.Root className={cn("flex w-full flex-col gap-2", className)} {...props}>
+    <MeterPrimitive.Root className={rootClass(className)} {...props}>
       {children ? (
         children
       ) : (
@@ -21,6 +22,25 @@ export function Meter({
     </MeterPrimitive.Root>
   );
 }
+
+/**
+ * Meter. Renders the Effect UI component (`<pages-meter>`) after hydration when the call is the
+ * bare bar (`value`, `min`, `max`, string `className`, `aria-label`, no children). Any other prop,
+ * and every composed form (`MeterLabel`, `MeterValue`, custom track/indicator children, `render`,
+ * `ref`, `format`, `getAriaValueText`) renders the Base UI implementation.
+ */
+export const Meter = bridge<MeterProps>({
+  element: meterElement,
+  fallback: MeterReact,
+  forwarded: new Set(["className", "value", "min", "max", "aria-label"]),
+  properties: (props) => ({
+    value: props.value ?? 0,
+    min: props.min,
+    max: props.max,
+    className: props.className,
+    ariaLabel: props["aria-label"],
+  }),
+});
 
 export function MeterLabel({
   className,
@@ -40,11 +60,7 @@ export function MeterTrack({
   ...props
 }: MeterPrimitive.Track.Props): React.ReactElement {
   return (
-    <MeterPrimitive.Track
-      className={cn("block h-2 w-full overflow-hidden bg-input", className)}
-      data-slot="meter-track"
-      {...props}
-    />
+    <MeterPrimitive.Track className={trackClass(className)} data-slot="meter-track" {...props} />
   );
 }
 
@@ -54,7 +70,7 @@ export function MeterIndicator({
 }: MeterPrimitive.Indicator.Props): React.ReactElement {
   return (
     <MeterPrimitive.Indicator
-      className={cn("bg-primary transition-[width] duration-(--duration-layer-exit)", className)}
+      className={indicatorClass(className)}
       data-slot="meter-indicator"
       {...props}
     />
@@ -74,4 +90,4 @@ export function MeterValue({
   );
 }
 
-export { MeterPrimitive };
+export { MeterPrimitive, MeterReact };

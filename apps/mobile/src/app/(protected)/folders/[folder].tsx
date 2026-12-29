@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from "@lib/navigation";
-import { FolderScreen } from "@modules/feeds/folder-screen";
+import { FolderScreen } from "@features/feeds/views/folder";
 export default function FolderRoute() {
   const { folder } = useLocalSearchParams<{ folder: string }>();
   return (

@@ -1,6 +1,6 @@
 import { useColorScheme, View } from "nitro-ui-renderer";
 import { Text } from "@ui/text";
-import { SettingsDetailToolbar } from "@modules/settings/components/detail-toolbar";
+import { SettingsDetailToolbar } from "@features/settings/components/toolbar";
 import { FONT_STYLES } from "@/theme/fonts";
 import { getMobileSurfaceTheme } from "@/theme/surfaces";
 

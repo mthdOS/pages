@@ -3,7 +3,6 @@ import { Text } from "@ui/text";
 import { Pressable } from "@ui/pressable";
 import { router } from "@lib/navigation";
 import { FONT_STYLES } from "@/theme/fonts";
-import { mobileColors } from "@/theme/colors";
 import { getMobileSurfaceTheme } from "@/theme/surfaces";
 export default function NotFoundScreen() {
   const theme = getMobileSurfaceTheme(useColorScheme());
@@ -21,7 +20,7 @@ export default function NotFoundScreen() {
         onPress={() => router.push("/")}
         layout={{ marginTop: 12 }}
       >
-        <Text {...FONT_STYLES.bodyMedium} color={mobileColors.matcha}>
+        <Text {...FONT_STYLES.bodyMedium} color={theme.matchaText}>
           Go home
         </Text>
       </Pressable>

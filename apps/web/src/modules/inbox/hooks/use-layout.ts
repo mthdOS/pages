@@ -2,7 +2,7 @@
 
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useMediaQuery } from "@pages/ui/hooks/use-media-query";
+import { useMediaQuery } from "@pages/ui/hooks/use-media";
 import type { InboxMarkReadBehaviorDto } from "@pages/reader/schemas";
 import type { InboxPreferences } from "./use-preferences";
 import { getInboxItemIdFromSlug } from "@modules/articles/lib/slug";

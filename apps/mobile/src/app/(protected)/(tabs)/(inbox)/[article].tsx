@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "@lib/navigation";
-import { ReaderScreen } from "@/modules/reader/screen";
+import { ReaderScreen } from "@/features/reader/views/reader";
 
 export default function ArticleRoute() {
   const { article } = useLocalSearchParams<{ article: string }>();
