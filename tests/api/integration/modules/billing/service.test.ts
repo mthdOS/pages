@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { Effect, Layer } from "effect";
+import { entitlementsCacheKey } from "@adapters/redis/entitlements";
 import {
   Billing,
   ENTITLEMENTS_FRESH_MS,
   currentEntitlements,
-  entitlementsCacheKey,
   requirePlan,
   type LoadSubscriptions,
 } from "@modules/billing/service";

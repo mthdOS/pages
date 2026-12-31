@@ -3,6 +3,7 @@ import { PolarClientError } from "@polar-sh/sdk";
 import { createPolarCore } from "@polar-sh/sdk/2026-10";
 import { getStateExternalCustomers } from "@polar-sh/sdk/2026-10/services/customers";
 import { AppLogger } from "@adapters/logger/service";
+import { entitlementsCacheKey, forgetEntitlements } from "@adapters/redis/entitlements";
 import { Redis } from "@adapters/redis/service";
 import { AppConfig } from "@config/env/service";
 import { Forbidden, UpstreamError } from "@shared/effect/errors";
@@ -21,10 +22,6 @@ export const ENTITLEMENTS_FRESH_MS = 5 * 60 * 1000;
 /** A stale plan is kept this long to answer while Polar is unreachable. */
 const ENTITLEMENTS_KEEP_SECONDS = 7 * 24 * 60 * 60;
 
-export function entitlementsCacheKey(userId: string): string {
-  return `billing:entitlements:v1:${userId}`;
-}
-
 type CachedEntitlements = { entitlements: BillingEntitlementsDto; fetchedAt: number };
 
 /**
@@ -40,12 +37,6 @@ export type BillingShape = {
   /** Drop the cached plan so the next read asks Polar. Best effort. */
   readonly forget: (userId: string) => Effect.Effect<void>;
 };
-
-/** Drop a user's cached plan. Used by billing webhooks, which only have Redis to hand. */
-export const forgetEntitlements = (userId: string): Effect.Effect<void, never, Redis> =>
-  Redis.use((redis) =>
-    redis.use("billing.entitlements.forget", (client) => client.del(entitlementsCacheKey(userId))),
-  ).pipe(Effect.asVoid, Effect.ignore);
 
 function parseCached(raw: string | null): CachedEntitlements | null {
   if (!raw) {

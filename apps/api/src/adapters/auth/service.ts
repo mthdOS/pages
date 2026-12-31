@@ -4,8 +4,8 @@ import { APIError } from "better-auth/api";
 import { Db } from "@adapters/db/service";
 import { AppLogger } from "@adapters/logger/service";
 import { AppConfig } from "@config/env/service";
+import { forgetEntitlements } from "@adapters/redis/entitlements";
 import { Redis } from "@adapters/redis/service";
-import { forgetEntitlements } from "@modules/billing/service";
 import {
   ConfigError,
   Forbidden,
