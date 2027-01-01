@@ -52,7 +52,7 @@ The organization can run 20 jobs at once across its repositories, so a job may w
 | `web-tests`         | Web integration tests under `tests/web`.                                                           | `bun run ci:test:web`                                                              |
 | `api-tests`         | API integration tests under `tests/api`.                                                           | `bun run ci:test:api`                                                              |
 | `build-web`         | Web and www builds, breakpoint CSS check, bundle budget.                                           | `bun run ci:build:web`                                                             |
-| `build-mobile`      | Expo export (iOS on PRs, all platforms on `main`).                                                 | `bun run ci:build:mobile` (`MOBILE_PLATFORM=all` for every platform)               |
+| `build-mobile`      | Expo export (iOS on PRs, iOS and Android on `main`).                                               | `bun run ci:build:mobile` (`MOBILE_PLATFORM=all` for every platform)               |
 | `docker-build`      | Local API and Web image build smoke.                                                               | `bun run ci:docker:build`                                                          |
 | `catalog-typecheck` | Catalog dependency sync and `ty` typecheck.                                                        | `bun run --cwd packages/catalog setup && bun run --cwd packages/catalog typecheck` |
 
