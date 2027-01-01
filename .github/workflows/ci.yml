@@ -151,6 +151,11 @@ jobs:
     # Expo's Hermes compiler has no ARM build for Linux.
     runs-on: ubuntu-24.04
     timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        # Metro bundles Android from the same sources, so a pull request exports iOS alone.
+        platform: ${{ fromJSON(github.event_name == 'push' && '["ios", "android"]' || '["ios"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -159,10 +164,9 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      # Metro bundles Android from the same sources, so a pull request exports iOS alone.
       - run: bun run ci:build:mobile
         env:
-          MOBILE_PLATFORM: ${{ github.event_name == 'push' && 'all' || 'ios' }}
+          MOBILE_PLATFORM: ${{ matrix.platform }}
 
   docker-build:
     needs: changes
