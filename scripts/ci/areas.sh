@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints `<area>=true|false` for every optional job of .avrea/workflows/ci.yml, from the files that
+# Prints `<area>=true|false` for every optional job of .github/workflows/ci.yml, from the files that
 # HEAD changes against its first parent (on a pull request HEAD is the merge into main).
 # With FULL_RUN=true every area is on.
 #
@@ -10,10 +10,11 @@ set -euo pipefail
 changed="$(git diff --no-renames --name-only HEAD^1 HEAD)"
 printf 'Changed files:\n%s\n' "$changed" >&2
 
-# No build or test reads documentation or agent notes.
-files="$(grep -vE '^(docs|\.agents|\.pi|\.github)/|\.md$' <<<"$changed" || true)"
+# No build or test reads documentation, agent notes or the other workflows.
+files="$(grep -vE '^(docs|\.agents|\.pi)/|\.md$|^\.github/' <<<"$changed" || true)"
+grep -qx '\.github/workflows/ci\.yml' <<<"$changed" && files+=$'\n.github/workflows/ci.yml'
 # The gate itself, and what decides which tools and dependencies every job gets.
-shared='^(\.avrea/|scripts/ci/areas\.sh$|\.bun-version$|bun\.lock$|package\.json$|turbo\.json$)'
+shared='^(\.github/workflows/ci\.yml$|scripts/ci/areas\.sh$|\.bun-version$|bun\.lock$|package\.json$|turbo\.json$)'
 
 touches() { grep -qE "$shared|$1" <<<"$files"; }
 touches_outside() { [ -n "$files" ] && grep -qvE "$1" <<<"$files"; }
