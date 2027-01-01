@@ -7,7 +7,7 @@
 # someone shows it is irrelevant. The other areas name the paths they need.
 set -euo pipefail
 
-changed="$(git diff --no-renames --name-only HEAD^1 HEAD)"
+changed="$(git diff --no-renames --name-only HEAD^2~1 HEAD^2)"
 printf 'Changed files:\n%s\n' "$changed" >&2
 
 # No build or test reads documentation or agent notes.
