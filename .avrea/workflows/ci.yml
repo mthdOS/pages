@@ -1,0 +1,191 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: avrea-ubuntu-24.04-1-vcpu
+    timeout-minutes: 2
+    outputs:
+      web-tests: ${{ steps.areas.outputs.web-tests }}
+      api-tests: ${{ steps.areas.outputs.api-tests }}
+      build-web: ${{ steps.areas.outputs.build-web }}
+      build-mobile: ${{ steps.areas.outputs.build-mobile }}
+      docker: ${{ steps.areas.outputs.docker }}
+      catalog: ${{ steps.areas.outputs.catalog }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: areas
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "web-tests=true" >> "$GITHUB_OUTPUT"
+          echo "api-tests=true" >> "$GITHUB_OUTPUT"
+          echo "build-web=true" >> "$GITHUB_OUTPUT"
+          echo "build-mobile=true" >> "$GITHUB_OUTPUT"
+          echo "docker=true" >> "$GITHUB_OUTPUT"
+          echo "catalog=true" >> "$GITHUB_OUTPUT"
+          git log --format='%H %P %s' -2; git diff --name-only HEAD^1 HEAD | head -30
+
+  static-quality:
+    runs-on: avrea-ubuntu-24.04-4-vcpu-8gb
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: |
+          env | grep -iE '^(turbo|npm_config|bun)' | sed 's/TOKEN=.*/TOKEN=/'
+          bun run check:env
+          bun run check:env --range origin/main..HEAD
+      - run: bun scripts/ci/prepare-env.ts
+      - run: time bun run fmt:check
+      - run: time bun run lint
+      - run: time bun run check:boundaries
+      - run: time bun run typecheck:app
+      - run: time bun scripts/ci/drizzle-drift.ts
+
+  web-tests:
+    needs: changes
+    if: needs.changes.outputs.web-tests == 'true'
+    runs-on: avrea-ubuntu-24.04-16-vcpu
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run ci:test:web
+      - name: EXPERIMENT threads
+        run: bun run ci:test:web --pool=threads
+      - name: EXPERIMENT compile cache
+        run: |
+          export NODE_COMPILE_CACHE=$RUNNER_TEMP/ncc
+          bun run ci:test:web | tail -8
+          du -sh $NODE_COMPILE_CACHE
+          bun run ci:test:web | tail -8
+
+  api-tests:
+    needs: changes
+    if: needs.changes.outputs.api-tests == 'true'
+    runs-on: avrea-ubuntu-24.04-4-vcpu-8gb
+    timeout-minutes: 8
+    steps: &api
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - id: encoder
+        uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1
+        with:
+          path: packages/ingest/encoders/dist
+          key: encoder-v1-${{ hashFiles('packages/ingest/encoders/**') }}
+      - if: steps.encoder.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
+          RUSTUP_TOOLCHAIN=1.99.1 bun run --cwd packages/ingest embeddings:build
+      - run: bun run ci:test:api --parallel
+
+  build-web:
+    needs: changes
+    if: needs.changes.outputs.build-web == 'true'
+    runs-on: avrea-ubuntu-24.04-2-vcpu
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - id: encoder
+        uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1
+        with:
+          path: packages/ingest/encoders/dist
+          key: encoder-v1-${{ hashFiles('packages/ingest/encoders/**') }}
+      - if: steps.encoder.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
+          RUSTUP_TOOLCHAIN=1.99.1 bun run --cwd packages/ingest embeddings:build
+      - run: bun run ci:build:web
+
+  build-mobile:
+    needs: changes
+    if: needs.changes.outputs.build-mobile == 'true'
+    runs-on: avrea-ubuntu-24.04-4-vcpu
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run ci:build:mobile
+      - run: ls -la /tmp | head -40; du -sh /tmp/metro-* || true
+      - name: EXPERIMENT warm export
+        run: bun run ci:build:mobile | tail -5
+
+  docker-build:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: avrea-ubuntu-24.04-2-vcpu
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          cache-from: type=gha,url_v2=https://cache.avrea.com/,scope=${{ matrix.app }}
+          cache-to: type=gha,url_v2=https://cache.avrea.com/,mode=max,scope=${{ matrix.app }}
+
+  catalog-typecheck:
+    needs: changes
+    if: needs.changes.outputs.catalog == 'true'
+    runs-on: avrea-ubuntu-24.04-2-vcpu
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun run --cwd packages/catalog setup
+      - run: bun run --cwd packages/catalog typecheck
