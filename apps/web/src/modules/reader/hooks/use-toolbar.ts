@@ -112,3 +112,5 @@ export function useReaderToolbar({
     },
   };
 }
+
+// Measures a run that changes one web file.
