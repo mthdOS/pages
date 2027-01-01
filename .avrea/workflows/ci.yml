@@ -22,7 +22,6 @@ permissions:
   contents: read
 
 env:
-  TURBO_FORCE: "true"
   # The Rust release in apps/api/Dockerfile.
   RUST_VERSION: 1.99.1
 
@@ -101,7 +100,7 @@ jobs:
         uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1
         with:
           path: packages/ingest/encoders/dist
-          key: encoder-cold1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
+          key: encoder-v1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
       - name: Compile the embedding model
         if: steps.encoder.outputs.cache-hit != 'true'
         run: |
@@ -127,7 +126,7 @@ jobs:
         uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1
         with:
           path: packages/ingest/encoders/dist
-          key: encoder-cold1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
+          key: encoder-v1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
       - name: Compile the embedding model
         if: steps.encoder.outputs.cache-hit != 'true'
         run: |
@@ -152,7 +151,7 @@ jobs:
       # Metro bundles Android from the same sources, so a pull request exports iOS alone.
       - run: bun run ci:build:mobile
         env:
-          MOBILE_PLATFORM: ${{ github.event_name == 'push' && 'all' || 'all' }}
+          MOBILE_PLATFORM: ${{ github.event_name == 'push' && 'all' || 'ios' }}
 
   docker-build:
     needs: changes
@@ -174,8 +173,8 @@ jobs:
           context: .
           file: apps/${{ matrix.app }}/Dockerfile
           build-args: BUN_VERSION=${{ steps.bun.outputs.version }}
-          cache-from: type=gha,url_v2=https://cache.avrea.com/,scope=cold1-${{ matrix.app }}
-          cache-to: type=gha,url_v2=https://cache.avrea.com/,mode=max,scope=cold1-${{ matrix.app }}
+          cache-from: type=gha,url_v2=https://cache.avrea.com/,scope=${{ matrix.app }}
+          cache-to: type=gha,url_v2=https://cache.avrea.com/,mode=max,scope=${{ matrix.app }}
 
   catalog-typecheck:
     needs: changes
