@@ -1,13 +1,13 @@
 # CI/CD
 
-Kyomi's PR and `main` CI runs on [Avrea CI](https://docs.avrea.com/avrea-ci/), which uses GitHub Actions syntax and schedules the workflows in `.avrea/workflows/` itself. GitHub Actions keeps only the react-doctor PR comment: posting it needs a GitHub token that can write, and Avrea has none.
+Kyomi's PR and `main` CI runs on GitHub Actions. Its standard runners are free because this repository is public. Larger runners are not free, so the jobs don't use them.
 
 ## Pipelines
 
-| Where          | File                      | Trigger                                                    | Purpose                        |
-| -------------- | ------------------------- | ---------------------------------------------------------- | ------------------------------ |
-| Avrea CI       | `.avrea/workflows/ci.yml` | Every pull request and push to `main`                      | The monorepo quality gate.     |
-| GitHub Actions | `rd.check.yml`            | Pull requests and `main`, except docs/catalog-only changes | react-doctor report on the PR. |
+| File           | Trigger                                                    | Purpose                        |
+| -------------- | ---------------------------------------------------------- | ------------------------------ |
+| `ci.yml`       | Every pull request and push to `main`                      | The monorepo quality gate.     |
+| `rd.check.yml` | Pull requests and `main`, except docs/catalog-only changes | react-doctor report on the PR. |
 
 ## What runs for a change
 
@@ -23,18 +23,17 @@ On `main` every job runs. On a pull request the `changes` job runs `scripts/ci/a
 | `docker-build`      | A Dockerfile, `.dockerignore`, a workspace `package.json` or the encoder sources.                                              |
 | `catalog-typecheck` | `packages/catalog`.                                                                                                            |
 
-Changes to `.avrea/`, `bun.lock`, the root `package.json`, `turbo.json` or `.bun-version` turn on every job. Docs, Markdown, `.agents/`, `.pi/` and `.github/` turn on none of the optional ones.
+Changes to `.github/workflows/ci.yml`, `bun.lock`, the root `package.json`, `turbo.json` or `.bun-version` turn on every job. Docs, Markdown, `.agents/`, `.pi/` and the rest of `.github/` turn on none of the optional ones.
 
 When a test starts to read files from a path its job ignores, update `scripts/ci/areas.sh` in the same change.
 
 ## Required Branch Check
 
-Avrea reports the whole workflow as one check named `ci`. Use it as the single required check. It is reported on every pull request: jobs that are not needed are skipped inside the workflow, and the workflow has no path filter. It fails when any job fails.
+The last job, `ci`, waits for all the others and fails when one of them failed or was cancelled. Use it as the single required check. It is reported on every pull request: jobs that are not needed are skipped, and the workflow has no path filter.
 
 ## Caches
 
-- Bun, Cargo and PyPI downloads come from mirrors beside the runners, so no package store is archived.
-- Turbo uses Avrea's remote cache, shared by all branches: packages whose inputs did not change replay their format, lint, typecheck and build results.
+- Turbo's local cache is kept per job between runs: packages whose inputs did not change replay their format, lint, typecheck and build results.
 - `packages/ingest/encoders/dist` is cached by the encoder sources and the Rust version. Rust is installed only when they change.
 - Docker layers are cached per image.
 
@@ -44,7 +43,7 @@ A pull request reads what `main` and its own earlier runs saved, never another p
 
 Each job has a `timeout-minutes` of two to three times its normal duration. When a job gets close to it, make the job faster; only a maintainer may raise it.
 
-The organization can use 64 vCPUs at once across its repositories, so a job may wait for capacity before it starts. The gate itself uses at most 32.
+The organization can run 20 jobs at once across its repositories, so a job may wait before it starts.
 
 ## Job Ownership
 

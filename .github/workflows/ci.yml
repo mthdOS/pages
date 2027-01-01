@@ -1,6 +1,5 @@
-# The gate for pull requests and `main`, run by Avrea CI (https://docs.avrea.com/avrea-ci/), not by
-# GitHub Actions. Avrea reports the whole workflow as one check, `ci`, which must exist on every
-# pull request: jobs are skipped inside it, and the workflow itself has no path filter.
+# The gate for pull requests and `main`. The job `ci` at the end is the one required check, which
+# must exist on every pull request: jobs are skipped one by one, and the workflow has no path filter.
 # What each job covers and how to run it locally: docs/ci-cd.md.
 #
 # `timeout-minutes` is a hard limit of two to three times a normal run. Make a job faster instead of
@@ -28,7 +27,7 @@ env:
 jobs:
   # Decides which of the jobs below a pull request needs. On `main` all of them run.
   changes:
-    runs-on: avrea-ubuntu-24.04-1-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 1
     outputs:
       web-tests: ${{ steps.areas.outputs.web-tests }}
@@ -40,8 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Avrea's Git mirror serves depth 1 or everything; other depths fail.
-          fetch-depth: 0
+          # The merge commit and its parents.
+          fetch-depth: 2
           persist-credentials: false
       - id: areas
         env:
@@ -49,9 +48,9 @@ jobs:
         run: bash scripts/ci/areas.sh >> "$GITHUB_OUTPUT"
 
   # Always runs in full: an env file can be tracked anywhere, docs included, so no path may skip the
-  # secret scan, and Turbo's remote cache replays the checks of packages that did not change.
+  # secret scan, and Turbo's cache replays the checks of packages that did not change.
   static-quality:
-    runs-on: avrea-ubuntu-24.04-4-vcpu-8gb
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,6 +61,11 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-v1-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-v1-${{ github.job }}-
       - name: Env files added by this branch's commits hold no plaintext
         run: bun run check:env --range origin/main..HEAD
       - name: Env files, format, lint, boundaries, typecheck, Drizzle drift
@@ -70,7 +74,7 @@ jobs:
   web-tests:
     needs: changes
     if: needs.changes.outputs.web-tests == 'true'
-    runs-on: avrea-ubuntu-24.04-8-vcpu-16gb
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,7 +90,7 @@ jobs:
   api-tests:
     needs: changes
     if: needs.changes.outputs.api-tests == 'true'
-    runs-on: avrea-ubuntu-24.04-4-vcpu-8gb
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,7 +101,7 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - id: encoder
-        uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/ingest/encoders/dist
           key: encoder-v1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
@@ -111,7 +115,7 @@ jobs:
   build-web:
     needs: changes
     if: needs.changes.outputs.build-web == 'true'
-    runs-on: avrea-ubuntu-24.04-2-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -123,7 +127,7 @@ jobs:
       - run: bun install --frozen-lockfile
       # Turbo builds @kyomi/ingest, and with it the embedding model, before the web app.
       - id: encoder
-        uses: avrea-com/cache@d4db4f4d36c12c3aae0b682b715927e181b44226 # v1
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: packages/ingest/encoders/dist
           key: encoder-v1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
@@ -132,13 +136,18 @@ jobs:
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
           RUSTUP_TOOLCHAIN="$RUST_VERSION" bun run --cwd packages/ingest embeddings:build
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-v1-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-v1-${{ github.job }}-
       - name: Build web and www, check breakpoints and bundle size
         run: bun run ci:build:web
 
   build-mobile:
     needs: changes
     if: needs.changes.outputs.build-mobile == 'true'
-    runs-on: avrea-ubuntu-24.04-8-vcpu-16gb
+    runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -156,7 +165,7 @@ jobs:
   docker-build:
     needs: changes
     if: needs.changes.outputs.docker == 'true'
-    runs-on: avrea-ubuntu-24.04-2-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 4
     strategy:
       matrix:
@@ -173,13 +182,13 @@ jobs:
           context: .
           file: apps/${{ matrix.app }}/Dockerfile
           build-args: BUN_VERSION=${{ steps.bun.outputs.version }}
-          cache-from: type=gha,url_v2=https://cache.avrea.com/,scope=${{ matrix.app }}
-          cache-to: type=gha,url_v2=https://cache.avrea.com/,mode=max,scope=${{ matrix.app }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   catalog-typecheck:
     needs: changes
     if: needs.changes.outputs.catalog == 'true'
-    runs-on: avrea-ubuntu-24.04-2-vcpu
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -194,3 +203,16 @@ jobs:
           bun-version-file: .bun-version
       - run: bun run --cwd packages/catalog setup
       - run: bun run --cwd packages/catalog typecheck
+
+  # The one required check. A skipped job was not needed; anything else that did not pass fails it.
+  ci:
+    if: always()
+    needs: [changes, static-quality, web-tests, api-tests, build-web, build-mobile, docker-build, catalog-typecheck]
+    runs-on: ubuntu-slim
+    timeout-minutes: 1
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case "$RESULTS" in *failure* | *cancelled*) exit 1 ;; esac

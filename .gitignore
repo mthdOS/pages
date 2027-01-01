@@ -7,11 +7,10 @@ packages/*/bun.lock
 tests/bun.lock
 
 # Dot files and folders: only what contributors need is tracked (.agents, .github, .husky,
-# .avrea, .bun-version, .dockerignore, .oxfmtrc.json, .oxlintrc.json). Everything else
+# .bun-version, .dockerignore, .oxfmtrc.json, .oxlintrc.json). Everything else
 # starting with a dot is local, so new tools and caches need no entry here.
 .*
 !.agents/
-!.avrea/
 !.dockerignore
 !.github/
 !.gitignore
