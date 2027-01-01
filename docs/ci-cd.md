@@ -35,7 +35,6 @@ The last job, `ci`, waits for all the others and fails when one of them failed o
 
 - Turbo's local cache is kept per job between runs: packages whose inputs did not change replay their format, lint, typecheck and build results.
 - `packages/ingest/encoders/dist` is cached by the encoder sources and the Rust version. Rust is installed only when they change.
-- Docker layers are cached per image.
 
 A pull request reads what `main` and its own earlier runs saved, never another pull request's caches.
 
