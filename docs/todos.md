@@ -34,5 +34,3 @@ Deferred work captured with enough context to pick up later. Add new entries at 
   Decide the runner (Playwright is the most common fit for a TanStack Start/Vite app) and where its
   config/tests live (likely a new `tests/web/e2e` or similar, sibling to `tests/web/integration`) as
   part of scoping it, rather than assuming Playwright specifically.
-
-<!-- measures a docs-only run -->
