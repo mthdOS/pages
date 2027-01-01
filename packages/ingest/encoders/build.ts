@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,7 @@ const readStamp = () => readFile(stamp, "utf8").catch(() => undefined);
 const inputs = await hashInputs();
 
 // An artifact restored from CI's cache or left by an earlier build needs neither cargo nor Rust.
-if ((await Bun.file(artifact).exists()) && (await readStamp()) === inputs) {
+if (existsSync(artifact) && (await readStamp()) === inputs) {
   console.log("kyomi_encoders.wasm is up to date.");
   process.exit(0);
 }

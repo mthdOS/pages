@@ -26,19 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - id: areas
         env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          echo "web-tests=true" >> "$GITHUB_OUTPUT"
-          echo "api-tests=true" >> "$GITHUB_OUTPUT"
-          echo "build-web=true" >> "$GITHUB_OUTPUT"
-          echo "build-mobile=true" >> "$GITHUB_OUTPUT"
-          echo "docker=true" >> "$GITHUB_OUTPUT"
-          echo "catalog=true" >> "$GITHUB_OUTPUT"
-          git log --format='%H %P %s' -2; git diff --name-only HEAD^1 HEAD | head -30
+          FULL_RUN: ${{ github.event_name == 'push' }}
+        run: bash scripts/ci/areas.sh >> "$GITHUB_OUTPUT"
 
   static-quality:
     runs-on: avrea-ubuntu-24.04-4-vcpu-8gb
