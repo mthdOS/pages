@@ -4,7 +4,7 @@
 #
 # `timeout-minutes` is a hard limit of two to three times a normal run. Make a job faster instead of
 # raising it; only a maintainer may.
-# The heaviest jobs run on ARM machines, which are as free as the x86 ones and faster at them.
+# The test jobs run on ARM machines, which are as free as the x86 ones and faster at them.
 # Actions run from a full commit SHA, because a tag can be moved to different code. Update the SHA
 # and its comment together.
 name: ci
@@ -148,7 +148,8 @@ jobs:
   build-mobile:
     needs: changes
     if: needs.changes.outputs.build-mobile == 'true'
-    runs-on: ubuntu-24.04-arm
+    # Expo's Hermes compiler has no ARM build for Linux.
+    runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
