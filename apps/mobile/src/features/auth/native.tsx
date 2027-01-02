@@ -137,10 +137,10 @@ export function EmailScreenIOS({ images }: { images: NativeAuthImages }) {
   const dismiss = useCallback(() => router.back(), []);
   const controller = useEmailNativeController(host, true, dismiss);
   const navigation = useNavigation();
-  useEffect(
-    () => navigation.addListener("beforeRemove", controller.auth.handleWillDismiss),
-    [navigation, controller.auth.handleWillDismiss],
-  );
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("beforeRemove", controller.auth.handleWillDismiss);
+    return unsubscribe;
+  }, [navigation, controller.auth.handleWillDismiss]);
   return (
     <AuthNativeHost
       ref={host}

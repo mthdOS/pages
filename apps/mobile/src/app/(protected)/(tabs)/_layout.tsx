@@ -77,6 +77,7 @@ function TabsNavigator(props: Props) {
   const [loaded, setLoaded] = useState([state.routes[state.index]!.key]);
   const focusedKey = state.routes[state.index]!.key;
   if (!loaded.includes(focusedKey)) setLoaded([...loaded, focusedKey]);
+  const mounted = new Set(loaded);
   return render(
     <View layout={{ flex: 1 }} style={{ background: theme.secondary }}>
       {/* Tab screens sit in a window that ends above the bar's tray, its lower corners rounded out
@@ -98,7 +99,7 @@ function TabsNavigator(props: Props) {
         }}
       >
         {state.routes.map((route) =>
-          loaded.includes(route.key) || route.key === focusedKey ? (
+          mounted.has(route.key) || route.key === focusedKey ? (
             <Scene key={route.key} focused={route.key === focusedKey}>
               {descriptors[route.key]!.render()}
             </Scene>

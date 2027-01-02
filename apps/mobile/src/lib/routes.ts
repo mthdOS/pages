@@ -103,16 +103,17 @@ function nestedPayload(
   routes: RouteNode[],
   index: number,
 ): { name: string; params: Record<string, unknown> } {
-  const root: { screen?: string; params: Record<string, unknown> } = { params: {} };
-  let payload: Record<string, any> = root,
+  type Payload = { screen?: string; params: Record<string, unknown> };
+  const root: Payload = { params: {} };
+  let payload = root,
     params = payload.params;
   for (const route of routes.slice(index)) {
     Object.assign(params, { ...payload.params, ...route.params });
     payload.screen = route.name;
     payload.params = { ...params };
     delete payload.params.screen;
-    payload = payload.params;
-    params = payload;
+    payload = payload.params as Payload;
+    params = payload as unknown as Record<string, unknown>;
   }
   return { name: root.screen!, params: root.params };
 }

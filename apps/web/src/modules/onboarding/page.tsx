@@ -14,7 +14,8 @@ import { cn } from "@mthd/compose/lib/utils";
 import { modelLanguage } from "@pages/reader/schemas/translation";
 import { getErrorStatus } from "@lib/status";
 import { AccountHeader } from "@modules/auth/components/account-header";
-import { BundleChoices, resolveBundles } from "./components/bundle-choices";
+import { BundleChoices } from "./components/bundle-choices";
+import { resolveBundles } from "./lib/bundles";
 import { OnboardingField } from "./components/fields";
 import { getOnboarding, saveOnboardingStep } from "./lib/api";
 import {

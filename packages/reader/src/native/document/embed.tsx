@@ -1,7 +1,7 @@
 import { LongPressGestureRecognizer, GestureRecognizerState, View } from "nitro-ui-renderer";
 import { Pressable } from "@pages/ui/native/pressable";
 import { RichText } from "./rich-text";
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useLayoutEffect } from "react";
 import type { ReaderBlock, ReaderImage } from "../../core/document";
 import { useReaderNative } from "./context";
 
@@ -20,7 +20,9 @@ function CardFrame({
 }) {
   const { host, theme } = useReaderNative();
   const share = useRef(() => host.shareUrl?.(url));
-  share.current = () => host.shareUrl?.(url);
+  useLayoutEffect(() => {
+    share.current = () => host.shareUrl?.(url);
+  }, [host, url]);
   const hold = useMemo(() => {
     const recognizer = new LongPressGestureRecognizer();
     recognizer.minimumPressDuration = 0.5;

@@ -106,12 +106,15 @@ export function CodeBlockView({ block }: { readonly block: CodeBlock }) {
     });
     return out;
   }, [lines, theme.colors.highlight]);
-  const typography = {
-    color: theme.colors.foreground,
-    fontFamily: theme.fonts.mono,
-    fontSize,
-    lineHeight: fontSize * 1.55,
-  };
+  const typography = useMemo(
+    () => ({
+      color: theme.colors.foreground,
+      fontFamily: theme.fonts.mono,
+      fontSize,
+      lineHeight: fontSize * 1.55,
+    }),
+    [theme.colors.foreground, theme.fonts.mono, fontSize],
+  );
   const width = useMemo(
     () => measureRichContentWidth(content, typography, native) + 24,
     [content, typography, native],

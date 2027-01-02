@@ -1,4 +1,4 @@
-import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
+import { resolveBundles } from "../lib/bundles";
 import type { OnboardingBundle } from "../lib/schema";
 import { Item } from "@mthd/compose/item";
 import { usePretext, usePretextLayout } from "@mthd/compose/hooks/use-pretext";
@@ -13,19 +13,6 @@ const lineHeight = 16;
 
 const triggerClassName =
   "bundle-trigger flex w-full items-center justify-between gap-3 ps-3 pe-2 text-start text-sm leading-4 font-medium text-foreground";
-
-/**
- * The bundles to show: the server's list (generated from the catalog and ranked by the encoder)
- * when it sent one, otherwise the curated interest mapping.
- */
-export function resolveBundles(
-  interests: readonly string[],
-  recommendedBundles?: readonly OnboardingBundle[],
-): readonly OnboardingBundle[] {
-  return recommendedBundles && recommendedBundles.length > 0
-    ? recommendedBundles
-    : recommendStarterBundles(interests);
-}
 
 export function BundleChoices({
   interests,

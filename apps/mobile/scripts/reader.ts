@@ -62,9 +62,15 @@ if (!result.success) {
 let js = "",
   css = "";
 const assets = [];
-for (const out of result.outputs) {
-  if (out.type.includes("javascript")) js += await out.text();
-  else if (out.type.includes("css")) css += await out.text();
+const texts = await Promise.all(
+  result.outputs.map(async (out) => ({
+    out,
+    text: /javascript|css/.test(out.type) ? await out.text() : "",
+  })),
+);
+for (const { out, text } of texts) {
+  if (out.type.includes("javascript")) js += text;
+  else if (out.type.includes("css")) css += text;
   else assets.push({ path: out.path, type: out.type });
 }
 if (assets.length) throw new Error("Unexpected external reader assets: " + JSON.stringify(assets));
@@ -83,8 +89,14 @@ const fonts = [
     400,
   ],
 ] as const;
-for (const [family, path, weight] of fonts) {
-  const data = await readFile(Bun.resolveSync(path, mobile));
+const faces = await Promise.all(
+  fonts.map(async ([family, path, weight]) => ({
+    family,
+    weight,
+    data: await readFile(Bun.resolveSync(path, mobile)),
+  })),
+);
+for (const { family, weight, data } of faces) {
   css += `@font-face{font-family:${JSON.stringify(family)};font-weight:${weight};font-style:normal;font-display:swap;src:url(data:font/ttf;base64,${data.toString("base64")}) format('truetype')}`;
 }
 css += "html,body,#root{margin:0;width:100%;min-width:0}";

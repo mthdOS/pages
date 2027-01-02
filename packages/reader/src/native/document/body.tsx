@@ -14,6 +14,7 @@ import {
   useMemo,
   useRef,
   type ReactElement,
+  useLayoutEffect,
 } from "react";
 import type { ReaderDocument } from "../../core/document";
 import { BlockView } from "./blocks";
@@ -116,7 +117,9 @@ export const NativeDocumentBody = forwardRef<NativeDocumentBodyHandle, NativeDoc
       [theme, host, scrollToAnchor, plan],
     );
     const latest = useRef({ tracking, onScrollIndexChange, reveal, initialProgress });
-    latest.current = { tracking, onScrollIndexChange, reveal, initialProgress };
+    useLayoutEffect(() => {
+      latest.current = { tracking, onScrollIndexChange, reveal, initialProgress };
+    });
     useEffect(() => {
       const view = container.current;
       if (!view) return;

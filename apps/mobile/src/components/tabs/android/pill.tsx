@@ -31,12 +31,14 @@ export function TabBarPill({
 }: Props) {
   const offset = (index: number) =>
     m.ICON_PADDING + (index < 2 ? index * m.REGULAR_TAB_WIDTH : 2 * m.REGULAR_TAB_WIDTH);
-  const indicatorX = useScalarMotion(offset(activeTab)),
-    indicatorWidth = useScalarMotion(m.TAB_WIDTHS[activeTab] ?? m.REGULAR_TAB_WIDTH);
+  const targetX = offset(activeTab),
+    targetWidth = m.TAB_WIDTHS[activeTab] ?? m.REGULAR_TAB_WIDTH;
+  const indicatorX = useScalarMotion(targetX),
+    indicatorWidth = useScalarMotion(targetWidth);
   useEffect(() => {
-    indicatorX.spring(offset(activeTab), SPRING_BOUNCY);
-    indicatorWidth.spring(m.TAB_WIDTHS[activeTab] ?? m.REGULAR_TAB_WIDTH, SPRING_BOUNCY);
-  }, [activeTab, m.REGULAR_TAB_WIDTH]);
+    indicatorX.spring(targetX, SPRING_BOUNCY);
+    indicatorWidth.spring(targetWidth, SPRING_BOUNCY);
+  }, [targetX, targetWidth, indicatorX.spring, indicatorWidth.spring]);
   const hidden = sp > 0.05;
   return (
     <Pressable

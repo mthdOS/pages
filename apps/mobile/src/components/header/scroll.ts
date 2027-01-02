@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 /** App-owned native scroll offset. Native scroll observers supply values; this does not emulate worklets. */
 export type ScrollState = {
@@ -26,7 +26,8 @@ export function createScrollState(initial = 0): ScrollState {
   };
 }
 export function useScrollState(initial = 0): ScrollState {
-  return useMemo(() => createScrollState(initial), []);
+  // `initial` seeds the store once; later values are ignored, as with `useState`.
+  return useState(() => createScrollState(initial))[0];
 }
 export function useScrollOffset(scroll: ScrollState): number {
   return useSyncExternalStore(scroll.subscribe, scroll.get, scroll.get);

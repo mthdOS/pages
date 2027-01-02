@@ -45,7 +45,7 @@ function render(code: CodeBlock, scheme: "light" | "dark" = "light") {
           copyText: () => undefined,
           openUrl: () => undefined,
           openFootnote: () => undefined,
-          renderImage: () => <img alt="Fixture image" />,
+          renderImage: () => <img alt="Fixture" />,
           renderIsland: () => null,
         },
         footnotes: native.planDocument(doc).footnotes,

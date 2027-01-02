@@ -26,7 +26,9 @@ export function ReaderModal({
   const renderer = useContext(RendererContext),
     parent = useRootContext(),
     close = useRef(onClose);
-  close.current = onClose;
+  useLayoutEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
   const controller = useMemo(() => new ViewController(), []),
     container = useMemo(() => ({ rootView: controller.view }), [controller]);
   if (!renderer) throw new Error("Reader presentation requires the owning Nitro renderer");

@@ -4,11 +4,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EmptyStateIllustration } from "../../assets/empty-state-sources/empty-state";
-const [outDir = "empty-state-gallery", ...only] = process.argv.slice(2);
+const [outDir = "empty-state-gallery", ...args] = process.argv.slice(2);
+const only = new Set(args);
 const { EMPTY_STATES } = await import("../../src/features/inbox/components/empty/content");
 
 const names = (Object.keys(EMPTY_STATES) as (keyof typeof EMPTY_STATES)[]).filter(
-  (name) => only.length === 0 || only.includes(name),
+  (name) => only.size === 0 || only.has(name),
 );
 
 let cardCount = 0;

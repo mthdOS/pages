@@ -1,7 +1,7 @@
 // Existing tab-bar spring constants and Reanimated analytical spring equations are retained.
 // Nitro documents native property animation and RAF scheduling; its duration/dampingRatio spring
 // cannot express original stiffness170/damping24/mass1 directly, so sample the original scalar curve.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Keyboard } from "nitro-ui-renderer";
 import type { SharedViewProps } from "nitro-ui-renderer";
 import { useReducedMotion } from "@hooks/use-motion";
@@ -45,8 +45,11 @@ export function useScalarMotion(initial: number) {
     current = useRef(initial),
     frame = useRef(0),
     velocity = useRef(0),
-    reduce = useRef(false);
-  reduce.current = useReducedMotion();
+    reduce = useRef(false),
+    reducedMotion = useReducedMotion();
+  useLayoutEffect(() => {
+    reduce.current = reducedMotion;
+  }, [reducedMotion]);
   const api = useMemo(() => {
     const stop = () => {
       cancelAnimationFrame(frame.current);
