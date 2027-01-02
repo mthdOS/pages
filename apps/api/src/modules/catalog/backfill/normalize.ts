@@ -22,6 +22,11 @@ type AssignmentRow = {
   subjectId: string;
   categoryId: string;
   provenance: string;
+  /** Set on classifier rows only, together with the other classifier columns. */
+  modelId: string | null;
+  confidence: number | null;
+  taxonomyVersion: string | null;
+  classifierMethod: string | null;
   categoryLabel: string;
 };
 
@@ -31,7 +36,10 @@ type AssignmentRow = {
  */
 type AssignmentStore = {
   readonly rows: Effect.Effect<AssignmentRow[], DatabaseError>;
-  /** Points the row at `categoryId`, then removes the old row. */
+  /**
+   * Moves the assignment to `categoryId`, which must differ from its current category: writes a new
+   * row, then deletes the old one.
+   */
   readonly retarget: (
     row: AssignmentRow,
     categoryId: string,
@@ -41,8 +49,13 @@ type AssignmentStore = {
 };
 
 // Retargeting a row's category id can collide with another assignment already on the canonical
-// category for the same (subject, provenance): the unique index on (subject, category,
-// provenance) would reject a plain UPDATE, so each store upserts the new row and drops the old.
+// category, which a plain UPDATE would fail on, so each store upserts the new row and drops the
+// old. Uniqueness comes from two partial indexes: (subject, category, provenance) for explicit
+// rows and the same columns plus model id for classifier rows. The conflict target must name the
+// matching index's columns and repeat its predicate, or Postgres rejects the statement (42P10).
+const EXPLICIT_ROWS = sql`model_id IS NULL`;
+const CLASSIFIER_ROWS = sql`model_id IS NOT NULL`;
+
 const feedAssignmentStore = (db: DbShape): AssignmentStore => ({
   rows: db.use("catalog.backfill.feedAssignments", async (client) =>
     client
@@ -51,6 +64,10 @@ const feedAssignmentStore = (db: DbShape): AssignmentStore => ({
         subjectId: feedCategoryAssignments.feedId,
         categoryId: feedCategoryAssignments.categoryId,
         provenance: feedCategoryAssignments.provenance,
+        modelId: feedCategoryAssignments.modelId,
+        confidence: feedCategoryAssignments.confidence,
+        taxonomyVersion: feedCategoryAssignments.taxonomyVersion,
+        classifierMethod: feedCategoryAssignments.classifierMethod,
         categoryLabel: categories.label,
       })
       .from(feedCategoryAssignments)
@@ -65,6 +82,10 @@ const feedAssignmentStore = (db: DbShape): AssignmentStore => ({
           feedId: row.subjectId,
           categoryId,
           provenance: row.provenance,
+          modelId: row.modelId,
+          confidence: row.confidence,
+          taxonomyVersion: row.taxonomyVersion,
+          classifierMethod: row.classifierMethod,
           createdAt: now,
           updatedAt: now,
         })
@@ -73,7 +94,9 @@ const feedAssignmentStore = (db: DbShape): AssignmentStore => ({
             feedCategoryAssignments.feedId,
             feedCategoryAssignments.categoryId,
             feedCategoryAssignments.provenance,
+            ...(row.modelId === null ? [] : [feedCategoryAssignments.modelId]),
           ],
+          targetWhere: row.modelId === null ? EXPLICIT_ROWS : CLASSIFIER_ROWS,
           set: { updatedAt: now },
         });
       await client.delete(feedCategoryAssignments).where(eq(feedCategoryAssignments.id, row.id));
@@ -94,6 +117,10 @@ const itemAssignmentStore = (db: DbShape): AssignmentStore => ({
         subjectId: feedItemCategoryAssignments.feedItemId,
         categoryId: feedItemCategoryAssignments.categoryId,
         provenance: feedItemCategoryAssignments.provenance,
+        modelId: feedItemCategoryAssignments.modelId,
+        confidence: feedItemCategoryAssignments.confidence,
+        taxonomyVersion: feedItemCategoryAssignments.taxonomyVersion,
+        classifierMethod: feedItemCategoryAssignments.classifierMethod,
         categoryLabel: categories.label,
       })
       .from(feedItemCategoryAssignments)
@@ -108,6 +135,10 @@ const itemAssignmentStore = (db: DbShape): AssignmentStore => ({
           feedItemId: row.subjectId,
           categoryId,
           provenance: row.provenance,
+          modelId: row.modelId,
+          confidence: row.confidence,
+          taxonomyVersion: row.taxonomyVersion,
+          classifierMethod: row.classifierMethod,
           createdAt: now,
           updatedAt: now,
         })
@@ -116,7 +147,9 @@ const itemAssignmentStore = (db: DbShape): AssignmentStore => ({
             feedItemCategoryAssignments.feedItemId,
             feedItemCategoryAssignments.categoryId,
             feedItemCategoryAssignments.provenance,
+            ...(row.modelId === null ? [] : [feedItemCategoryAssignments.modelId]),
           ],
+          targetWhere: row.modelId === null ? EXPLICIT_ROWS : CLASSIFIER_ROWS,
           set: { updatedAt: now },
         });
       await client
@@ -193,7 +226,11 @@ const normalizeAssignments = Effect.fn("catalog.backfill.normalizeAssignments")(
       continue;
     }
     const categoryId = yield* resolveCanonicalCategoryId(db, cache, canonical, now);
-    yield* store.retarget(row, categoryId, now);
+    // A raw label with the canonical label's slug ("TECHNOLOGY") shares its category row, which the
+    // upsert above has just relabelled, so the assignment already points at the right category.
+    if (categoryId !== row.categoryId) {
+      yield* store.retarget(row, categoryId, now);
+    }
   }
   if (apply && idsToDelete.length > 0) {
     yield* store.deleteMany(idsToDelete);

@@ -219,6 +219,9 @@ export const upsertCatalogFeeds = Effect.fn("catalog.import.upsertFeeds")(functi
             feedCategoryAssignments.categoryId,
             feedCategoryAssignments.provenance,
           ],
+          // Catalog rows carry no model id. The unique index over these columns is partial, so the
+          // target must repeat its predicate or Postgres rejects the statement (42P10).
+          targetWhere: sql`model_id IS NULL`,
           set: { updatedAt: now },
         });
     });
