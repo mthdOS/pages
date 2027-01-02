@@ -41,21 +41,27 @@ const MATHML_TAGS = new Set([
 const SVG_PARTS = new Set(["path", "line"]);
 const SELF_CLOSING = new Set(["mspace", "path", "line"]);
 
-/** Classes KaTeX writes (its stylesheet's selectors plus the atom, size and script-fallback ones). */
+/**
+ * Classes KaTeX writes (its stylesheet's selectors plus the atom, size and script-fallback ones).
+ * Names from before KaTeX 0.19 are left out on purpose: the current stylesheet cannot lay them
+ * out, so documents stored with them fall back to MathML or TeX until they are recompiled.
+ */
 const KATEX_CLASSES = new Set(
-  `accent accent-body accent-full accentunder allowbreak amsrm angl anglpad armenian_fallback
-  arraycolsep base boldsymbol boxpad brace-center brace-left brace-right brahmic_fallback
-  cancel-lap cancel-pad cd-arrow-pad cd-label-left cd-label-right cd-vert-arrow cjk_fallback clap
+  `accent-body accent-full accentunder allowbreak amsrm angl anglpad armenian_fallback
+  arraycolsep boldsymbol boxpad brace-center brace-left brace-right brahmic_fallback cancel-lap
+  cancel-pad cd-arrow-pad cd-label-left cd-label-right cd-vert-arrow cjk_fallback clap
   col-align-c col-align-l col-align-r colorbox cyrillic_fallback delimcenter delimsizing
-  delimsizinginner eqn-num fbox fcolorbox fix fleqn fontsize-ensurer frac-line georgian_fallback
-  halfarrow-left halfarrow-right hangul_fallback hbox hdashline hide-tail hline inner katex
-  katex-display katex-html katex-mathml katex-version large-op latin_fallback leftmost leqno llap
-  mainrm mathbb mathbf mathboldfrak mathboldsf mathcal mathfrak mathit mathitsf mathnormal mathrm
-  mathscr mathsf mathsfit mathtt mbin mclose mfrac minner mml-eqn-num mop mopen mord mover mpunct
-  mrel mspace msupsub mtable mtight mtr-glue mult munder newline nobreak nulldelimiter op-limits
-  op-symbol overlay overline overline-line pstrut rlap root rule sizing small-op smash sout sqrt
-  stretchy strut svg-align tag text textbb textbf textboldfrak textboldsf textfrak textit textitsf
-  textmd textrm textscr textsf texttt textup thinbox underline underline-line vbox vcenter
+  delimsizinginner eqn-num fbox fcolorbox fleqn fontsize-ensurer frac-line georgian_fallback
+  halfarrow-left halfarrow-right hangul_fallback hbox hide-tail katex katex-accent katex-base
+  katex-display katex-fix katex-hdashline katex-hline katex-html katex-inner katex-mathml
+  katex-newline katex-overlay katex-overline katex-root katex-rule katex-sizing katex-smash
+  katex-sout katex-stretchy katex-strut katex-tag katex-thinbox katex-underline katex-vbox
+  katex-version large-op latin_fallback leftmost leqno llap mainrm mathbb mathbf mathboldfrak
+  mathboldsf mathcal mathfrak mathit mathitsf mathnormal mathrm mathscr mathsf mathsfit mathtt
+  mbin mclose mfrac minner mml-eqn-num mop mopen mord mover mpunct mrel mspace msupsub mtable
+  mtight mtr-glue mult munder nobreak nulldelimiter op-limits op-symbol overline-line pstrut
+  reflectbox rlap small-op sqrt svg-align text textbb textbf textboldfrak textboldsf textfrak
+  textit textitsf textmd textrm textscr textsf texttt textup underline-line vcenter
   vertical-separator vlist vlist-r vlist-s vlist-t vlist-t2 x-arrow x-arrow-pad`.split(/\s+/),
 );
 const KATEX_SIZE_CLASS = /^(?:reset-size|size|delim-size)\d{1,2}$/;
