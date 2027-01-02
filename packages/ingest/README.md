@@ -66,7 +66,8 @@ bun run --cwd packages/ingest embeddings:build
 ```
 
 The first build downloads pinned source model weights into `encoders/target/ese-cache`; subsequent
-builds reuse them. `encoders/dist/pages_encoders.wasm` is generated and ignored, and must accompany the
+builds reuse them, and a build whose inputs match `encoders/dist/inputs.sha256` does not run Cargo at
+all. `encoders/dist/pages_encoders.wasm` is generated and ignored, and must accompany the
 package in deployments. `encoders/Cargo.lock` pins build dependencies. No Cargo or model download runs
 inside application request handling.
 

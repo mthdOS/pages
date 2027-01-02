@@ -56,6 +56,8 @@ function ReaderLinkPreviewCard({
   );
 }
 
+const SCRIPTABLE_PROTOCOLS = new Set(["javascript:", "data:", "vbscript:"]);
+
 function shouldEnhanceAnchor(anchor: HTMLAnchorElement): boolean {
   const href = anchor.getAttribute("href");
   if (
@@ -69,8 +71,8 @@ function shouldEnhanceAnchor(anchor: HTMLAnchorElement): boolean {
   if (anchor.getAttribute("data-reader-link-preview") === "true") {
     return false;
   }
-  const lowered = href.toLowerCase();
-  return !lowered.startsWith("javascript:");
+  // `protocol` is the browser's own parse, so padded or mixed-case schemes cannot slip past.
+  return !SCRIPTABLE_PROTOCOLS.has(anchor.protocol);
 }
 
 function collectAnchorProps(anchor: HTMLAnchorElement): Record<string, string> {
