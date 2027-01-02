@@ -37,7 +37,7 @@
     "@tanstack/react-query": "^5.99.0",
     "@tanstack/react-query-persist-client": "^5.101.4",
     "better-auth": "1.7.26",
-    "katex": "^0.16.45",
+    "katex": "^0.19.8",
     "nanostores": "1.5.2",
     "nitro-mmkv": "0.2.1",
     "nitro-networking": "0.2.1",
