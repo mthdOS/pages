@@ -151,7 +151,7 @@ describe("check-boundaries", () => {
   test("keeps shared mobile code from importing domain modules", async () => {
     const root = await createFixture({
       "apps/mobile/src/lib/invalid.ts":
-        'import { useArticles } from "@modules/inbox/hooks/use-articles";\n',
+        'import { useArticles } from "@features/inbox/hooks/use-articles";\n',
     });
     const [violation] = checkBoundaries(root);
 
@@ -163,22 +163,22 @@ describe("check-boundaries", () => {
 
   test("keeps the mobile articles module below other domains", async () => {
     const root = await createFixture({
-      "apps/mobile/src/modules/articles/lib/invalid.ts":
+      "apps/mobile/src/features/articles/lib/invalid.ts":
         'import { saveRecentArticle } from "../../recents/lib/store";\n',
     });
     const [violation] = checkBoundaries(root);
 
     expect(violation).toMatchObject({
-      file: "apps/mobile/src/modules/articles/lib/invalid.ts",
+      file: "apps/mobile/src/features/articles/lib/invalid.ts",
       reason: "the mobile articles module must not import other domain modules",
     });
   });
 
   test("allows mobile domains to build on the articles module", async () => {
     const root = await createFixture({
-      "apps/mobile/src/modules/inbox/valid.ts":
-        'import { articleListQueryKeys } from "@modules/articles/queries/keys";\n',
-      "apps/mobile/src/modules/articles/lib/valid.ts":
+      "apps/mobile/src/features/inbox/valid.ts":
+        'import { articleListQueryKeys } from "@features/articles/queries/keys";\n',
+      "apps/mobile/src/features/articles/lib/valid.ts":
         'import { prefetchMobileApi } from "@/lib/api";\n',
     });
 

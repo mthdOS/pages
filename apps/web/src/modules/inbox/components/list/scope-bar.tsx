@@ -8,10 +8,10 @@ import {
   m,
   useReducedMotion,
   springTransition,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 import { useEffect, useRef, useState } from "react";
-import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "@pages/ui/components/popover";
-import { cn } from "@pages/ui/lib/utils";
+import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "@mthd/compose/popover";
+import { cn } from "@mthd/compose/lib/utils";
 import type { InboxFilter, InboxSort } from "@modules/articles/lib/api";
 import type { ArticleDetailDto } from "@pages/reader/schemas";
 import {
@@ -124,7 +124,7 @@ export function ListHeader({
   return (
     <div
       ref={listHeaderRef}
-      className="isolate sticky top-0 z-20 flex shrink-0 items-center justify-between gap-2 px-5.5 py-4.5"
+      className="isolate sticky top-0 z-20 box-content flex min-h-11 shrink-0 items-center justify-between gap-2 px-5.5 py-4.5"
       data-slot="inbox-list-header"
     >
       <div className="flex min-w-0 items-center gap-2">

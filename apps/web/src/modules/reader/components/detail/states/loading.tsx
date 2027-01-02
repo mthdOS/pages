@@ -1,6 +1,6 @@
 "use client";
 
-import { Skeleton } from "@pages/ui/components/skeleton";
+import { Skeleton } from "@mthd/compose/skeleton";
 
 export function LoadingState() {
   return (

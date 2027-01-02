@@ -2,7 +2,7 @@
 
 import { TriangleAlertIcon } from "@pages/ui/icons/blode";
 import type { ReactElement, ReactNode } from "react";
-import { Button } from "@pages/ui/components/button";
+import { Button } from "@mthd/compose/button";
 import {
   Empty,
   EmptyContent,
@@ -10,9 +10,9 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@pages/ui/components/empty";
-import { Skeleton } from "@pages/ui/components/skeleton";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@pages/ui/components/tooltip";
+} from "@mthd/compose/empty";
+import { Skeleton } from "@mthd/compose/skeleton";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@mthd/compose/tooltip";
 
 /**
  * Spacing is one 8px step: a section card is inset 8px from the rail, sits 8px from the next card,
@@ -146,7 +146,7 @@ export function RecapError({ onRetry }: { onRetry: () => void }) {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button size="sm" variant="outline" onClick={onRetry}>
+        <Button size="sm" variant="raised" onClick={onRetry}>
           Retry
         </Button>
       </EmptyContent>

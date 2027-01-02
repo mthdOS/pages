@@ -11,7 +11,7 @@ import type { Folder } from "@modules/folders/lib/api";
 import type { ArticleDetailDto } from "@pages/reader/schemas";
 
 function isGlobalInboxFilter(filter: InboxFilter) {
-  return filter === "my-feed" || filter === "all" || filter === "saved" || filter === "recent";
+  return filter === "my-feed" || filter === "explore" || filter === "saved" || filter === "recent";
 }
 
 // oxlint-disable-next-line react-doctor/no-many-boolean-props
@@ -84,7 +84,7 @@ export function ListSection({
       void navigate({
         search: (prev) => ({
           ...prev,
-          filter: "all",
+          filter: "explore",
           feedId: undefined,
           folderId: nextFolderId,
           itemId: undefined,

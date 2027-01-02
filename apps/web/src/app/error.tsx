@@ -1,18 +1,14 @@
 "use client";
 
 import { useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import {
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@pages/ui/components/empty";
+import { EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@mthd/compose/empty";
 import { PagesLogo } from "@pages/ui/icons";
 import { getUserSafeErrorMessage } from "@pages/reader/lib/errors";
 import type { RouteRecoveryAction } from "@lib/recovery";
 import { getErrorStatus } from "@lib/status";
 import { NotFoundPage } from "./not-found";
-import { RecoveryButton, RecoverySurface, useRecoveryContext } from "./recovery";
+import { useRecoveryContext } from "@hooks/use-recovery";
+import { RecoveryButton, RecoverySurface } from "./recovery";
 
 const FALLBACK_TITLE = "We lost the plot";
 const FALLBACK_MESSAGE = "The page lost its place for a moment.";

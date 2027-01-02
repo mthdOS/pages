@@ -7,7 +7,7 @@ import {
 } from "../../../../../../../apps/web/node_modules/@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { useTranslation } from "@modules/reader/hooks/use-translation";
-import { ToastProvider, toastManager } from "@pages/ui/components/toast";
+import { ToastProvider, toastManager } from "@mthd/compose/toast";
 
 const { requestTranslation, getTranslation } = vi.hoisted(() => ({
   requestTranslation: vi.fn(),
@@ -47,7 +47,7 @@ test("the header translates on demand and the separately mounted reader can rest
     await body.result.current.toggle();
   });
   await waitFor(() => expect(body.result.current.isTranslating).toBe(true));
-  expect(screen.getByText("Translating your article")).toBeTruthy();
+  expect(screen.getByText("Translating your article", { selector: "[torph-sr]" })).toBeTruthy();
   expect(body.result.current.result).toBeUndefined();
   expect(toast).toHaveBeenCalledOnce();
   expect(toast).toHaveBeenCalledWith(

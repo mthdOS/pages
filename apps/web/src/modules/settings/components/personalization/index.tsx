@@ -1,7 +1,7 @@
 "use client";
 
 import { BrainIcon } from "@pages/ui/icons/blode";
-import { SidebarMenuButton, SidebarMenuItem } from "@pages/ui/components/sidebar";
+import { SidebarMenuButton, SidebarMenuItem } from "@mthd/compose/sidebar";
 
 const personalizationSection = {
   name: "Personalization",

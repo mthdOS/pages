@@ -6,8 +6,17 @@ import { CurrentUser } from "@shared/effect/request";
 import { currentDate } from "@shared/effect/clock";
 import { inTransaction, subscribeUserToFeed } from "@modules/feeds/subscription/persistence";
 import { getOrCreateFolderByName } from "@modules/folders/operations";
-import { Conflict } from "@shared/effect/errors";
-import { starterBundles as bundles } from "@pages/ingest/ingestion/starter-bundles";
+import { Conflict, Unavailable } from "@shared/effect/errors";
+import {
+  recommendStarterBundles,
+  starterBundles as bundles,
+} from "@pages/ingest/ingestion/starter-bundles";
+import {
+  GENERATED_BUNDLE_PREFIX,
+  generateBundles,
+  generateChosenBundles,
+  type OnboardingBundle,
+} from "./generation";
 import { form, handle, invalidForm, patch } from "./schemas";
 import type { TakenUsernames } from "./usernames";
 
@@ -34,7 +43,7 @@ async function readState(database: Pick<Database, "query">, userId: string) {
   return state({ username, categories, language, bundleIds }, row?.completedAt ?? null);
 }
 
-export const getState = Effect.gen(function* () {
+const readCurrentState = Effect.gen(function* () {
   const { userId } = yield* CurrentUser;
   const db = yield* Db;
   return yield* db.use("onboarding.read", (client) => readState(client, userId));
@@ -72,8 +81,9 @@ export const availability = Effect.fn("onboarding.availability")(function* (
   return { username, available: !claimed };
 });
 
-export const save = Effect.fn("onboarding.save")(function* (
+const saveDraft = Effect.fn("onboarding.save")(function* (
   action: { type: "patch"; body: unknown } | { type: "complete" },
+  generated: readonly OnboardingBundle[] = [],
 ) {
   const changes = action.type === "patch" ? patch.safeParse(action.body) : undefined;
   if (changes && !changes.success) return yield* invalidForm(changes.error);
@@ -113,7 +123,14 @@ export const save = Effect.fn("onboarding.save")(function* (
         target: userPreferences.userId,
         set: { language: validated.language, updatedAt: now },
       });
-    const selected = bundles.filter((bundle) => validated.bundleIds.includes(bundle.id));
+    // A generated bundle was shown to the user by an earlier request; `generated` is the same list,
+    // regenerated before this transaction. An id that no longer resolves is dropped.
+    const known = new Map<string, OnboardingBundle>(
+      [...bundles, ...generated].map((bundle) => [bundle.id, bundle]),
+    );
+    const chosen = validated.bundleIds.flatMap((id) => known.get(id) ?? []);
+    const selected =
+      chosen.length > 0 ? chosen : recommendStarterBundles(validated.categories).slice(0, 1);
     await tx
       .insert(feeds)
       .values(
@@ -162,3 +179,39 @@ export const save = Effect.fn("onboarding.save")(function* (
     }),
   );
 });
+
+// Computed outside the transaction: generation reads the catalog and encodes text, and must not
+// hold the onboarding row lock. Empty until interests are chosen.
+const withRecommendations = <T extends { draft: Draft }>(result: T) =>
+  generateBundles(result.draft.categories ?? []).pipe(
+    Effect.map((recommendedBundles) => ({ ...result, recommendedBundles })),
+  );
+
+export const getState = readCurrentState.pipe(Effect.flatMap(withRecommendations));
+
+/**
+ * The generated bundles behind the ids in the saved draft. Onboarding completes once, so a failure
+ * to load them fails the request, to be retried, instead of subscribing the user to other feeds.
+ */
+const chosenBundles = Effect.gen(function* () {
+  const { completedAt, draft } = yield* readCurrentState;
+  if (completedAt || !draft.bundleIds?.some((id) => id.startsWith(GENERATED_BUNDLE_PREFIX))) {
+    return [];
+  }
+  return yield* generateChosenBundles(draft.categories ?? []).pipe(
+    Effect.mapError(
+      (cause) =>
+        new Unavailable({
+          message: "Your bundles could not be loaded. Try again.",
+          code: "ONBOARDING_BUNDLES_UNAVAILABLE",
+          cause,
+        }),
+    ),
+  );
+});
+
+export const save = (action: { type: "patch"; body: unknown } | { type: "complete" }) =>
+  Effect.gen(function* () {
+    const generated = action.type === "complete" ? yield* chosenBundles : [];
+    return yield* saveDraft(action, generated);
+  }).pipe(Effect.flatMap(withRecommendations));

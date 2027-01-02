@@ -17,16 +17,12 @@ import {
   m,
   useReducedMotion,
   springTransition,
-} from "@pages/ui/lib/motion";
-import {
-  Toolbar as ToolbarRoot,
-  ToolbarGroup,
-  ToolbarSeparator,
-} from "@pages/ui/components/toolbar";
-import { TextMorph } from "@pages/ui/components/text-morph";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@pages/ui/components/tooltip";
+} from "@mthd/compose/lib/motion";
+import { Toolbar as ToolbarRoot, ToolbarGroup, ToolbarSeparator } from "@mthd/compose/toolbar";
+import { TextMorph } from "@mthd/compose/text-morph";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@mthd/compose/tooltip";
 import type { ToolbarProps } from "@modules/reader/lib/toolbar";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import {
   ContentWidthButton,
   FocusAnimatedAction,

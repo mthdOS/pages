@@ -1,5 +1,5 @@
 import type { InboxDensityDto } from "@pages/reader/schemas";
-import type { TransitionOffset } from "@pages/ui/components/transition";
+import type { TransitionOffset } from "@mthd/compose/transition";
 
 export const INBOX_PANEL_SPACING_PX = 4;
 

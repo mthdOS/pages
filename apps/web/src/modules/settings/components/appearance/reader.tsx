@@ -1,6 +1,6 @@
 "use client";
 
-import { Switch } from "@pages/ui/components/switch";
+import { Switch } from "@mthd/compose/switch";
 import type { ReaderPreferences } from "@modules/reader/lib/preferences";
 import { SettingHeading } from "./headings";
 

@@ -8,7 +8,7 @@ import { Item } from "@modules/inbox/components/item";
 import type { InboxItem } from "@modules/articles/lib/api";
 import type { ReadingProgressDto } from "@pages/reader/schemas/article";
 
-vi.mock("@pages/ui/hooks/use-pretext", () => ({
+vi.mock("@mthd/compose/hooks/use-pretext", () => ({
   usePretextLayout: () => ({
     ref: { current: null },
     fittedWidth: undefined,
@@ -47,7 +47,7 @@ function renderItem({ onSelect = vi.fn(), onIntent = vi.fn(), rowItem = item } =
     ...render(
       <QueryClientProvider client={queryClient}>
         <Item
-          filter="all"
+          filter="explore"
           item={rowItem}
           isSelected={false}
           isFirst

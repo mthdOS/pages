@@ -6,7 +6,7 @@ import { useRouter } from "@tanstack/react-router";
 import { authClient } from "@lib/auth/client";
 import { getUserSafeErrorMessage, logClientError } from "@pages/reader/lib/errors";
 import { isValidEmail, otpFormValidator } from "@modules/auth/schema";
-import { toastManager } from "@pages/ui/components/toast";
+import { toastManager } from "@mthd/compose/toast";
 import { authSessionsQueryKey } from "../lib/session/api";
 
 /**

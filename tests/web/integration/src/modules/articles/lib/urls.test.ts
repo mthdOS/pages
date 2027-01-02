@@ -18,7 +18,7 @@ describe("inbox query URLs", () => {
 
     expect(url).toBe("/api/v1/articles?limit=100");
     expect(url).not.toContain("published_after");
-    expect(url).not.toContain("/articles/views/all");
+    expect(url).not.toContain("/articles/views/explore");
   });
 
   test("maps removed Today and Unread filters to My Feed", () => {
@@ -36,22 +36,31 @@ describe("inbox query URLs", () => {
     }
   });
 
-  test("keeps All on the global all-articles view", () => {
+  test("keeps Explore on the global explore view", () => {
     expect(
       buildInboxListUrl({
-        filter: "all",
+        filter: "explore",
         timezoneOffsetMinutes: 300,
         includeRead: false,
         search: undefined,
         cursor: undefined,
         sort: undefined,
       }),
-    ).toBe("/api/v1/articles/views/all?limit=100");
+    ).toBe("/api/v1/articles/views/explore?limit=100");
   });
 
   test("uses folder-scoped feed articles for pinned folder views", () => {
     expect(
-      buildArticlesUrl("all", 300, false, undefined, undefined, "folder-1", undefined, undefined),
+      buildArticlesUrl(
+        "explore",
+        300,
+        false,
+        undefined,
+        undefined,
+        "folder-1",
+        undefined,
+        undefined,
+      ),
     ).toBe("/api/v1/articles?folder_id=folder-1&limit=100");
   });
 
@@ -74,13 +83,13 @@ describe("inbox query URLs", () => {
 
     expect(
       buildInboxListUrl({
-        filter: "all",
+        filter: "explore",
         timezoneOffsetMinutes: 300,
         includeRead: false,
         search: undefined,
         cursor: undefined,
         sort: "latest",
       }),
-    ).toBe("/api/v1/articles/views/all?limit=100");
+    ).toBe("/api/v1/articles/views/explore?limit=100");
   });
 });

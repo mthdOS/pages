@@ -84,9 +84,10 @@ sidebar, settings, auth -> inbox -> reader -> articles -> feeds, folders, prefer
   validated `createServerFn` or API boundary.
 - Do not import `@tanstack/react-start/server` from route files. Put server functions in the owning
   module's `lib/api.ts` (or `lib/<area>/api.ts`) and call them from loaders.
-- Import shared UI, icons, utilities, motion, and styles through `@pages/ui/*`.
+- Import components, hooks, utilities, and motion from `@mthd/compose/*`, and icons, tokens, and
+  styles from `@pages/ui/*`.
 - Import article behavior through the appropriate `@pages/reader` entrypoint.
-- Import `LazyMotion`, `m`, `domAnimation`, or `domMax` from `@pages/ui/motion`; use `domMax` only
+- Import `LazyMotion`, `m`, `domAnimation`, or `domMax` from `@mthd/compose/lib/motion`; use `domMax` only
   when layout animation is required.
 - Prefer Tailwind utilities over inline styles for small layout and typography changes.
 - Keep the navigation sidebar on the left at every breakpoint. Change reader columns, not sidebar

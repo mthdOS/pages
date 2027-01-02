@@ -19,7 +19,8 @@ On `main` every job runs. On a pull request the `changes` job runs `scripts/ci/a
 | `web-tests`         | Anything outside `apps/{ai-gateway,api,mobile,www}`, `docker`, `packages/catalog`, `tests/mobile` and `tests/api/integration`. |
 | `api-tests`         | Anything outside `apps/{mobile,web,www}`, `packages/catalog` and `tests/{mobile,web}`.                                         |
 | `build-web`         | Anything outside `apps/{ai-gateway,api,mobile}`, `packages/catalog` and `tests`.                                               |
-| `build-mobile`      | `apps/mobile` or a shared package.                                                                                             |
+| `build-mobile`      | `apps/mobile`, `patches/` or a shared package.                                                                                 |
+| `build-ios`         | Native iOS sources, Nitro specs, `apps/mobile/{app,package}.json`, `apps/mobile/scripts` or `patches/`.                        |
 | `docker-build`      | A Dockerfile, `.dockerignore`, a workspace `package.json` or the encoder sources.                                              |
 | `catalog-typecheck` | `packages/catalog`.                                                                                                            |
 
@@ -44,6 +45,26 @@ Each job has a `timeout-minutes` of two to three times its normal duration. When
 
 The organization can run 20 jobs at once across its repositories, so a job may wait before it starts.
 
+## iOS builds
+
+`build-ios` runs `apps/mobile/scripts/ci.sh` with Xcode 27.2 on `m4pro.medium`: a Debug build for the arm64 Simulator without signing, so it needs no Apple credentials. It does not produce an installable device build or upload to TestFlight.
+
+- **Not covered: Release.** With Xcode 27.2 the Swift optimizer crashes compiling `HybridInputTraits.bind` (`apps/mobile/modules/platform/ios/`). Add a Release build on `main` once that compiles.
+- **Minimum iOS version:** 26.0, set in three places that must agree: the Xcode project, each native package's `Package.swift`, and `ios.deploymentTarget` in `apps/mobile/app.json` (read by our patch to `nitro-ui-cli`, which otherwise generates the app package at iOS 16).
+- **Speed:** on a developer Mac a cold build took about 10 minutes, and a rebuild from a warm compilation cache about 1 minute.
+- **Cost:** `m4pro.medium` is 200 credits a minute, 20 times `medium`. The job starts a Mac only for the `ios` area and only after the Linux checks pass; otherwise it runs as a few-second `small` Docker job. Move to `m4pro.large` (400 a minute) only if it finishes in under half the time.
+- **Caching:** Xcode's compilation cache goes through CircleCI's `with_tool_cache` (beta), and Swift package checkouts through `save_cache`, keyed on the package manifests. DerivedData is not cached. If the beta step breaks, remove the `with_tool_cache` wrapper: the build still works, only slower.
+- **No sharding:** it is one compile of one scheme with no XCTest targets. Add `parallelism` and `circleci tests split` when there are native tests to split.
+- **Xcode upgrades:** change `xcode:` in the `ios-true` executor; the project requires Xcode 27.
+
+## iOS builds
+
+`build-ios` runs `apps/mobile/scripts/ci.sh` with Xcode 27.2 on GitHub's `xcode-27` runner: a Debug build for the arm64 Simulator without signing, so it needs no Apple credentials. It does not produce an installable device build or upload to TestFlight. It waits for `static-quality` and `build-mobile`.
+
+- **Not covered: Release.** With Xcode 27.2 the Swift optimizer crashes compiling `HybridInputTraits.bind` (`apps/mobile/modules/platform/ios/`). Add a Release build on `main` once that compiles.
+- **Minimum iOS version:** 26.0, set in three places that must agree: the Xcode project, each native package's `Package.swift`, and `ios.deploymentTarget` in `apps/mobile/app.json` (read by our patch to `nitro-ui-cli`, which otherwise generates the app package at iOS 16).
+- **Caching:** only Swift package checkouts are cached, keyed on the package manifests.
+
 ## Job Ownership
 
 | Job                 | Owns                                                                                               | Local equivalent                                                                   |
@@ -52,7 +73,8 @@ The organization can run 20 jobs at once across its repositories, so a job may w
 | `web-tests`         | Web integration tests under `tests/web`.                                                           | `bun run ci:test:web`                                                              |
 | `api-tests`         | API integration tests under `tests/api`.                                                           | `bun run ci:test:api`                                                              |
 | `build-web`         | Web and www builds, breakpoint CSS check, bundle budget.                                           | `bun run ci:build:web`                                                             |
-| `build-mobile`      | Expo export (iOS on PRs, iOS and Android on `main`).                                               | `bun run ci:build:mobile` (`MOBILE_PLATFORM=all` for every platform)               |
+| `build-mobile`      | iOS and Android JavaScript bundles and the mobile integration tests.                               | `bun run ci:build:mobile && bun run --cwd tests test:mobile`                       |
+| `build-ios`         | Native iOS compile for the Simulator.                                                              | `bash apps/mobile/scripts/ci.sh`                                                   |
 | `docker-build`      | Local API and Web image build smoke.                                                               | `bun run ci:docker:build`                                                          |
 | `catalog-typecheck` | Catalog dependency sync and `ty` typecheck.                                                        | `bun run --cwd packages/catalog setup && bun run --cwd packages/catalog typecheck` |
 

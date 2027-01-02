@@ -59,7 +59,7 @@ vi.mock("@modules/reader/hooks/use-preferences", () => ({
   }),
 }));
 
-vi.mock("@pages/ui/components/button", () => ({
+vi.mock("@mthd/compose/button", () => ({
   Button: ({ children, onClick }: { children: ReactNode; onClick?: () => void }) => (
     <button onClick={onClick} type="button">
       {children}
@@ -67,39 +67,14 @@ vi.mock("@pages/ui/components/button", () => ({
   ),
 }));
 
-vi.mock("@pages/ui/components/sidebar", () => ({
+vi.mock("@mthd/compose/sidebar", () => ({
   SidebarMenuButton: ({ children }: { children: ReactNode }) => (
     <button type="button">{children}</button>
   ),
   SidebarMenuItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("@pages/ui/components/select", () => ({
-  Select: ({
-    children,
-    items,
-    onValueChange,
-  }: {
-    children: ReactNode;
-    items?: Array<{ label: string; value: string }>;
-    onValueChange?: (value: string) => void;
-  }) => (
-    <div>
-      {children}
-      {items?.map((item) => (
-        <button key={item.value} onClick={() => onValueChange?.(item.value)} type="button">
-          {item.label}
-        </button>
-      ))}
-    </div>
-  ),
-  SelectItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SelectPopup: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SelectTrigger: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SelectValue: () => null,
-}));
-
-vi.mock("@pages/ui/components/switch", () => ({
+vi.mock("@mthd/compose/switch", () => ({
   Switch: ({
     checked,
     id,
@@ -115,15 +90,15 @@ vi.mock("@pages/ui/components/switch", () => ({
   ),
 }));
 
-vi.mock("@pages/ui/components/slider", () => ({
-  SliderComfortable: ({ onChange }: { onChange?: (value: number) => void }) => (
+vi.mock("@mthd/compose/slider", () => ({
+  Slider: ({ onChange }: { onChange?: (value: number) => void }) => (
     <button onClick={() => onChange?.(3)} type="button">
       text-size-slider
     </button>
   ),
 }));
 
-vi.mock("@pages/ui/components/group", () => ({
+vi.mock("@mthd/compose/group", () => ({
   Group: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   GroupSeparator: () => <div />,
 }));

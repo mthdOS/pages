@@ -1,40 +1,18 @@
+import NitroUIRuntime
+import PagesPlatform
 import UIKit
-internal import Expo
-import React
 
-class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-  var window: UIWindow?
-
-  func scene(
-    _ scene: UIScene,
-    willConnectTo session: UISceneSession,
+final class SceneDelegate: NitroUISceneDelegate {
+  override func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
-    guard let windowScene = (scene as? UIWindowScene) else { return }
-
-    guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
-          let factory = appDelegate.reactNativeFactory else {
-      return
-    }
-
-    let window = UIWindow(windowScene: windowScene)
-    self.window = window
-    appDelegate.window = window
-
-    factory.startReactNative(
-      withModuleName: "main",
-      in: window,
-      launchOptions: nil
-    )
+    // Before super: a retained/cold runtime may synchronously mount JavaScript there.
+    connectionOptions.urlContexts.forEach { PagesAppLinks.captureInitial($0.url.absoluteString) }
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
   }
-
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-    if let url = URLContexts.first?.url {
-      _ = RCTLinkingManager.application(UIApplication.shared, open: url, options: [:])
-    }
-  }
-
-  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
-    _ = RCTLinkingManager.application(UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+    // ASWebAuthenticationSession retains auth callback ownership; JS app routing filters its URL.
+    URLContexts.forEach { PagesAppLinks.receive($0.url.absoluteString) }
   }
 }

@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toastManager } from "@pages/ui/components/toast";
+import { toastManager } from "@mthd/compose/toast";
 import { logClientError } from "@pages/reader/lib/errors";
 import { useAuth } from "@integrations/better-auth/provider";
 import { listFollowedFeeds, type FollowedFeed, updateFeedSubscription } from "../lib/api";

@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import type { InboxDensityDto, InboxTimestampDisplayDto } from "@pages/reader/schemas";
 import { Item } from "@modules/inbox/components/item";
 import type { InboxFilter, InboxItem } from "@modules/articles/lib/api";
-import { Skeleton } from "@pages/ui/components/skeleton";
+import { Skeleton } from "@mthd/compose/skeleton";
 import { getSectionClassNames, getTypography } from "@modules/articles/lib/typography";
 import {
   DEFAULT_SKELETON_ROWS,
@@ -174,6 +174,8 @@ export function VirtualizedRows({
     initialOffset: initialScrollOffset,
     overscan: 6,
     useAnimationFrameWithResizeObserver: true,
+    // Scroll restoration runs in a layout effect, where React cannot flush synchronously.
+    useFlushSync: false,
     onChange: (nextVirtualizer) => {
       const nextVirtualItems = nextVirtualizer.getVirtualItems();
       const nextLastVirtualItem = nextVirtualItems[nextVirtualItems.length - 1];

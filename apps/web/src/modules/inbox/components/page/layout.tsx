@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { RefObject } from "react";
 import type { useRouter } from "@tanstack/react-router";
-import type { TransitionProps } from "@pages/ui/components/transition";
+import type { TransitionProps } from "@mthd/compose/transition";
 import type { ArticleDetailDto } from "@pages/reader/schemas";
 import type { InboxPreferences } from "@modules/inbox/hooks/use-preferences";
 import type { useInboxRouteState, useResponsiveReaderMode } from "@modules/inbox/hooks/use-layout";

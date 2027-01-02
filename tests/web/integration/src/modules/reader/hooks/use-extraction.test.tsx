@@ -16,7 +16,7 @@ const { extractInboxItemFullText, promise } = vi.hoisted(() => ({
 }));
 
 vi.mock("@modules/articles/lib/api", () => ({ extractInboxItemFullText }));
-vi.mock("@pages/ui/components/toast", () => ({ toastManager: { promise } }));
+vi.mock("@mthd/compose/toast", () => ({ toastManager: { promise } }));
 
 function item(status: "pending" | "failed" = "pending"): ArticleDetailDto {
   return {

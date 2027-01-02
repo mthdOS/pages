@@ -1,8 +1,13 @@
-import { useLocalSearchParams } from "expo-router";
-import { FolderScreen } from "@modules/feeds/folder-screen";
-
+import { Stack, useLocalSearchParams } from "@lib/navigation";
+import { FolderScreen } from "@features/feeds/views/folder";
 export default function FolderRoute() {
   const { folder } = useLocalSearchParams<{ folder: string }>();
-
-  return <FolderScreen folderId={folder} />;
+  return (
+    <>
+      <Stack.Screen
+        options={{ headerBackButtonDisplayMode: "minimal", headerShadowVisible: false }}
+      />
+      <FolderScreen folderId={folder} />
+    </>
+  );
 }

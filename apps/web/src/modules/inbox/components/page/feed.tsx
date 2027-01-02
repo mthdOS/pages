@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Transition, type TransitionProps } from "@pages/ui/components/transition";
+import { Transition, type TransitionProps } from "@mthd/compose/transition";
 
 export function Feed({
   detail,

@@ -9,12 +9,12 @@ import {
   SearchIcon,
   FileArrowLeftInFilledIcon,
 } from "@pages/ui/icons/blode";
-import { CommandItem } from "@pages/ui/components/command";
+import { CommandItem } from "@mthd/compose/command";
 import { FeedFavicon } from "@modules/feeds/components/favicon";
 import type { FollowedFeed } from "@modules/feeds/lib/api";
 import { matchesRecapTerm, type RecapPaletteQuery } from "../../lib/recap/command-query";
 import type { RecapFolder } from "../../lib/recap/types";
-import { Group } from "./manage-folders";
+import { Group, PALETTE_ICON_CLASS } from "./manage-folders";
 
 const RESULT_LIMIT = 8;
 
@@ -114,12 +114,11 @@ function feedRowItems(
       onSelect={run(() => onOpenFeed(feed))}
     >
       <FeedFavicon
-        className="size-5 shrink-0"
+        className="size-5 shrink-0 rounded-[5px]"
         faviconUrl={feed.faviconUrl}
         feedUrl={feed.url}
         shape="squircle"
         siteUrl={feed.link}
-        squircleCornerRadius={5}
         title={feed.title || feed.url}
       />
       <span className="min-w-0 truncate">{feed.title || feed.url}</span>
@@ -130,7 +129,7 @@ function feedRowItems(
 function folderRowItems(folders: RecapFolder[], goTo: (page: PaletteBodyPage) => void) {
   return folders.map((folder) => (
     <CommandItem key={folder.id} value={`folder-${folder.id}`} onSelect={() => goTo("folders")}>
-      <FolderFilledIcon className="pages-command-item-icon" />
+      <FolderFilledIcon className={PALETTE_ICON_CLASS} />
       <span className="min-w-0 truncate">{folder.name}</span>
     </CommandItem>
   ));
@@ -173,7 +172,7 @@ function ArticleItem({
 }) {
   return (
     <CommandItem value="search-articles" onSelect={run(() => onSearchArticles(term))}>
-      <SearchIcon className="pages-command-item-icon" />
+      <SearchIcon className={PALETTE_ICON_CLASS} />
       <span className="min-w-0 truncate">Search articles for “{term}”</span>
     </CommandItem>
   );
@@ -230,36 +229,36 @@ function QuickLinks({
     <>
       <Group label="Go to">
         <CommandItem value="go-folders" onSelect={() => goTo("folders")}>
-          <FolderFilledIcon className="pages-command-item-icon" />
+          <FolderFilledIcon className={PALETTE_ICON_CLASS} />
           Folders
         </CommandItem>
         <CommandItem value="go-sources" onSelect={() => goTo("sources")}>
-          <FilterDescFilledIcon className="pages-command-item-icon" />
+          <FilterDescFilledIcon className={PALETTE_ICON_CLASS} />
           Top sources
         </CommandItem>
         <CommandItem value="go-saved" onSelect={() => goTo("saved")}>
-          <BookmarkFilledIcon className="pages-command-item-icon" />
+          <BookmarkFilledIcon className={PALETTE_ICON_CLASS} />
           Worth revisiting
         </CommandItem>
         {hasContinueReading ? (
           <CommandItem value="go-continue" onSelect={() => goTo("continue")}>
-            <ClockFilledIcon className="pages-command-item-icon" />
+            <ClockFilledIcon className={PALETTE_ICON_CLASS} />
             Continue reading
           </CommandItem>
         ) : null}
       </Group>
       <Group label="Actions">
         <CommandItem value="create-folder" onSelect={run(onCreateFolder)}>
-          <PlusCircleFilledIcon className="pages-command-item-icon" />
+          <PlusCircleFilledIcon className={PALETTE_ICON_CLASS} />
           Create folder
         </CommandItem>
         <CommandItem value="import-opml" onSelect={run(onImportOpml)}>
-          <FileArrowLeftInFilledIcon className="pages-command-item-icon" />
+          <FileArrowLeftInFilledIcon className={PALETTE_ICON_CLASS} />
           Import OPML
         </CommandItem>
         {activeSearch ? (
           <CommandItem value="clear-search" onSelect={run(() => onSearchArticles(undefined))}>
-            <ClockFilledIcon className="pages-command-item-icon" />
+            <ClockFilledIcon className={PALETTE_ICON_CLASS} />
             Clear search “{activeSearch}”
           </CommandItem>
         ) : null}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { SearchIcon } from "@pages/ui/icons/blode";
 import { useCallback, useRef, useState } from "react";
 import {
   AnimatePresence,
@@ -10,18 +9,18 @@ import {
   domAnimation,
   m,
   useReducedMotion,
-} from "@pages/ui/lib/motion";
+} from "@mthd/compose/lib/motion";
 import {
   Command,
   CommandDialog,
-  CommandDialogPortal,
+  CommandDialogPopup,
   CommandDialogPrimitive,
   CommandEmpty,
-  CommandInput,
+  CommandFooter,
   CommandList,
-} from "@pages/ui/components/command";
-import { Kbd } from "@pages/ui/components/kbd";
-import { useSquircle } from "@pages/ui/lib/squircle";
+  CommandSearch,
+} from "@mthd/compose/command";
+import { Kbd } from "@mthd/compose/kbd";
 import type { FollowedFeed } from "@modules/feeds/lib/api";
 import { followedFeedsQueryOptions } from "@modules/feeds/queries/options";
 import { parseRecapPaletteQuery } from "../../lib/recap/command-query";
@@ -32,8 +31,8 @@ import type { InboxItem } from "@modules/articles/lib/api";
 import type { RecapSavedItem, RecapTopViewedFeed } from "../../lib/recap/types";
 import { RecapSearch } from "./search";
 
-// Concentric to the dialog in command.css: 24px radius - 1px border - 8px inset.
-const FIELD_RADIUS_PX = 15;
+const FOOTER_ACTION_CLASS =
+  "inline-flex cursor-pointer items-center gap-1.5 rounded-md outline-offset-2 transition-colors duration-(--duration-control) ease-out-quint hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 
 export type RecapCommandPage = "root" | "folders" | "sources" | "saved" | "continue";
 
@@ -81,24 +80,18 @@ export function RecapCommand({
     <>
       <RecapSearch value={activeSearch} onOpen={openMenu} />
       <CommandDialog open={menu.open} onOpenChange={(open) => onMenuChange({ open, page: "root" })}>
-        <CommandDialogPortal>
-          <CommandDialogPrimitive.Backdrop className="pages-command-overlay" />
-          <CommandDialogPrimitive.Popup
-            aria-describedby="recap-command-description"
-            className="pages-command-dialog"
-          >
-            <CommandDialogPrimitive.Title className="sr-only">Search</CommandDialogPrimitive.Title>
-            <CommandDialogPrimitive.Description className="sr-only" id="recap-command-description">
-              Search articles, feeds and folders, or open folder management.
-            </CommandDialogPrimitive.Description>
-            <RecapCommandPanel
-              {...rest}
-              activeSearch={activeSearch}
-              initialPage={menu.page}
-              onClose={() => onMenuChange({ open: false, page: "root" })}
-            />
-          </CommandDialogPrimitive.Popup>
-        </CommandDialogPortal>
+        <CommandDialogPopup aria-describedby="recap-command-description">
+          <CommandDialogPrimitive.Title className="sr-only">Search</CommandDialogPrimitive.Title>
+          <CommandDialogPrimitive.Description className="sr-only" id="recap-command-description">
+            Search articles, feeds and folders, or open folder management.
+          </CommandDialogPrimitive.Description>
+          <RecapCommandPanel
+            {...rest}
+            activeSearch={activeSearch}
+            initialPage={menu.page}
+            onClose={() => onMenuChange({ open: false, page: "root" })}
+          />
+        </CommandDialogPopup>
       </CommandDialog>
     </>
   );
@@ -139,7 +132,6 @@ function RecapCommandPanel({
     setQuery("");
     inputRef.current?.focus();
   };
-  const squircle = useSquircle<HTMLDivElement>(FIELD_RADIUS_PX, 0.6);
   const { data: feeds = [] } = useQuery(followedFeedsQueryOptions());
   const parsed = parseRecapPaletteQuery(query);
 
@@ -175,31 +167,24 @@ function RecapCommandPanel({
       : null;
 
   return (
-    <Command
-      className="pages-command pages-command-compact"
-      label={PAGE_TITLES[page]}
-      shouldFilter={false}
-    >
-      <div ref={squircle.ref} className="pages-command-search" style={squircle.style}>
-        <SearchIcon className="pages-command-search-icon" />
-        <CommandInput
-          ref={inputRef}
-          placeholder={onSubPage ? `Search ${PAGE_TITLES[page].toLowerCase()}` : "Search"}
-          value={query}
-          onKeyDown={(event) => {
-            // Backspace or ← in an empty field steps back, as the footer says.
-            if (
-              onSubPage &&
-              query === "" &&
-              (event.key === "Backspace" || event.key === "ArrowLeft")
-            ) {
-              event.preventDefault();
-              goBack();
-            }
-          }}
-          onValueChange={setQuery}
-        />
-      </div>
+    <Command label={PAGE_TITLES[page]} shouldFilter={false} size="compact">
+      <CommandSearch
+        ref={inputRef}
+        placeholder={onSubPage ? `Search ${PAGE_TITLES[page].toLowerCase()}` : "Search"}
+        value={query}
+        onKeyDown={(event) => {
+          // Backspace or ← in an empty field steps back, as the footer says.
+          if (
+            onSubPage &&
+            query === "" &&
+            (event.key === "Backspace" || event.key === "ArrowLeft")
+          ) {
+            event.preventDefault();
+            goBack();
+          }
+        }}
+        onValueChange={setQuery}
+      />
       <CommandList className="max-h-96 overflow-y-auto">
         <CommandEmpty>Nothing matches.</CommandEmpty>
         {page === "folders" ? (
@@ -239,7 +224,7 @@ function RecapCommandPanel({
           body
         )}
       </CommandList>
-      <CommandFooter
+      <PaletteFooter
         activeMode={onFolders ? activeMode : null}
         onGoBack={goBack}
         onSubPage={onSubPage}
@@ -248,7 +233,7 @@ function RecapCommandPanel({
   );
 }
 
-function CommandFooter({
+function PaletteFooter({
   activeMode,
   onGoBack,
   onSubPage,
@@ -260,11 +245,11 @@ function CommandFooter({
   const reducedMotion = useReducedMotion();
 
   return (
-    <div className="pages-command-footer">
+    <CommandFooter>
       <span className="inline-flex items-center gap-4">
         {onSubPage ? (
           <button
-            className="pages-command-footer-action"
+            className={FOOTER_ACTION_CLASS}
             type="button"
             // Keep focus in the field: a button taking it on press leaves the dialog frame focused
             // after the page changes.
@@ -285,7 +270,7 @@ function CommandFooter({
             {activeMode ? (
               <m.button
                 key={activeMode.label}
-                className="pages-command-footer-action"
+                className={FOOTER_ACTION_CLASS}
                 type="button"
                 {...controlSwapMotion(reducedMotion)}
                 transition={{ bounce: 0, duration: 0.2, type: "spring" }}
@@ -303,6 +288,6 @@ function CommandFooter({
         <Kbd className="px-1.5 text-[10px] leading-none">↵</Kbd>
         to select
       </span>
-    </div>
+    </CommandFooter>
   );
 }

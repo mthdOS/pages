@@ -1,0 +1,14 @@
+{
+  "name": "Pages",
+  "entry": "src/index.tsx",
+  "modules": ["modules/*", "../../packages/reader"],
+  "ios": {
+    "project": "ios/Pages.xcodeproj",
+    "scheme": "Pages",
+    "target": "Pages",
+    "deploymentTarget": "26.0"
+  },
+  "android": {
+    "project": "android"
+  }
+}

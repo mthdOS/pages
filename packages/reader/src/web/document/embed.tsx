@@ -1,7 +1,7 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@pages/ui/components/avatar";
-import { cn } from "@pages/ui/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@mthd/compose/avatar";
+import { cn } from "@mthd/compose/lib/utils";
 import { useState } from "react";
 import type { ReaderBlock, ReaderEmbedProvider } from "../../core/document";
 import { getReaderSourceLabel, normalizeSafeHttpUrl } from "../../core/url";

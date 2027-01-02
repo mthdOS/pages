@@ -6,7 +6,7 @@
  * steps share one lightness ladder, so 700 reads at 5.6:1 or better on the paper background and 300 at 10:1
  * or better on the dark one in every family. Chroma is a share of the sRGB gamut maximum (warm dyes about
  * 60-80%, cool pigments about 52-58%): reds and golds stay vivid, blues and violets stay quiet, as in the
- * originals. Greys and blacks (sumi) stay in theme.css; semantic roles (success, info, warning,
+ * originals. Greys and blacks live in tokens.css; semantic roles (success, info, warning,
  * destructive, highlight) are mapped there.
  */
 :root {

@@ -17,4 +17,8 @@ fi
 # a second copy of the file-name rules, and a skipped check is how plaintext reaches a commit.
 "$BUN_BIN" run check:env
 
+# File names and folder layout are invariants of apps/mobile and apps/web; the check reads the working
+# tree, takes well under a second, and runs on every commit so a misnamed file never lands.
+"$BUN_BIN" run check:layout
+
 "$BUN_BIN" x lint-staged

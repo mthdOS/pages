@@ -12,7 +12,7 @@ describe("auth return targets", () => {
   test.each([
     "/inbox",
     "/inbox?filter=saved&itemId=42#reader",
-    "/inbox/article-id?filter=all#reader",
+    "/inbox/article-id?filter=explore#reader",
   ])("preserves an internal protected target", (target) => {
     expect(parseAuthReturnTo(target)).toBe(target);
     expect(resolveAuthReturnTo(target)).toBe(target);

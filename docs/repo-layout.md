@@ -21,8 +21,8 @@ The public landing page lives in `apps/www`. It uses SvelteKit and the CSS expor
 
 ## Shared UI (`packages/ui`)
 
-- `src/components/*.tsx`: Pages-owned Base UI primitives (import `@pages/ui/components/button`, etc.); multi-file primitives live in `src/components/<name>/index.tsx`.
-- `src/hooks/`, `src/lib/`, `src/native/`: shared hooks, utilities (`@pages/ui/lib/motion`, `lib/utils`), and native-safe contracts.
+- Components, hooks, motion and utilities come from the npm package `@mthd/compose` (`@mthd/compose/button`, `@mthd/compose/lib/motion`), drawn with the tokens in this package.
+- `src/native/`: native-safe contracts.
 - `src/styles/`: `globals.css` entrypoint (`@pages/ui/globals.css`) plus token and CSS modules (`@pages/ui/styles/*`). See `packages/ui/README.md`.
 - `src/icons/`: product illustrations and empty-state artwork (`@pages/ui/icons/…`). See `src/icons/README.md` before adding new icons.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@pages/ui/components/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@mthd/compose/empty";
 import { getUserSafeErrorMessage } from "@pages/reader/lib/errors";
 
 export function ErrorState({ error }: { error: unknown }) {

@@ -1,13 +1,9 @@
 "use client";
 
 import { FeedFavicon } from "@modules/feeds/components/favicon";
-import {
-  PreviewCard,
-  PreviewCardPopup,
-  PreviewCardTrigger,
-} from "@pages/ui/components/preview-card";
+import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "@mthd/compose/preview-card";
 import { getFeedSourceLabel } from "@modules/articles/lib/source-label";
-import { cn } from "@pages/ui/lib/utils";
+import { cn } from "@mthd/compose/lib/utils";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 
@@ -57,12 +53,11 @@ export function Source({
     <>
       {showFavicon ? (
         <FeedFavicon
-          className={cn("size-4 shrink-0 rounded-[3px] bg-card/85", iconClassName)}
+          className={cn("size-4 shrink-0 rounded-[5px] bg-card/85", iconClassName)}
           faviconUrl={feedFaviconUrl}
           feedUrl={feedUrl ?? articleUrl}
           shape="squircle"
           siteUrl={feedSiteUrl ?? null}
-          squircleCornerRadius={5}
           title={feedTitle}
         />
       ) : null}
@@ -89,7 +84,7 @@ export function Source({
       onClick={(event) => event.stopPropagation()}
       search={(prev: Record<string, unknown>) => ({
         ...prev,
-        filter: "all" as const,
+        filter: "explore" as const,
         feedId,
         folderId: undefined,
         itemId: undefined,

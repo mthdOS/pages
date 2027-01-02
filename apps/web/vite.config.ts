@@ -50,6 +50,11 @@ function getVendorChunkName(id: string) {
     return undefined;
   }
 
+  // One chunk for every component would load the whole design system on each route.
+  if (packageName === "@mthd/compose") {
+    return undefined;
+  }
+
   if (packageName === "@base-ui/react") {
     return getBaseUiReactChunkName(segments);
   }
@@ -140,7 +145,7 @@ const config = defineConfig(({ command }) => {
         "react",
         "react-dom",
         "@pages/ui > blode-icons-react",
-        "@pages/ui > motion/react",
+        "@mthd/compose > motion/react",
         "@tanstack/react-query",
         "@tanstack/react-router",
         "@tanstack/react-virtual",

@@ -105,12 +105,12 @@ describe("judge", () => {
 
 describe("judge rejections carry the billed usage", () => {
   test("rejects a reply served by a different model", async () => {
-    const { chat } = fakeChat({ model: "@cf/openai/gpt-oss-120b" });
+    const { chat } = fakeChat({ model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast" });
 
     const error = await rejection(judge(chat, "German (de)", "Hello", "Hallo"));
 
-    expect(error.message).toBe("judge served by @cf/openai/gpt-oss-120b");
-    expect(error.judge_model).toBe("@cf/openai/gpt-oss-120b");
+    expect(error.message).toBe("judge served by @cf/meta/llama-3.3-70b-instruct-fp8-fast");
+    expect(error.judge_model).toBe("@cf/meta/llama-3.3-70b-instruct-fp8-fast");
     expect(error.judge_usage).toEqual(USAGE);
   });
 
@@ -125,11 +125,14 @@ describe("judge rejections carry the billed usage", () => {
   });
 
   test("checks the served model before the finish reason", async () => {
-    const { chat } = fakeChat({ model: "@cf/openai/gpt-oss-120b", finish_reason: "length" });
+    const { chat } = fakeChat({
+      model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      finish_reason: "length",
+    });
 
     const error = await rejection(judge(chat, "German (de)", "Hello", "Hallo"));
 
-    expect(error.message).toBe("judge served by @cf/openai/gpt-oss-120b");
+    expect(error.message).toBe("judge served by @cf/meta/llama-3.3-70b-instruct-fp8-fast");
   });
 
   const invalid: Record<string, string> = {

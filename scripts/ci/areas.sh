@@ -32,6 +32,7 @@ area() {
 area web-tests touches_outside '^(apps/(ai-gateway|api|mobile|www)|docker|packages/catalog|tests/(api/integration|mobile))/'
 area api-tests touches_outside '^(apps/(mobile|web|www)|packages/catalog|tests/(mobile|web))/'
 area build-web touches_outside '^(apps/(ai-gateway|api|mobile)|packages/catalog|tests)/'
-area build-mobile touches '^(apps/mobile|packages/(db|ingest|reader|tsconfig|ui))/'
+area build-mobile touches '^(apps/mobile|patches|packages/(db|ingest|reader|tsconfig|ui))/'
+area build-ios touches '^(patches/|apps/mobile/(ios|scripts|modules)/|apps/mobile/(app|package)\.json$|packages/reader/(native/|(Package\.swift|nitro\.json|package\.json)$))|\.nitro\.ts$'
 area docker touches '^(\.dockerignore$|apps/(api|web)/Dockerfile$|packages/ingest/encoders/|(apps|packages)/[^/]+/package\.json$|tests/package\.json$)'
 area catalog touches '^packages/catalog/'

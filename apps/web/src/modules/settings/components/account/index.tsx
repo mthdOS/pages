@@ -2,10 +2,10 @@
 
 import { EditIcon, UserIcon } from "@pages/ui/icons/blode";
 import { useAuth } from "@integrations/better-auth/provider";
-import { Badge } from "@pages/ui/components/badge";
-import { Button } from "@pages/ui/components/button";
-import { Frame } from "@pages/ui/components/frame";
-import { SidebarMenuButton, SidebarMenuItem } from "@pages/ui/components/sidebar";
+import { Badge } from "@mthd/compose/badge";
+import { Button } from "@mthd/compose/button";
+import { Frame } from "@mthd/compose/frame";
+import { SidebarMenuButton, SidebarMenuItem } from "@mthd/compose/sidebar";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@pages/ui/components/table";
+} from "@mthd/compose/table";
 import { useAccountPanel } from "@modules/settings/hooks/use-account-panel";
 import { SettingHeading } from "../appearance/headings";
 import { EmailDialog } from "./email-dialog";
@@ -101,7 +101,7 @@ export function AccountPagePanel({ onLogout }: AccountPagePanelProps) {
             <Button
               aria-label="Edit email"
               onClick={handleStartEditEmail}
-              shape="pill"
+              className="rounded-(--corner-pill)"
               size="icon-xs"
               variant="ghost"
             >

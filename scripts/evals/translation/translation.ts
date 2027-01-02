@@ -3,6 +3,13 @@ import { join } from "node:path";
 import { config } from "@dotenvx/dotenvx";
 import { processArticleHtml } from "../../../apps/api/src/modules/articles/reader/content/sanitize";
 import { SQL } from "bun";
+import { modelLanguage } from "../../../packages/reader/src/schemas/translation";
+import {
+  chunkParagraphs,
+  MAX_CLOUDFLARE_TRANSLATION_CHARS,
+  translateTextWithCloudflare,
+} from "../../../apps/api/src/adapters/translation/cloudflare";
+import { CLOUDFLARE_TRANSLATION_MODEL } from "../../../apps/api/src/config/translations";
 import { judge, type ChatCall } from "./judge";
 import { structureGrade } from "./structure";
 
@@ -38,6 +45,8 @@ export type EvalCase = {
   html: string;
   text: string;
   language: string;
+  /** Language of the article body; the production request defaults to English when unknown. */
+  sourceLanguage: string;
 };
 
 export type EvalRun = {
@@ -49,6 +58,13 @@ export type EvalRun = {
   stop_reason: string | null;
   status: "ok" | "truncated";
   fenced: boolean;
+  /**
+   * Plain-text providers (the production translation path) return no markup. `source` is the text
+   * that was actually translated, which is shorter than the article when the provider's input
+   * limit cut it, so the judge scores like for like.
+   */
+  plainText?: boolean;
+  source?: string;
 };
 
 function databaseUrl(): string {
@@ -75,7 +91,9 @@ function wordCount(text: string): number {
  * `TRANSLATION_EVAL_LIMIT` narrows the matrix for pilots and self-tests.
  */
 export async function loadCases(): Promise<EvalCase[]> {
-  const spec = JSON.parse(readFileSync(join(import.meta.dir, "cases.json"), "utf8")) as CaseFile;
+  // cases.json pins ids from the author's database; build-cases.ts writes cases.local.json for yours.
+  const specFile = process.env.TRANSLATION_EVAL_SPEC ?? "cases.json";
+  const spec = JSON.parse(readFileSync(join(import.meta.dir, specFile), "utf8")) as CaseFile;
   const sql = new SQL(databaseUrl());
   const ids = spec.articles.map((article) => article.id);
   const rows: {
@@ -120,6 +138,7 @@ export async function loadCases(): Promise<EvalCase[]> {
         html: processed.html,
         text: processed.text,
         language,
+        sourceLanguage: article.sourceLang ?? "en",
       });
     }
   }
@@ -230,19 +249,170 @@ function translateWithFixture(evalCase: EvalCase, model: "null" | "identity"): E
   };
 }
 
+/** `--model` value that runs the production path: plain text through the Worker's /translate. */
+export const PRODUCTION_PROVIDER = "m2m100";
+export { chunkParagraphs };
+/** `--model` value for Helsinki-NLP Opus-MT (Marian) run locally through transformers.js. */
+export const OPUS_PROVIDER = "opus-mt";
+
+/** The longest paragraph-aligned prefix of `text` that fits the production request limit. */
+function fitToLimit(text: string): { text: string; truncated: boolean } {
+  const trimmed = text.trim();
+  if (trimmed.length <= MAX_CLOUDFLARE_TRANSLATION_CHARS)
+    return { text: trimmed, truncated: false };
+  const head = trimmed.slice(0, MAX_CLOUDFLARE_TRANSLATION_CHARS);
+  const cut = head.lastIndexOf("\n\n");
+  return { text: (cut > 0 ? head.slice(0, cut) : head).trim(), truncated: true };
+}
+
+/**
+ * The production translator, unchanged: the same adapter the worker calls, the same plain-text
+ * input, the same language mapping. This is the baseline any replacement has to match.
+ */
+async function translateWithProduction(evalCase: EvalCase, model: string): Promise<EvalRun> {
+  const apiUrl = process.env.CLOUDFLARE_TRANSLATIONS_URL;
+  const apiKey = process.env.CLOUDFLARE_TRANSLATIONS_TOKEN;
+  if (!apiUrl || !apiKey) {
+    throw new Error("CLOUDFLARE_TRANSLATIONS_URL and CLOUDFLARE_TRANSLATIONS_TOKEN must be set");
+  }
+  const sourceLanguage = modelLanguage(evalCase.sourceLanguage);
+  const targetLanguage = modelLanguage(evalCase.language);
+  if (!sourceLanguage || !targetLanguage) {
+    throw new Error(`unsupported language pair ${evalCase.sourceLanguage} -> ${evalCase.language}`);
+  }
+  const { text, truncated } = fitToLimit(evalCase.text);
+  const options = { apiKey, apiUrl, model: CLOUDFLARE_TRANSLATION_MODEL, timeoutMs: 60_000 };
+  // The adapter chunks internally, so this is exactly what the worker sends.
+  const output = await translateTextWithCloudflare(
+    { text, sourceLanguage, targetLanguage },
+    options,
+  );
+  return {
+    output,
+    outputText: output,
+    transcript: [
+      { role: "user", content: text },
+      { role: "assistant", content: output },
+    ],
+    model,
+    usage: { input_tokens: 0, output_tokens: 0 },
+    stop_reason: "stop",
+    status: truncated ? "truncated" : "ok",
+    fenced: false,
+    plainText: true,
+    source: text,
+  };
+}
+
+/**
+ * Opus-MT models are one per language pair. The eval corpus is English, so these are the direct
+ * en-X models. `targetToken` is the target-language token that multi-target models require; the
+ * JS tokenizer splits it into subwords when it is part of the text, so it is injected as an id.
+ */
+const OPUS_MODELS: Record<string, { id: string; targetToken?: string }> = {
+  de: { id: "Xenova/opus-mt-en-de" },
+  es: { id: "Xenova/opus-mt-en-es" },
+  ja: { id: "Xenova/opus-mt-en-jap" },
+  "zh-Hans": { id: "Xenova/opus-mt-en-zh", targetToken: ">>cmn_Hans<<" },
+};
+
+type OpusPipeline = ((
+  input: string[],
+  options: { max_new_tokens: number; batch_size: number },
+) => Promise<Array<{ translation_text: string }>>) & {
+  tokenizer: {
+    (text: string): { input_ids: { data: BigInt64Array } };
+    get_vocab(): Map<string, number>;
+    batch_decode(ids: unknown, options: { skip_special_tokens: boolean }): string[];
+  };
+  model: { generate(inputs: Record<string, unknown>): Promise<unknown> };
+};
+const opusPipelines = new Map<string, Promise<OpusPipeline>>();
+
+function opusPipeline(id: string): Promise<OpusPipeline> {
+  let loaded = opusPipelines.get(id);
+  if (!loaded) {
+    loaded = import("@huggingface/transformers").then(
+      ({ pipeline }) => pipeline("translation", id, { dtype: "q8" }) as unknown as OpusPipeline,
+    );
+    opusPipelines.set(id, loaded);
+  }
+  return loaded;
+}
+
+/** Same cap and chunking as the m2m100 arm, so only the model differs. */
+async function translateWithOpus(evalCase: EvalCase, model: string): Promise<EvalRun> {
+  if (evalCase.sourceLanguage !== "en") {
+    throw new Error(`opus-mt arm only covers English sources, got ${evalCase.sourceLanguage}`);
+  }
+  const target = OPUS_MODELS[evalCase.language];
+  if (!target) throw new Error(`no Opus-MT model for ${evalCase.language}`);
+  const { text, truncated } = fitToLimit(evalCase.text);
+  const paragraphs = chunkParagraphs(text);
+  const flat = paragraphs.flat();
+  const translate = await opusPipeline(target.id);
+  const results: string[] = [];
+  if (target.targetToken) {
+    const { Tensor } = await import("@huggingface/transformers");
+    const tokenId = translate.tokenizer.get_vocab().get(target.targetToken);
+    if (tokenId === undefined) throw new Error(`${target.id} has no ${target.targetToken} token`);
+    for (const chunk of flat) {
+      const ids = [BigInt(tokenId), ...translate.tokenizer(chunk).input_ids.data];
+      const shape = [1, ids.length];
+      const generated = await translate.model.generate({
+        input_ids: new Tensor("int64", BigInt64Array.from(ids), shape),
+        attention_mask: new Tensor("int64", new BigInt64Array(ids.length).fill(1n), shape),
+        max_new_tokens: 512,
+      });
+      results.push(translate.tokenizer.batch_decode(generated, { skip_special_tokens: true })[0]!);
+    }
+  } else {
+    const translated = await translate(flat, { max_new_tokens: 512, batch_size: 8 });
+    results.push(...translated.map((result) => result.translation_text));
+  }
+  let cursor = 0;
+  const output = paragraphs
+    .map((chunks) => results.slice(cursor, (cursor += chunks.length)).join(" "))
+    .join("\n\n");
+  return {
+    output,
+    outputText: output,
+    transcript: [
+      { role: "user", content: text },
+      { role: "assistant", content: output },
+    ],
+    model,
+    usage: { input_tokens: 0, output_tokens: 0 },
+    stop_reason: "stop",
+    status: truncated ? "truncated" : "ok",
+    fenced: false,
+    plainText: true,
+    source: text,
+  };
+}
+
 export async function runCase(evalCase: EvalCase, ctx: { model?: string }): Promise<EvalRun> {
   const model = ctx.model;
-  if (!model) throw new Error("--model is required (a Workers AI model id, null, or identity)");
+  if (!model) {
+    throw new Error(
+      `--model is required (${PRODUCTION_PROVIDER}, a Workers AI model id, null, or identity)`,
+    );
+  }
   if (model === "null" || model === "identity") return translateWithFixture(evalCase, model);
+  if (model === PRODUCTION_PROVIDER) {
+    return translateWithProduction(evalCase, model);
+  }
+  if (model === OPUS_PROVIDER) return translateWithOpus(evalCase, model);
   return translateWithWorkersAi(evalCase, model);
 }
 
 export async function gradeCase(evalCase: EvalCase, run: EvalRun) {
-  const structure = structureGrade(evalCase.html, run.output);
+  // Plain-text output has no markup to compare, so the structure grade does not apply to it.
+  const structure = run.plainText ? null : structureGrade(evalCase.html, run.output);
   const { verdict, model, usage } = await judge(
     workerChat,
     `${LANGUAGE_NAMES[evalCase.language]} (${evalCase.language})`,
-    evalCase.text,
+    run.source ?? evalCase.text,
     run.outputText,
   );
   const major = verdict.errors.filter((error) => error.severity !== "minor").length;
@@ -252,14 +422,13 @@ export async function gradeCase(evalCase: EvalCase, run: EvalRun) {
     grade: {
       quality: score,
       major_per_1k: (major * 1000) / Math.max(evalCase.meta.source_words, 1),
-      markup_ok: structure.markup_ok,
-      url_keep: structure.url_keep,
+      ...(structure ? { markup_ok: structure.markup_ok, url_keep: structure.url_keep } : {}),
     },
     explanation: {
       quality: `${verdict.rationale}\n\n${major} major/critical, ${minor} minor\n${verdict.errors
         .map((error) => `- [${error.severity}/${error.category}] ${error.explanation}`)
         .join("\n")}`,
-      markup_ok: JSON.stringify(structure.details),
+      ...(structure ? { markup_ok: JSON.stringify(structure.details) } : {}),
     },
     judge_model: model,
     judge_usage: usage,

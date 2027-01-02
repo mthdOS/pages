@@ -1,6 +1,6 @@
 import { useId, useMemo } from "react";
 import { translationLanguages } from "@pages/reader/schemas/translation";
-import { NativeSelect } from "@pages/ui/components/native-select";
+import { NativeSelect } from "@mthd/compose/native-select";
 
 export function LanguageSettings({
   language,

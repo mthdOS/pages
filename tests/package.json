@@ -19,6 +19,8 @@
     "test:web:e2e": "vitest run --config web/vitest.config.ts e2e"
   },
   "devDependencies": {
+    "@effect/vitest": "4.2.1",
+    "@mthd/compose": "^0.3.1",
     "@pages/db": "workspace:*",
     "@pages/ingest": "workspace:*",
     "@pages/reader": "workspace:*",
@@ -32,7 +34,8 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.4",
-    "effect": "4.1.4",
+    "better-auth": "1.7.26",
+    "effect": "4.2.1",
     "jsdom": "^28.1.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",

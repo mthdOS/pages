@@ -20,6 +20,7 @@ export type ArticleListRawRow = {
   feedSiteUrl: string | null;
   feedTitle: string;
   feedFaviconUrl: string | null;
+  imageUrl?: string | null;
   isRead: boolean;
   isSaved: boolean;
   lastViewedAt: Date | null;

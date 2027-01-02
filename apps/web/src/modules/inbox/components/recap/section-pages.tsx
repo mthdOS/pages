@@ -2,13 +2,13 @@
 
 import { usePreferredLocale } from "@lib/locale";
 import { BookmarkFilledIcon } from "@pages/ui/icons/blode";
-import { CommandItem } from "@pages/ui/components/command";
+import { CommandItem } from "@mthd/compose/command";
 import { FeedFavicon } from "@modules/feeds/components/favicon";
 import type { InboxItem } from "@modules/articles/lib/api";
 import { formatRelativeTime, formatViewedCount } from "../../lib/recap/index";
 import { matchesRecapTerm } from "../../lib/recap/command-query";
 import type { RecapSavedItem, RecapTopViewedFeed } from "../../lib/recap/types";
-import { Group } from "./manage-folders";
+import { Group, PALETTE_ICON_CLASS } from "./manage-folders";
 
 type Run = (action: () => void) => () => void;
 
@@ -36,12 +36,11 @@ export function TopSourcesPage({
           onSelect={run(() => onOpenFeed(feed))}
         >
           <FeedFavicon
-            className="size-5 shrink-0"
+            className="size-5 shrink-0 rounded-[5px]"
             faviconUrl={feed.faviconUrl}
             feedUrl={feed.url}
             shape="squircle"
             siteUrl={feed.siteUrl}
-            squircleCornerRadius={5}
             title={feed.title}
           />
           <span className="min-w-0 truncate">{feed.title}</span>
@@ -98,7 +97,7 @@ export function WorthRevisitingPage({
   const locale = usePreferredLocale();
   return (
     <ArticlesPage
-      icon={<BookmarkFilledIcon className="pages-command-item-icon" />}
+      icon={<BookmarkFilledIcon className={PALETTE_ICON_CLASS} />}
       label="Worth revisiting"
       rows={items.map((item) => ({
         id: item.id,

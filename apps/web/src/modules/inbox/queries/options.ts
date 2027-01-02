@@ -98,7 +98,7 @@ export function inboxItemsInfiniteQueryOptions(scope: InboxQueryScope = {}) {
   const includeRead = scope.includeRead ?? false;
   const sort = scope.sort ?? DEFAULT_INBOX_SORT;
   const timezoneOffsetMinutes = scope.timezoneOffsetMinutes;
-  const isGlobalAllView = filter === "all" && !scope.feedId && !scope.folderId;
+  const isGlobalAllView = filter === "explore" && !scope.feedId && !scope.folderId;
 
   return {
     queryKey: inboxItemsQueryKey({ ...scope, filter, includeRead, sort, timezoneOffsetMinutes }),
@@ -224,7 +224,7 @@ export async function prefetchInboxSegmentedControlTarget(
 
   const timezoneOffsetMinutes = scope.timezoneOffsetMinutes ?? getTimezoneOffsetMinutes();
   const targetFilter: InboxFilter =
-    (scope.filter ?? DEFAULT_INBOX_FILTER) === "my-feed" ? "all" : "my-feed";
+    (scope.filter ?? DEFAULT_INBOX_FILTER) === "my-feed" ? "explore" : "my-feed";
 
   await queryClient.prefetchInfiniteQuery(
     inboxItemsInfiniteQueryOptions({

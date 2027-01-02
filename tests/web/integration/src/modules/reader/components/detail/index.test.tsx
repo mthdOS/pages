@@ -16,7 +16,7 @@ vi.mock("@modules/reader/hooks/use-reading-progress", () => ({
   useReadingProgress: vi.fn(),
 }));
 
-vi.mock("@pages/ui/components/scroll-area", () => ({
+vi.mock("@mthd/compose/scroll-area", () => ({
   ScrollAreaPrimitive: {
     Root: ({ children, ...props }: { children: ReactNode }) => (
       <div data-slot="scroll-area-root" {...props}>

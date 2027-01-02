@@ -7,6 +7,26 @@ export const onboardingStepSchema = z.enum(onboardingSteps);
 export type OnboardingStep = z.infer<typeof onboardingStepSchema>;
 export const requiredInterests = 3;
 
+export const bundleSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  interests: z.array(z.string()),
+  feeds: z.array(z.object({ title: z.string(), url: z.string(), siteUrl: z.string() })),
+});
+// Readonly so the curated catalog (readonly tuples) and parsed API bundles are both assignable.
+export type OnboardingBundle = {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly interests: readonly string[];
+  readonly feeds: readonly {
+    readonly title: string;
+    readonly url: string;
+    readonly siteUrl: string;
+  }[];
+};
+
 const draftSchema = z.object({
   username: z.string().optional(),
   categories: z.array(z.string()).optional(),
@@ -19,6 +39,9 @@ export const onboardingStatusSchema = z.object({ status: z.enum(["pending", "com
 export const onboardingStateSchema = onboardingStatusSchema.extend({
   draft: draftSchema,
   nextField: onboardingStepSchema.nullable(),
+  // Bundles for the chosen interests, best first: generated from the catalog or curated.
+  // Absent from older API responses.
+  recommendedBundles: z.array(bundleSchema).default([]),
 });
 export const onboardingDetailsSchema = onboardingStateSchema.extend({
   options: z.object({ categories: z.array(z.string()) }),
@@ -35,7 +58,18 @@ export const usernameSchema = z
   .regex(/^@?[a-zA-Z0-9_]{3,30}$/, "Use 3–30 letters, digits or underscores.")
   .transform((value) => value.replace(/^@/, "").toLowerCase());
 
-const bundleIds = starterBundles.map((bundle) => bundle.id);
+// Curated ids, or `gen-<interest>` ids the API generated from the catalog.
+const curatedBundleIds = new Set<string>(starterBundles.map((bundle) => bundle.id));
+const bundleIds = z
+  .array(
+    z
+      .string()
+      .refine(
+        (id) => curatedBundleIds.has(id) || /^gen-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id),
+        "Choose an option from the list.",
+      ),
+  )
+  .refine((values) => new Set(values).size === values.length, "Choose each option once.");
 
 function selection<T extends string>(options: readonly T[]) {
   return z
@@ -48,7 +82,7 @@ export function onboardingFields(categories: string[]) {
     username: usernameSchema,
     categories: selection(categories).length(requiredInterests, "Select 3 interests to continue."),
     language: z.enum(translationLanguages, "Choose a language."),
-    bundleIds: selection(bundleIds).min(1, "Choose at least one starter bundle."),
+    bundleIds: bundleIds.min(1, "Choose at least one starter bundle."),
   };
 }
 

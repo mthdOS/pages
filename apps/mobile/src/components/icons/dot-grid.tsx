@@ -1,4 +1,4 @@
-import { DotGrid1x3HorizontalFilledNativeIcon } from "@pages/ui/icons/blode-native";
+import { DotGrid1x3HorizontalFilledNativeIcon } from "@pages/ui/native/icons";
 import { BlodeIcon, type BlodeIconProps } from "./blode";
 
 export type DotGridIconProps = Omit<BlodeIconProps, "icon">;

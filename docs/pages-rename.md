@@ -39,6 +39,16 @@ consistent with the actual database name. Do not remove old volumes until the
 migration has been verified. Rolling back requires restoring the previous code and
 configuration against those preserved volumes.
 
+The queue consumer group is now `pages-workers`. A new group starts at the beginning of
+each stream, so on a migrated Redis volume the workers would run every retained job
+again, including finished ones. Before the first start, let the old workers drain the
+queues and stop them, then create the group at the end of every `jobs:*` stream except
+`jobs:dead-letter`:
+
+```sh
+redis-cli XGROUP CREATE jobs:feed-refresh pages-workers '$'
+```
+
 Browser caches, persisted queries, mobile storage keys, and authentication cookie
 prefixes use the Pages namespace. Existing local preferences/cache entries are not
 copied automatically, and users may need to sign in again. Mobile links now use

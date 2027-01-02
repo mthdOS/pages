@@ -164,7 +164,7 @@ describe("inbox prefetch", () => {
     };
     const allOptions = {
       ...inboxQueryOptions.inboxItemsInfiniteQueryOptions({
-        filter: "all",
+        filter: "explore",
         timezoneOffsetMinutes: 300,
       }),
       queryFn: () => neverSettles,
@@ -192,11 +192,11 @@ describe("inbox prefetch", () => {
 
   test("uses one cache key for omitted and explicit false read scopes", () => {
     const implicitFalse = inboxQueryOptions.inboxItemsInfiniteQueryOptions({
-      filter: "all",
+      filter: "explore",
       timezoneOffsetMinutes: 300,
     });
     const explicitFalse = inboxQueryOptions.inboxItemsInfiniteQueryOptions({
-      filter: "all",
+      filter: "explore",
       includeRead: false,
       timezoneOffsetMinutes: 300,
     });
@@ -224,7 +224,9 @@ describe("inbox prefetch", () => {
       prefetchInfiniteQueryCalls.map(
         (options) => (options as { queryKey: readonly unknown[] }).queryKey,
       ),
-    ).toEqual([["inbox", "items", 4, "all", "reader", undefined, undefined, true, "oldest", 300]]);
+    ).toEqual([
+      ["inbox", "items", 4, "explore", "reader", undefined, undefined, true, "oldest", 300],
+    ]);
   });
 
   test("feed-scoped hot prefetch stays limited to the active list and sidebar summary", async () => {
@@ -240,7 +242,7 @@ describe("inbox prefetch", () => {
     };
 
     await inboxQueryOptions.prefetchInboxHotQueries(queryClient as never, {
-      filter: "all",
+      filter: "explore",
       feedId: "feed-1",
       timezoneOffsetMinutes: 300,
     });
@@ -271,7 +273,7 @@ describe("inbox prefetch", () => {
         (options) => (options as { queryKey: readonly unknown[] }).queryKey,
       ),
     ).toEqual([
-      ["inbox", "items", 4, "all", undefined, undefined, undefined, false, "latest", 300],
+      ["inbox", "items", 4, "explore", undefined, undefined, undefined, false, "latest", 300],
       ["inbox", "items", 4, "my-feed", undefined, undefined, undefined, false, "latest", 300],
     ]);
     expect(prefetchQueryCalls).toHaveLength(1);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toastManager } from "@pages/ui/components/toast";
+import { toastManager } from "@mthd/compose/toast";
 import { logClientError } from "@pages/reader/lib/errors";
 import { deleteFolder, updateFolder, type Folder } from "@modules/folders/lib/api";
 import { applyFolderPinState } from "@modules/inbox/queries/cache";

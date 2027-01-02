@@ -19,10 +19,10 @@ active mode). Inside `packages/ui`, components import from `blode-icons-react` d
 
 ## Native Blode data
 
-`@pages/ui/icons/blode-native` exposes renderer-neutral path data for native Pages surfaces (React
+`@pages/ui/native/icons` exposes renderer-neutral path data for native Pages surfaces (React
 Native and the SwiftUI tab bar), so native code never imports the DOM `blode-icons-react`
 components. It is generated, not hand-edited: add the icon name to `ICONS` in
-`scripts/generate-blode-native.ts` and run `bun run icons:native`. Every path is either a fill path
+`scripts/blode-native.ts` and run `bun run icons:native`. Every path is either a fill path
 or a `stroke` path (width `BLODE_STROKE_WIDTH`, no fill); renderers must draw both.
 
 Add only icons with a current native consumer. Use line icons by default and the `*Filled` variant

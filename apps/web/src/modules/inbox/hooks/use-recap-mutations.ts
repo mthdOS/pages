@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, type QueryClient } from "@tanstack/react-query";
-import { anchoredToastManager, toastManager } from "@pages/ui/components/toast";
+import { anchoredToastManager, toastManager } from "@mthd/compose/toast";
 import { logClientError } from "@pages/reader/lib/errors";
 import { followFeed, unfollowFeed } from "@modules/feeds/lib/api";
 import { moveFeedsToFolder } from "@modules/folders/lib/api";

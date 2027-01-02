@@ -1,14 +1,8 @@
 "use client";
 
 import type { RefObject } from "react";
-import { Badge } from "@pages/ui/components/badge";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@pages/ui/components/empty";
+import { Badge } from "@mthd/compose/badge";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@mthd/compose/empty";
 import { EmptyStateIcon } from "@pages/ui/icons/empty-state";
 import type { useViewport } from "@modules/inbox/hooks/use-viewport";
 import type { InboxFilter, InboxItem } from "@modules/articles/lib/api";
@@ -26,7 +20,7 @@ function getEmptyStateCopy(filter: InboxFilter) {
           <>
             Add a new feed or check out{" "}
             <Badge variant="secondary" size="lg">
-              All
+              Explore
             </Badge>{" "}
             to get started
           </>
@@ -43,7 +37,7 @@ function getEmptyStateCopy(filter: InboxFilter) {
         title: "No recent reads",
         description: "Articles you open will show up here after you read them.",
       };
-    case "all":
+    case "explore":
     default:
       return {
         title: "No articles yet",
@@ -108,15 +102,15 @@ export function ListBody({
           </EmptyHeader>
         </Empty>
       ) : !isVirtualizerHostMounted ? (
-        inboxItems.length === 0 && !isLoading ? null : (
-          <SkeletonRows
-            density={density}
-            fontSizePx={fontSizePx}
-            showFavicons={showFavicons}
-            readerFocusMode={readerFocusMode}
-            viewportHeight={viewportHeight}
-          />
-        )
+        // Hydration must match the server, which renders the skeleton while the list is loading.
+        // The client may already know the list is empty, so branching on that here would mismatch.
+        <SkeletonRows
+          density={density}
+          fontSizePx={fontSizePx}
+          showFavicons={showFavicons}
+          readerFocusMode={readerFocusMode}
+          viewportHeight={viewportHeight}
+        />
       ) : (
         <VirtualizedRows
           listScrollRef={listScrollRef}

@@ -102,6 +102,33 @@
   background: transparent;
 }
 
+.reader-content .article-body [data-reader-code-block] .reader-code-chrome-start {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* 1lh box (label line plus its block padding) centres the 16px logo against the label text. */
+.reader-content .article-body [data-reader-code-block] .reader-code-lang-icon-box {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1lh;
+  height: 1lh;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--foreground);
+}
+
+.reader-content .article-body [data-reader-code-block] .reader-code-lang-icon-box > svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
 .reader-content .article-body [data-reader-code-block] .reader-code-lang-label {
   min-width: 0;
   flex: 1 1 auto;

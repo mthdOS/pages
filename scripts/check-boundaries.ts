@@ -14,10 +14,10 @@ export const SOURCE_ROOTS = [
 const MOBILE_SRC = "apps/mobile/src";
 const MOBILE_ALIASES: Record<string, string> = {
   "@/": "",
-  "@modules/": "modules/",
+  "@features/": "features/",
   "@hooks/": "hooks/",
   "@lib/": "lib/",
-  "@ui/": "components/ui/",
+  "@ui/": "components/",
 };
 // Shared mobile code sits below every domain module and must not reach back up.
 const MOBILE_SHARED_LAYERS = new Set(["components", "hooks", "lib", "theme"]);
@@ -80,7 +80,7 @@ function resolveMobileImport(file: string, specifier: string): string | null {
 }
 
 function mobileModuleOf(path: string): string | null {
-  return path.match(/^apps\/mobile\/src\/modules\/([^/]+)/)?.[1] ?? null;
+  return path.match(/^apps\/mobile\/src\/features\/([^/]+)/)?.[1] ?? null;
 }
 
 function checkMobileLayering(file: string, specifier: string): string | null {

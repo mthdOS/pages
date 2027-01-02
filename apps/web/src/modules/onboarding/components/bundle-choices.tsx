@@ -1,6 +1,7 @@
-import { recommendStarterBundles } from "@pages/ingest/ingestion/starter-bundles";
-import { Item } from "@pages/ui/components/item";
-import { usePretext, usePretextLayout } from "@pages/ui/hooks/use-pretext";
+import { resolveBundles } from "../lib/bundles";
+import type { OnboardingBundle } from "../lib/schema";
+import { Item } from "@mthd/compose/item";
+import { usePretext, usePretextLayout } from "@mthd/compose/hooks/use-pretext";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { FeedFavicon } from "@modules/feeds/components/favicon";
 import "./bundle-choices.css";
@@ -15,11 +16,13 @@ const triggerClassName =
 
 export function BundleChoices({
   interests,
+  recommendedBundles,
   selected,
   onSelect,
   errorId,
 }: {
   interests: string[];
+  recommendedBundles?: OnboardingBundle[];
   selected: string[];
   onSelect?: (bundleId: string) => void;
   errorId?: string;
@@ -28,7 +31,10 @@ export function BundleChoices({
   const [focused, setFocused] = useState<string | null>(null);
   const previewId = hovered ?? focused;
   const selection = new Set(selected);
-  const bundles = useMemo(() => recommendStarterBundles(interests), [interests]);
+  const bundles = useMemo(
+    () => resolveBundles(interests, recommendedBundles),
+    [interests, recommendedBundles],
+  );
 
   useEffect(() => {
     if (!previewId) return;
@@ -69,7 +75,6 @@ export function BundleChoices({
         return (
           <Item
             key={bundle.id}
-            shape="squircle"
             size="sm"
             selected={pressed}
             data-bundle={bundle.id}
@@ -124,8 +129,7 @@ export function BundleChoices({
                     title={feed.title}
                     priority="low"
                     shape="squircle"
-                    squircleCornerRadius={8}
-                    className="bundle-source-icon size-7 border border-border bg-card"
+                    className="bundle-source-icon size-7 rounded-lg border border-border bg-card"
                   />
                 </li>
               ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, type Dispatch } from "react";
-import { toastManager } from "@pages/ui/components/toast";
+import { toastManager } from "@mthd/compose/toast";
 import { logClientError } from "@pages/reader/lib/errors";
 import { exportOpml } from "@modules/feeds/lib/api";
 import type { InboxRecapDto } from "@modules/inbox/lib/recap/schema";

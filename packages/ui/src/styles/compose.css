@@ -1,0 +1,82 @@
+/*
+ * What Compose's components (`@mthd/compose`) need beyond the Pages tokens. Compose's own tokens, theme and
+ * base styles are not loaded, so every value here comes from a token in tokens.css.
+ *
+ * Declared on every theme scope, like the shade ladder, so a nested `.dark` or `[data-flavour]` resolves the
+ * names against its own colours.
+ */
+:root,
+[data-flavour],
+.dark {
+  --elevation-toast: var(--glass-shadow);
+  /* Pages fields keep one fill under a mouse; focus is the step. */
+  --field-hover: var(--field);
+  --field-placeholder: var(--muted-subtle);
+  /* The band around a field focused with a pointer. The keyboard draws `--ring`. */
+  --focus-wash: var(--border);
+  --focus-wash-width: var(--field-ring-width);
+  /* The height the screen shows. A link opened from another app can start Safari with an svh that reaches
+     behind its toolbar; dvh is right there, and svh does not grow as the page scrolls. */
+  --screen: min(100svh, 100dvh);
+}
+
+@theme inline {
+  --color-field-placeholder: var(--field-placeholder);
+  --color-focus-wash: var(--focus-wash);
+}
+
+/* The last input was a pointer: `trackPointerFocus` from Compose keeps the attribute on <html>. */
+@custom-variant pointer-focus (&:is([data-pointer-focus] *));
+
+@layer base {
+  ::placeholder {
+    color: var(--field-placeholder);
+    opacity: 1;
+  }
+}
+
+/* A browser tints a field it filled in, and that fill cannot be overridden. Delaying the change to it for a
+   day keeps the field's own. */
+:autofill {
+  transition: background-color 0s 86400s;
+  -webkit-text-fill-color: var(--foreground);
+}
+
+/* Forced colors drops box shadows and fills, which draw the focus rings and the state of these controls,
+   so system colours take over. Unlayered, so it wins over the components' utilities. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  :is([data-slot="toggle"][data-pressed], [data-slot="tabs-tab"][data-active]) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  :is([data-slot="switch"], [data-slot="menu-switch"]) {
+    forced-color-adjust: none;
+    background: Canvas;
+    box-shadow: inset 0 0 0 1px ButtonText;
+  }
+
+  :is([data-slot="switch"], [data-slot="menu-switch"])[data-checked] {
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  :is([data-slot="switch-thumb"], [data-slot="menu-switch-thumb"]) {
+    background: ButtonText;
+  }
+
+  [data-checked] > :is([data-slot="switch-thumb"], [data-slot="menu-switch-thumb"]) {
+    background: HighlightText;
+  }
+
+  [data-slot="radio-indicator"]::before,
+  :is([data-slot="progress-indicator"], [data-slot="meter-indicator"], [data-slot="slider-thumb"]) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

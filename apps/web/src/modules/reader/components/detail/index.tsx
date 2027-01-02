@@ -1,7 +1,7 @@
 "use client";
 
-import { ScrollAreaPrimitive, ScrollBar } from "@pages/ui/components/scroll-area";
-import { cn } from "@pages/ui/lib/utils";
+import { ScrollAreaPrimitive, ScrollBar } from "@mthd/compose/scroll-area";
+import { cn } from "@mthd/compose/lib/utils";
 import { buildContentKey } from "@pages/reader/core";
 import { useReaderPreferences } from "@modules/reader/hooks/use-preferences";
 import { useReadingProgress } from "@modules/reader/hooks/use-reading-progress";
