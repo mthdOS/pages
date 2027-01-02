@@ -1,0 +1,232 @@
+# The gate for pull requests and `main`. The job `ci` at the end is the one required check, which
+# must exist on every pull request: jobs are skipped one by one, and the workflow has no path filter.
+# What each job covers and how to run it locally: docs/ci-cd.md.
+#
+# `timeout-minutes` is a hard limit of two to three times a normal run. Make a job faster instead of
+# raising it; only a maintainer may.
+# The test jobs run on ARM machines, which are as free as the x86 ones and faster at them.
+# Actions run from a full commit SHA, because a tag can be moved to different code. Update the SHA
+# and its comment together.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # The Rust release in apps/api/Dockerfile.
+  RUST_VERSION: 1.99.1
+
+jobs:
+  # Decides which of the jobs below a pull request needs. On `main` all of them run.
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    outputs:
+      web-tests: ${{ steps.areas.outputs.web-tests }}
+      api-tests: ${{ steps.areas.outputs.api-tests }}
+      build-web: ${{ steps.areas.outputs.build-web }}
+      build-mobile: ${{ steps.areas.outputs.build-mobile }}
+      docker: ${{ steps.areas.outputs.docker }}
+      catalog: ${{ steps.areas.outputs.catalog }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit and its parents.
+          fetch-depth: 2
+          persist-credentials: false
+      - id: areas
+        env:
+          FULL_RUN: ${{ github.event_name == 'push' }}
+        run: bash scripts/ci/areas.sh >> "$GITHUB_OUTPUT"
+
+  # Always runs in full: an env file can be tracked anywhere, docs included, so no path may skip the
+  # secret scan, and Turbo's cache replays the checks of packages that did not change.
+  static-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-v1-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-v1-${{ github.job }}-
+      - name: Env files added by this branch's commits hold no plaintext
+        run: bun run check:env --range origin/main..HEAD
+      - name: Env files, format, lint, boundaries, typecheck, Drizzle drift
+        run: bun run ci:static
+
+  web-tests:
+    needs: changes
+    if: needs.changes.outputs.web-tests == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        # The last step names the number of shards too.
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run ci:test:web --shard ${{ matrix.shard }}/2
+
+  # These tests replace Postgres, Redis and Meilisearch with fakes, so no service containers run.
+  api-tests:
+    needs: changes
+    if: needs.changes.outputs.api-tests == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - id: encoder
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/ingest/encoders/dist
+          key: encoder-v1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
+      - name: Compile the embedding model
+        if: steps.encoder.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
+          RUSTUP_TOOLCHAIN="$RUST_VERSION" bun run --cwd packages/ingest embeddings:build
+      - run: bun run ci:test:api --parallel
+
+  build-web:
+    needs: changes
+    if: needs.changes.outputs.build-web == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      # Turbo builds @pages/ingest, and with it the embedding model, before the web app.
+      - id: encoder
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/ingest/encoders/dist
+          key: encoder-v1-rust-${{ env.RUST_VERSION }}-${{ hashFiles('packages/ingest/encoders/**') }}
+      - name: Compile the embedding model
+        if: steps.encoder.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
+          RUSTUP_TOOLCHAIN="$RUST_VERSION" bun run --cwd packages/ingest embeddings:build
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-v1-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-v1-${{ github.job }}-
+      - name: Build web and www, check breakpoints and bundle size
+        run: bun run ci:build:web
+
+  build-mobile:
+    needs: changes
+    if: needs.changes.outputs.build-mobile == 'true'
+    # Expo's Hermes compiler has no ARM build for Linux.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        # Metro bundles Android from the same sources, so a pull request exports iOS alone.
+        platform: ${{ fromJSON(github.event_name == 'push' && '["ios", "android"]' || '["ios"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run ci:build:mobile
+        env:
+          MOBILE_PLATFORM: ${{ matrix.platform }}
+
+  docker-build:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Without a layer cache: saving one takes longer than it saves.
+      - run: docker build --build-arg BUN_VERSION="$(cat .bun-version)" -f apps/${{ matrix.app }}/Dockerfile .
+
+  catalog-typecheck:
+    needs: changes
+    if: needs.changes.outputs.catalog == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun run --cwd packages/catalog setup
+      - run: bun run --cwd packages/catalog typecheck
+
+  # The one required check. A skipped job was not needed; anything else that did not pass fails it.
+  ci:
+    if: always()
+    needs:
+      [
+        changes,
+        static-quality,
+        web-tests,
+        api-tests,
+        build-web,
+        build-mobile,
+        docker-build,
+        catalog-typecheck,
+      ]
+    runs-on: ubuntu-slim
+    timeout-minutes: 1
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case "$RESULTS" in *failure* | *cancelled*) exit 1 ;; esac
