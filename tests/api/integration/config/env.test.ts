@@ -83,6 +83,18 @@ describe("env feature-flag credential validation", () => {
     });
     expect(missing.map((m) => m.key)).toEqual(["REDDIT_CLIENT_SECRET"]);
   });
+
+  test("billing requires every Polar credential", () => {
+    const missing = findMissingFeatureCredentials({
+      FEATURE_BILLING: true,
+      POLAR_ACCESS_TOKEN: "polar_oat_test",
+    });
+    expect(missing.map((m) => m.key).sort()).toEqual([
+      "POLAR_PRO_PRODUCT_ID",
+      "POLAR_WEBHOOK_SECRET",
+    ]);
+    expect(missing.every((m) => m.flag === "FEATURE_BILLING")).toBe(true);
+  });
 });
 
 describe("timeout settings", () => {

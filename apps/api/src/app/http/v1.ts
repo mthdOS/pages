@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 import { resolveSessionContext } from "@adapters/auth/session";
 import { registerArticleRoutes } from "@modules/articles/routes";
+import { registerBillingRoutes } from "@modules/billing/routes";
 import { registerDiscoverRoutes } from "@modules/discover/routes";
 import { registerFeedRoutes } from "@modules/feeds/routes";
 import { registerFolderRoutes } from "@modules/folders/routes";
@@ -20,6 +21,7 @@ const domainRouteRegistrars = [
   registerDiscoverRoutes,
   registerFolderRoutes,
   registerUserRoutes,
+  registerBillingRoutes,
   registerArticleRoutes,
   registerInboxRoutes,
   registerFeedRoutes,

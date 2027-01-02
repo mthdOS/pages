@@ -3,7 +3,7 @@ import { Effect, Layer } from "effect";
 import { Auth, toAuthSession } from "@adapters/auth/service";
 import { AppConfig } from "@config/env/service";
 import { scriptedHttpClient } from "@api-tests/support/http";
-import { fakeDb, silentLogger, testConfig } from "@api-tests/support/layers";
+import { fakeDb, fakeRedis, silentLogger, testConfig } from "@api-tests/support/layers";
 
 /** The real `Auth` layer: Better Auth built from test config over a fake database. */
 const layer = Auth.layer.pipe(
@@ -11,6 +11,7 @@ const layer = Auth.layer.pipe(
     Layer.mergeAll(
       testConfig(),
       fakeDb(),
+      fakeRedis(),
       silentLogger,
       scriptedHttpClient(() => new Error("no network in this test")),
     ),
@@ -50,6 +51,7 @@ describe("Auth layer", () => {
         Layer.mergeAll(
           inconsistent,
           fakeDb(),
+          fakeRedis(),
           silentLogger,
           scriptedHttpClient(() => new Error("unused")),
         ),

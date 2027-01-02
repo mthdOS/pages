@@ -8,6 +8,7 @@ import {
 } from "@kyomi/db";
 import type { Database } from "@adapters/db/service";
 import type { Env } from "@config/env/runtime";
+import { resolveBillingPlugin, type BillingEvent } from "./billing";
 import { resolveGoogleSocialProvider } from "./capabilities";
 import { emailOtpPlugin } from "./email-otp";
 import { resolveLocationFromAuthContext } from "./location";
@@ -19,10 +20,13 @@ type AuthOptions = {
   db: Database;
   /** Hand a sign-in code to the mailer. Must not wait for delivery. */
   sendOtp: (message: EmailOTPMessage) => void;
+  /** Record a verified billing webhook. Must not wait on I/O. Unused while billing is off. */
+  onBillingEvent?: (event: BillingEvent) => void;
 };
 
 /** The Better Auth instance for this configuration. Pure construction: no I/O until it serves. */
-export function createAuth({ config, db, sendOtp }: AuthOptions) {
+export function createAuth({ config, db, sendOtp, onBillingEvent = () => {} }: AuthOptions) {
+  const billing = resolveBillingPlugin({ config, onEvent: onBillingEvent });
   const defaultApiOrigin = `http://localhost:${config.PORT}`;
   const baseURL = resolveBetterAuthBaseUrl(
     config.BETTER_AUTH_URL ?? defaultApiOrigin,
@@ -75,6 +79,7 @@ export function createAuth({ config, db, sendOtp }: AuthOptions) {
         clientId: "kyomi-mobile",
         redirectURIs: ["kyomi://oauth/callback"],
       }),
+      ...(billing ? [billing] : []),
     ],
     socialProviders: resolveGoogleSocialProvider({
       enabled: config.FEATURE_GOOGLE_OAUTH,

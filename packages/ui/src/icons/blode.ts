@@ -20,6 +20,7 @@ export {
   ClockIcon,
   ClockFilledIcon,
   CornerDownLeftIcon,
+  CreditCardIcon,
   DotGrid2x3VerticalIcon,
   EditBigFilledIcon,
   EditIcon,
