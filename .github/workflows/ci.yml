@@ -131,7 +131,7 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      # Turbo builds @kyomi/ingest, and with it the embedding model, before the web app.
+      # Turbo builds @pages/ingest, and with it the embedding model, before the web app.
       - id: encoder
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

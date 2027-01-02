@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const directory = dirname(fileURLToPath(import.meta.url));
-const artifact = join(directory, "dist/kyomi_encoders.wasm");
+const artifact = join(directory, "dist/pages_encoders.wasm");
 const stamp = join(directory, "dist/inputs.sha256");
 
 /** Hash of every file the WASM is compiled from, including this script's cargo flags. */
@@ -27,7 +27,7 @@ const inputs = await hashInputs();
 
 // An artifact restored from CI's cache or left by an earlier build needs neither cargo nor Rust.
 if (existsSync(artifact) && (await readStamp()) === inputs) {
-  console.log("kyomi_encoders.wasm is up to date.");
+  console.log("pages_encoders.wasm is up to date.");
   process.exit(0);
 }
 
@@ -55,7 +55,7 @@ await mkdir(join(directory, "dist"), { recursive: true });
 // Without a stamp an interrupted copy is rebuilt instead of trusted.
 await rm(stamp, { force: true });
 await copyFile(
-  join(directory, "target/wasm32-unknown-unknown/release/kyomi_encoders.wasm"),
+  join(directory, "target/wasm32-unknown-unknown/release/pages_encoders.wasm"),
   artifact,
 );
 await writeFile(stamp, inputs);

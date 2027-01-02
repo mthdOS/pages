@@ -1,6 +1,6 @@
 # CI/CD
 
-Kyomi's PR and `main` CI runs on GitHub Actions. Its standard runners are free because this repository is public. Larger runners are not free, so the jobs don't use them.
+Pages's PR and `main` CI runs on GitHub Actions. Its standard runners are free because this repository is public. Larger runners are not free, so the jobs don't use them.
 
 ## Pipelines
 
@@ -67,11 +67,11 @@ The organization can run 20 jobs at once across its repositories, so a job may w
 
 No job starts Postgres, Redis or Meilisearch: the API tests replace them with the Layers in `tests/api/integration/support/layers.ts`. Tests that do need a service are skipped unless their own variable is set, for example `RETENTION_TEST_DATABASE_URL`.
 
-No secrets are required for CI. The helper script `scripts/ci/prepare-env.ts` resets env files from checked-in examples under `CI=true`, creates missing local env files from those examples, and preserves existing local env files unless `KYOMI_FORCE_PREPARE_ENV=1` is set.
+No secrets are required for CI. The helper script `scripts/ci/prepare-env.ts` resets env files from checked-in examples under `CI=true`, creates missing local env files from those examples, and preserves existing local env files unless `PAGES_FORCE_PREPARE_ENV=1` is set.
 
 ## Package publishing
 
-`@kyomi/ui`, `@kyomi/reader` and the other workspace packages are `private` and are consumed only through `workspace:*` links, so nothing is published to a registry. GitHub Packages scopes npm packages to the repository owner's account (`@enkyuan`), so publishing them would need either a scope rename or publish-time renaming, plus a published `@kyomi/ingest` for `@kyomi/reader`.
+`@pages/ui`, `@pages/reader` and the other workspace packages are `private` and are consumed only through `workspace:*` links, so nothing is published to a registry. GitHub Packages scopes npm packages to the owning organization (`@mthdos`), so publishing them would need either a scope rename or publish-time renaming, plus a published `@pages/ingest` for `@pages/reader`.
 
 ## Debugging Failures
 
