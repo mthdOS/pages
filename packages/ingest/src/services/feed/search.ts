@@ -1,3 +1,4 @@
+import { domainFromUrl } from "../../lib/domain";
 import type { FeedMetadata, SearchSyncConfig } from "./types";
 
 type NormalizedSearchSyncConfig = {
@@ -87,7 +88,8 @@ export async function syncFeedToSearch(
   const upsertResponse = await fetch(
     `${normalizedConfig.baseUrl}/indexes/${normalizedConfig.indexUid}/documents`,
     {
-      method: "POST",
+      // PUT updates the fields sent; POST would drop the profile and category fields.
+      method: "PUT",
       headers: normalizedConfig.headers,
       signal: AbortSignal.timeout(SEARCH_REQUEST_TIMEOUT_MS),
       body: JSON.stringify([
@@ -98,6 +100,7 @@ export async function syncFeedToSearch(
           description: document.description,
           link: document.link,
           faviconUrl: document.iconUrl,
+          domain: domainFromUrl(document.link ?? document.canonicalUrl),
         },
       ]),
     },

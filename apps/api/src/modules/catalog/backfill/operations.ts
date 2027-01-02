@@ -1,4 +1,6 @@
 import { Effect, Result } from "effect";
+import { activeEmbeddingModelId } from "@config/embeddings";
+import { markFeedProfilesStale } from "@modules/feeds/profile/stale";
 import { AppLogger } from "@adapters/logger/service";
 import { currentDate } from "@shared/effect/clock";
 import { failureMessage } from "../errors";
@@ -43,16 +45,37 @@ type RunContext = {
   readonly now: Date;
 };
 
+/**
+ * Flags the profiles of feeds this run just relabelled. Call it before the feed's coverage row is
+ * written: a run interrupted in between then processes, and flags, the feed again. Topics come from
+ * the keyword rows and the active encoder's rows, so a run for a retired model flags nothing.
+ */
+const flagProfiles = Effect.fn("catalog.backfill.flagProfiles")(function* (
+  feedIds: readonly string[],
+  { args, classifier, stats }: RunContext,
+) {
+  const affectsProfiles =
+    classifier.method === "keyword" || classifier.model.modelId === activeEmbeddingModelId();
+  if (args.apply && affectsProfiles) {
+    stats.profilesMarkedStale += yield* markFeedProfilesStale(feedIds);
+  }
+});
+
 /** One `--all` page: every feed's items load together and the results are written in bulk. */
 const backfillFeedBatch = Effect.fn("catalog.backfill.feedBatch")(function* (
   feedRows: BackfillFeedRecord[],
-  { args, classifier, stats, now }: RunContext,
+  context: RunContext,
 ) {
+  const { args, classifier, stats, now } = context;
   stats.feedsScanned += feedRows.length;
   const { processed, failedStatuses } = yield* processFeedBatch(feedRows, classifier, stats);
   if (args.apply) {
     yield* syncInferredFeedBatch(processed, classifier, now);
   }
+  yield* flagProfiles(
+    processed.map((entry) => entry.feed.id),
+    context,
+  );
   for (const entry of processed) {
     mergeProcessedFeedStats(stats, entry.stats);
   }
@@ -105,7 +128,9 @@ const backfillFeeds = Effect.fn("catalog.backfill.feeds")(function* (
     stats.feedsScanned += 1;
     const feedStats = createProcessedFeedStats();
     const processing = yield* Effect.result(
-      processFeed(feed, args, classifier, stats, now, feedStats),
+      processFeed(feed, args, classifier, stats, now, feedStats).pipe(
+        Effect.andThen(flagProfiles([feed.id], context)),
+      ),
     );
     mergeProcessedFeedStats(stats, feedStats);
     // A failure to record the coverage row counts as the feed failing, as it always has.
@@ -166,6 +191,7 @@ export const runCategoryBackfill = Effect.fn("catalog.backfill.run")(function* (
     assignmentsRewritten: 0,
     assignmentsDroppedUnmapped: 0,
     itemEmbeddingFailures: 0,
+    profilesMarkedStale: 0,
   };
   const now = yield* currentDate;
   const context: RunContext = { args, classifier, stats, now };
@@ -175,6 +201,7 @@ export const runCategoryBackfill = Effect.fn("catalog.backfill.run")(function* (
     stats.assignmentsScanned = assignmentPlan.scanned;
     stats.assignmentsRewritten = assignmentPlan.rewritten;
     stats.assignmentsDroppedUnmapped = assignmentPlan.droppedUnmapped;
+    stats.profilesMarkedStale += assignmentPlan.profilesMarkedStale;
   }
 
   const useBatchBackfill = shouldUseBatchBackfill(args);

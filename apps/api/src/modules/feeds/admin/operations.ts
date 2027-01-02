@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { and, eq, ne } from "drizzle-orm";
 import { feeds } from "@kyomi/db";
+import { domainFromUrl } from "@kyomi/ingest/lib/domain";
 import { Db } from "@adapters/db/service";
 import { AppLogger } from "@adapters/logger/service";
 import { FeedSearch, type FeedSearchError } from "@adapters/search/service";
@@ -201,6 +202,7 @@ export const adminUpdateGlobalFeed = Effect.fn("feeds.admin.update")(function* (
         title: row.title,
         description: row.description,
         link: row.link,
+        domain: domainFromUrl(row.link ?? row.url),
       },
     ]),
   );
